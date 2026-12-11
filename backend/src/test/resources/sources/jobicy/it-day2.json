@@ -1,0 +1,681 @@
+{
+  "apiVersion": "2.2.19",
+  "documentationUrl": "https://jobi.cy/apidocs",
+  "friendlyNotice": "Thanks for using Jobicy API! Please ensure Jobicy is clearly credited with a direct link to the source, and all application buttons redirect to the original job URL provided in this feed. That’s all! You might be building something amazing, we wish you the best of luck!",
+  "jobCount": 35,
+  "lastUpdate": "2026-11-02T04:26:30+00:00",
+  "nextCursor": null,
+  "hasMore": false,
+  "appliedFilters": {
+    "count": 100,
+    "industry": "engineering"
+  },
+  "statusCode": 200,
+  "success": true,
+  "jobs": [
+    {
+      "id": 200001,
+      "url": "https://jobicy.com/jobs/200001-backend-engineer",
+      "jobSlug": "200001-backend-engineer",
+      "jobTitle": "Backend Engineer",
+      "companyName": "Initech",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "USA",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Initech is hiring a Backend Engineer.",
+      "jobDescription": "<p>Initech is hiring a <strong>Backend Engineer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-11-02T23:00:00+00:00"
+    },
+    {
+      "id": 200002,
+      "url": "https://jobicy.com/jobs/200002-platform-engineer",
+      "jobSlug": "200002-platform-engineer",
+      "jobTitle": "Platform Engineer",
+      "companyName": "Initech",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "Anywhere",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Initech is hiring a Platform Engineer.",
+      "jobDescription": "<p>Initech is hiring a <strong>Platform Engineer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-11-02T18:00:00+00:00"
+    },
+    {
+      "id": 200003,
+      "url": "https://jobicy.com/jobs/200003-java-developer",
+      "jobSlug": "200003-java-developer",
+      "jobTitle": "Java Developer",
+      "companyName": "Initech",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "Europe, UK",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Initech is hiring a Java Developer.",
+      "jobDescription": "<p>Initech is hiring a <strong>Java Developer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-11-02T13:00:00+00:00"
+    },
+    {
+      "id": 200004,
+      "url": "https://jobicy.com/jobs/200004-backend-engineer",
+      "jobSlug": "200004-backend-engineer",
+      "jobTitle": "Backend Engineer",
+      "companyName": "Hooli",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "LATAM",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Hooli is hiring a Backend Engineer.",
+      "jobDescription": "<p>Hooli is hiring a <strong>Backend Engineer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-11-02T08:00:00+00:00"
+    },
+    {
+      "id": 200005,
+      "url": "https://jobicy.com/jobs/200005-platform-engineer",
+      "jobSlug": "200005-platform-engineer",
+      "jobTitle": "Platform Engineer",
+      "companyName": "Hooli",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "Canada",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Hooli is hiring a Platform Engineer.",
+      "jobDescription": "<p>Hooli is hiring a <strong>Platform Engineer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-11-02T03:00:00+00:00"
+    },
+    {
+      "id": 200006,
+      "url": "https://jobicy.com/jobs/200006-java-developer",
+      "jobSlug": "200006-java-developer",
+      "jobTitle": "Java Developer",
+      "companyName": "Hooli",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "USA",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Hooli is hiring a Java Developer.",
+      "jobDescription": "<p>Hooli is hiring a <strong>Java Developer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-11-01T22:00:00+00:00"
+    },
+    {
+      "id": 200007,
+      "url": "https://jobicy.com/jobs/200007-backend-engineer",
+      "jobSlug": "200007-backend-engineer",
+      "jobTitle": "Backend Engineer",
+      "companyName": "Umbrella Systems",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "Anywhere",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Umbrella Systems is hiring a Backend Engineer.",
+      "jobDescription": "<p>Umbrella Systems is hiring a <strong>Backend Engineer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-11-01T17:00:00+00:00"
+    },
+    {
+      "id": 200008,
+      "url": "https://jobicy.com/jobs/200008-platform-engineer",
+      "jobSlug": "200008-platform-engineer",
+      "jobTitle": "Platform Engineer",
+      "companyName": "Umbrella Systems",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "Europe, UK",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Umbrella Systems is hiring a Platform Engineer.",
+      "jobDescription": "<p>Umbrella Systems is hiring a <strong>Platform Engineer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-11-01T12:00:00+00:00"
+    },
+    {
+      "id": 200009,
+      "url": "https://jobicy.com/jobs/200009-java-developer",
+      "jobSlug": "200009-java-developer",
+      "jobTitle": "Java Developer",
+      "companyName": "Umbrella Systems",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "LATAM",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Umbrella Systems is hiring a Java Developer.",
+      "jobDescription": "<p>Umbrella Systems is hiring a <strong>Java Developer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-11-01T07:00:00+00:00"
+    },
+    {
+      "id": 200010,
+      "url": "https://jobicy.com/jobs/200010-backend-engineer",
+      "jobSlug": "200010-backend-engineer",
+      "jobTitle": "Backend Engineer",
+      "companyName": "Stark Industries",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "Canada",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Stark Industries is hiring a Backend Engineer.",
+      "jobDescription": "<p>Stark Industries is hiring a <strong>Backend Engineer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-11-01T02:00:00+00:00"
+    },
+    {
+      "id": 200011,
+      "url": "https://jobicy.com/jobs/200011-platform-engineer",
+      "jobSlug": "200011-platform-engineer",
+      "jobTitle": "Platform Engineer",
+      "companyName": "Stark Industries",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "USA",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Stark Industries is hiring a Platform Engineer.",
+      "jobDescription": "<p>Stark Industries is hiring a <strong>Platform Engineer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-10-31T21:00:00+00:00"
+    },
+    {
+      "id": 200012,
+      "url": "https://jobicy.com/jobs/200012-java-developer",
+      "jobSlug": "200012-java-developer",
+      "jobTitle": "Java Developer",
+      "companyName": "Stark Industries",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "Anywhere",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Stark Industries is hiring a Java Developer.",
+      "jobDescription": "<p>Stark Industries is hiring a <strong>Java Developer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-10-31T16:00:00+00:00"
+    },
+    {
+      "id": 200013,
+      "url": "https://jobicy.com/jobs/200013-backend-engineer",
+      "jobSlug": "200013-backend-engineer",
+      "jobTitle": "Backend Engineer",
+      "companyName": "Wayne Tech",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "Europe, UK",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Wayne Tech is hiring a Backend Engineer.",
+      "jobDescription": "<p>Wayne Tech is hiring a <strong>Backend Engineer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-10-31T11:00:00+00:00"
+    },
+    {
+      "id": 200014,
+      "url": "https://jobicy.com/jobs/200014-platform-engineer",
+      "jobSlug": "200014-platform-engineer",
+      "jobTitle": "Platform Engineer",
+      "companyName": "Wayne Tech",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "LATAM",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Wayne Tech is hiring a Platform Engineer.",
+      "jobDescription": "<p>Wayne Tech is hiring a <strong>Platform Engineer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-10-31T06:00:00+00:00"
+    },
+    {
+      "id": 200015,
+      "url": "https://jobicy.com/jobs/200015-java-developer",
+      "jobSlug": "200015-java-developer",
+      "jobTitle": "Java Developer",
+      "companyName": "Wayne Tech",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "Canada",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Wayne Tech is hiring a Java Developer.",
+      "jobDescription": "<p>Wayne Tech is hiring a <strong>Java Developer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-10-31T01:00:00+00:00"
+    },
+    {
+      "id": 200016,
+      "url": "https://jobicy.com/jobs/200016-backend-engineer",
+      "jobSlug": "200016-backend-engineer",
+      "jobTitle": "Backend Engineer",
+      "companyName": "Wonka Labs",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "USA",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Wonka Labs is hiring a Backend Engineer.",
+      "jobDescription": "<p>Wonka Labs is hiring a <strong>Backend Engineer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-10-30T20:00:00+00:00"
+    },
+    {
+      "id": 200017,
+      "url": "https://jobicy.com/jobs/200017-platform-engineer",
+      "jobSlug": "200017-platform-engineer",
+      "jobTitle": "Platform Engineer",
+      "companyName": "Wonka Labs",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "Anywhere",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Wonka Labs is hiring a Platform Engineer.",
+      "jobDescription": "<p>Wonka Labs is hiring a <strong>Platform Engineer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-10-30T15:00:00+00:00"
+    },
+    {
+      "id": 200018,
+      "url": "https://jobicy.com/jobs/200018-java-developer",
+      "jobSlug": "200018-java-developer",
+      "jobTitle": "Java Developer",
+      "companyName": "Wonka Labs",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "Europe, UK",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Wonka Labs is hiring a Java Developer.",
+      "jobDescription": "<p>Wonka Labs is hiring a <strong>Java Developer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-10-30T10:00:00+00:00"
+    },
+    {
+      "id": 200019,
+      "url": "https://jobicy.com/jobs/200019-backend-engineer",
+      "jobSlug": "200019-backend-engineer",
+      "jobTitle": "Backend Engineer",
+      "companyName": "Soylent Data",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "LATAM",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Soylent Data is hiring a Backend Engineer.",
+      "jobDescription": "<p>Soylent Data is hiring a <strong>Backend Engineer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-10-30T05:00:00+00:00"
+    },
+    {
+      "id": 200020,
+      "url": "https://jobicy.com/jobs/200020-platform-engineer",
+      "jobSlug": "200020-platform-engineer",
+      "jobTitle": "Platform Engineer",
+      "companyName": "Soylent Data",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "Canada",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Soylent Data is hiring a Platform Engineer.",
+      "jobDescription": "<p>Soylent Data is hiring a <strong>Platform Engineer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-10-30T00:00:00+00:00"
+    },
+    {
+      "id": 200021,
+      "url": "https://jobicy.com/jobs/200021-java-developer",
+      "jobSlug": "200021-java-developer",
+      "jobTitle": "Java Developer",
+      "companyName": "Soylent Data",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "USA",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Soylent Data is hiring a Java Developer.",
+      "jobDescription": "<p>Soylent Data is hiring a <strong>Java Developer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-10-29T19:00:00+00:00"
+    },
+    {
+      "id": 200022,
+      "url": "https://jobicy.com/jobs/200022-backend-engineer",
+      "jobSlug": "200022-backend-engineer",
+      "jobTitle": "Backend Engineer",
+      "companyName": "Cyberdyne",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "Anywhere",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Cyberdyne is hiring a Backend Engineer.",
+      "jobDescription": "<p>Cyberdyne is hiring a <strong>Backend Engineer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-10-29T14:00:00+00:00"
+    },
+    {
+      "id": 200023,
+      "url": "https://jobicy.com/jobs/200023-platform-engineer",
+      "jobSlug": "200023-platform-engineer",
+      "jobTitle": "Platform Engineer",
+      "companyName": "Cyberdyne",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "Europe, UK",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Cyberdyne is hiring a Platform Engineer.",
+      "jobDescription": "<p>Cyberdyne is hiring a <strong>Platform Engineer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-10-29T09:00:00+00:00"
+    },
+    {
+      "id": 200024,
+      "url": "https://jobicy.com/jobs/200024-java-developer",
+      "jobSlug": "200024-java-developer",
+      "jobTitle": "Java Developer",
+      "companyName": "Cyberdyne",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "LATAM",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Cyberdyne is hiring a Java Developer.",
+      "jobDescription": "<p>Cyberdyne is hiring a <strong>Java Developer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-10-29T04:00:00+00:00"
+    },
+    {
+      "id": 200025,
+      "url": "https://jobicy.com/jobs/200025-backend-engineer",
+      "jobSlug": "200025-backend-engineer",
+      "jobTitle": "Backend Engineer",
+      "companyName": "Tyrell Software",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "Canada",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Tyrell Software is hiring a Backend Engineer.",
+      "jobDescription": "<p>Tyrell Software is hiring a <strong>Backend Engineer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-10-28T23:00:00+00:00"
+    },
+    {
+      "id": 200026,
+      "url": "https://jobicy.com/jobs/200026-platform-engineer",
+      "jobSlug": "200026-platform-engineer",
+      "jobTitle": "Platform Engineer",
+      "companyName": "Tyrell Software",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "USA",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Tyrell Software is hiring a Platform Engineer.",
+      "jobDescription": "<p>Tyrell Software is hiring a <strong>Platform Engineer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-10-28T18:00:00+00:00"
+    },
+    {
+      "id": 200027,
+      "url": "https://jobicy.com/jobs/200027-java-developer",
+      "jobSlug": "200027-java-developer",
+      "jobTitle": "Java Developer",
+      "companyName": "Tyrell Software",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "Anywhere",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Tyrell Software is hiring a Java Developer.",
+      "jobDescription": "<p>Tyrell Software is hiring a <strong>Java Developer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-10-28T13:00:00+00:00"
+    },
+    {
+      "id": 200028,
+      "url": "https://jobicy.com/jobs/200028-backend-engineer",
+      "jobSlug": "200028-backend-engineer",
+      "jobTitle": "Backend Engineer",
+      "companyName": "Aperture Science",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "Europe, UK",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Aperture Science is hiring a Backend Engineer.",
+      "jobDescription": "<p>Aperture Science is hiring a <strong>Backend Engineer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-10-28T08:00:00+00:00"
+    },
+    {
+      "id": 200029,
+      "url": "https://jobicy.com/jobs/200029-platform-engineer",
+      "jobSlug": "200029-platform-engineer",
+      "jobTitle": "Platform Engineer",
+      "companyName": "Aperture Science",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "LATAM",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Aperture Science is hiring a Platform Engineer.",
+      "jobDescription": "<p>Aperture Science is hiring a <strong>Platform Engineer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-10-28T03:00:00+00:00"
+    },
+    {
+      "id": 200030,
+      "url": "https://jobicy.com/jobs/200030-java-developer",
+      "jobSlug": "200030-java-developer",
+      "jobTitle": "Java Developer",
+      "companyName": "Aperture Science",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "Canada",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Aperture Science is hiring a Java Developer.",
+      "jobDescription": "<p>Aperture Science is hiring a <strong>Java Developer</strong>.</p><ul><li>Java 21</li><li>Spring Boot</li></ul>",
+      "pubDate": "2026-10-27T22:00:00+00:00"
+    },
+    {
+      "id": 200031,
+      "url": "https://jobicy.com/jobs/200031-java-microservices-developer",
+      "jobSlug": "200031-java-microservices-developer",
+      "jobTitle": "Java Microservices Developer",
+      "companyName": "Massive Dynamic",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "Anywhere",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Initech is hiring a Backend Engineer.",
+      "jobDescription": "<p>Massive Dynamic: Java Microservices Developer.</p>",
+      "pubDate": "2026-11-03T23:30:00+00:00"
+    },
+    {
+      "id": 200032,
+      "url": "https://jobicy.com/jobs/200032-spring-boot-developer",
+      "jobSlug": "200032-spring-boot-developer",
+      "jobTitle": "Spring Boot Developer",
+      "companyName": "Oscorp",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "Anywhere",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Initech is hiring a Backend Engineer.",
+      "jobDescription": "<p>Oscorp: Spring Boot Developer.</p>",
+      "pubDate": "2026-11-02T20:30:00+00:00"
+    },
+    {
+      "id": 200033,
+      "url": "https://jobicy.com/jobs/200033-java-backend-developer",
+      "jobSlug": "200033-java-backend-developer",
+      "jobTitle": "JAVA BACKEND DEVELOPER",
+      "companyName": "ACME Payments Private Limited",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "India",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Initech is hiring a Backend Engineer.",
+      "jobDescription": "<p>ACME Payments Private Limited: JAVA BACKEND DEVELOPER.</p>",
+      "pubDate": "2026-11-03T21:00:00+00:00"
+    },
+    {
+      "id": 200034,
+      "url": "https://jobicy.com/jobs/200034-kotlin-developer",
+      "jobSlug": "200034-kotlin-developer",
+      "jobTitle": null,
+      "companyName": "Vandelay",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "Anywhere",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Initech is hiring a Backend Engineer.",
+      "jobDescription": "<p>Vandelay: Kotlin Developer.</p>",
+      "pubDate": "2026-11-03T20:00:00+00:00"
+    },
+    {
+      "url": "https://jobicy.com/jobs/200035-rust-developer",
+      "jobSlug": "200035-rust-developer",
+      "jobTitle": "Rust Developer",
+      "companyName": "Vandelay",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Full-Time"
+      ],
+      "jobGeo": "Anywhere",
+      "jobLevel": "Midweight",
+      "jobExcerpt": "Initech is hiring a Backend Engineer.",
+      "jobDescription": "<p>Vandelay: Rust Developer.</p>",
+      "pubDate": "2026-11-03T20:00:00+00:00"
+    }
+  ]
+}

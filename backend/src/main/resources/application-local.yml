@@ -1,0 +1,6 @@
+# The daily instance, run by Docker Compose.
+jobhunt:
+  scheduler:
+    enabled: true
+  mailbox:
+    enabled: true

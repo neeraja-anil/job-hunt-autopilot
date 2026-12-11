@@ -1,0 +1,110 @@
+package com.jobhunt.drafting.template;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.junit.jupiter.api.Test;
+
+/** The trusted template, its filling and the checks every draft passes (story 11, "Checks" row). */
+class DraftTemplateTest {
+
+	private static final Path MESSAGE_TEMPLATES = Path
+		.of("../_bmad-output/specs/spec-job-hunt-autopilot/message-templates.md");
+
+	/** The tests' copies of the example templates (config/templates/*.example.txt). */
+	static final Path TEMPLATES = Path.of("src/test/resources/templates");
+
+	@Test
+	void theTemplateIsMessageTemplatesSection1Verbatim() throws IOException {
+		String spec = Files.readString(MESSAGE_TEMPLATES);
+		String section = spec.substring(spec.indexOf("## 1. Application email"), spec.indexOf("## 2."));
+		Matcher subject = Pattern.compile("\\*\\*Subject:\\*\\* `([^`]+)`").matcher(section);
+		assertThat(subject.find()).isTrue();
+		Matcher body = Pattern.compile("```\\n(.*?)```", Pattern.DOTALL).matcher(section);
+		assertThat(body.find()).isTrue();
+
+		ApplicationEmailTemplate template = ApplicationEmailTemplate.load(TEMPLATES);
+
+		assertThat(template.subject()).isEqualTo(subject.group(1));
+		assertThat(template.body()).isEqualTo(body.group(1));
+	}
+
+	@Test
+	void fillsOnlyTheKnownPlaceholdersInOnePass() {
+		Map<String, String> values = new HashMap<>(Map.of("company", "Acme {first_name}", "first_name", "Anu",
+				"other", "x"));
+
+		assertThat(Placeholders.fill("Hi {first_name} at {company}, {other} {unknown}", values))
+			.isEqualTo("Hi Anu at Acme {first_name}, {other} {unknown}");
+	}
+
+	@Test
+	void aFullyFilledTemplatePassesItsChecks() {
+		ApplicationEmailTemplate template = ApplicationEmailTemplate.load(TEMPLATES);
+		Map<String, String> values = values();
+
+		String subject = Placeholders.fill(template.subject(), values);
+		String body = Placeholders.fill(template.body(), values).stripTrailing();
+
+		assertThat(DraftChecks.problems(subject, body)).isEmpty();
+		assertThat(subject).isEqualTo("Java Developer at Acme: Java/Spring Boot engineer, 3+ yrs, can join immediately");
+		assertThat(body).startsWith("Hi Anu,\n\nI came across the Java Developer opening at Acme (posted on Himalayas)")
+			.contains("- You're looking for Kafka: Apache Kafka and MQTT messaging.\n")
+			.contains("I'm based in Kochi, open to remote work, and can join immediately.")
+			.endsWith("Thanks,\nAsha Menon");
+	}
+
+	@Test
+	void signatureLinesFollowTheName() {
+		Map<String, String> values = values();
+		values.put("signature", "+91 98470 12345\nhttps://www.linkedin.com/in/asha-menon");
+
+		String body = Placeholders.fill(ApplicationEmailTemplate.load(TEMPLATES).body(), values).stripTrailing();
+
+		assertThat(body).endsWith("Thanks,\nAsha Menon\n+91 98470 12345\nhttps://www.linkedin.com/in/asha-menon");
+	}
+
+	@Test
+	void aTemplateEditedWithoutTheAvailabilityPhraseFails() {
+		ApplicationEmailTemplate broken = ApplicationEmailTemplate.parse("Subject: {role_title}\n\nHi {first_name}, bye.");
+
+		assertThat(DraftChecks.problems(Placeholders.fill(broken.subject(), values()),
+				Placeholders.fill(broken.body(), values()))).containsExactly("the body does not say \"can join immediately\"");
+	}
+
+	@Test
+	void payWordsAndUnfilledPlaceholdersFail() {
+		assertThat(DraftChecks.problems("Role at Salary Labs", "I can join immediately. CTC 9 LPA, ₹, {match_point_2}"))
+			.containsExactly("it mentions pay (Salary, CTC, LPA, ₹)", "placeholders left unfilled: {match_point_2}");
+		assertThat(DraftChecks.problems("Hi", "Hi Kalpana, I can join immediately.")).as("whole words only").isEmpty();
+	}
+
+	@Test
+	void parsesTheSubjectLineAndBody() {
+		ApplicationEmailTemplate parsed = ApplicationEmailTemplate.parse("Subject: S {company}\r\n\r\nLine 1\r\nLine 2\r\n");
+
+		assertThat(parsed.subject()).isEqualTo("S {company}");
+		assertThat(parsed.body()).isEqualTo("Line 1\nLine 2\n");
+	}
+
+	private static Map<String, String> values() {
+		Map<String, String> values = new HashMap<>();
+		values.put("role_title", "Java Developer");
+		values.put("company", "Acme");
+		values.put("first_name", "Anu");
+		values.put("posted_on_source", " (posted on Himalayas)");
+		values.put("match_point_1", "You're looking for Kafka: Apache Kafka and MQTT messaging.");
+		values.put("match_point_2", "Relevant experience: Designs and builds REST APIs and microservices.");
+		values.put("location_line", "open to remote work");
+		values.put("signature", "");
+		return values;
+	}
+
+}

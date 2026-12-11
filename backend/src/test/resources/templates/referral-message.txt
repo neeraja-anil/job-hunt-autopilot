@@ -1,0 +1,10 @@
+Hi {first_name},
+
+Thanks for connecting. I'm applying for the {role_title} role at {company} ({job_url}) and would really appreciate a referral if you think I'm a fit.
+
+Quick background: 3+ years as a backend engineer on Java 17, Spring Boot, Kafka and PostgreSQL, building payment services at Example Tech, plus React/TypeScript frontends. {match_point_1}
+
+I can send my resume and anything else that helps. Job ID: {job_id}. No worries at all if it isn't possible.
+
+Thanks,
+Asha

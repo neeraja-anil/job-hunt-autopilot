@@ -1,0 +1,4099 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "OpenAPI definition",
+    "version" : "v0"
+  },
+  "paths" : {
+    "/api/ats/postings/{postingId}" : {
+      "get" : {
+        "operationId" : "postingMatch",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "The resume version's SHA-256; the latest version when absent",
+          "in" : "query",
+          "name" : "resume",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AtsPostingMatch"
+                }
+              }
+            },
+            "description" : "The match, or why there is none"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such posting, or no such resume version"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The resume version's stored file is missing or changed"
+          }
+        },
+        "tags" : [ "ats-controller" ]
+      }
+    },
+    "/api/ats/scan" : {
+      "post" : {
+        "operationId" : "scan",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AtsScanRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AtsDescriptionScan"
+                }
+              }
+            },
+            "description" : "The scan, or why there is no score"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The description is blank or longer than 50,000 characters, the resume is not a SHA-256 in lower-case hex, or the body is not the request's JSON"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such resume version"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AtsDescriptionScan"
+                }
+              }
+            },
+            "description" : "The body is not application/json"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The resume version's stored file is missing or changed"
+          }
+        },
+        "tags" : [ "ats-controller" ]
+      }
+    },
+    "/api/contacts/postings/{postingId}/contacts" : {
+      "post" : {
+        "operationId" : "add",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ContactRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContactResponse"
+                }
+              }
+            },
+            "description" : "Added"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No field given, a field too long, an invalid email, profile link or phone, or an email or phone the posting already has"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such posting"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The posting is not qualifying; nothing changed"
+          }
+        },
+        "tags" : [ "user-contacts-controller" ]
+      }
+    },
+    "/api/contacts/postings/{postingId}/not-found" : {
+      "delete" : {
+        "operationId" : "undoNotFound",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No longer marked not found"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such posting"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The posting is not qualifying; nothing changed"
+          }
+        },
+        "tags" : [ "user-contacts-controller" ]
+      },
+      "put" : {
+        "operationId" : "markNotFound",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Marked not found"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such posting"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The posting is not qualifying, or has contacts; nothing changed"
+          }
+        },
+        "tags" : [ "user-contacts-controller" ]
+      }
+    },
+    "/api/contacts/postings/{postingId}/referrals" : {
+      "post" : {
+        "operationId" : "addReferralCandidate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReferralCandidateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferralCandidateResponse"
+                }
+              }
+            },
+            "description" : "Added"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No name, a field too long, or a profile link that is not an https:// linkedin.com link"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such posting"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The posting is neither qualifying nor applied; nothing changed"
+          }
+        },
+        "tags" : [ "referral-candidates-controller" ]
+      }
+    },
+    "/api/contacts/referrals/{candidateId}" : {
+      "delete" : {
+        "operationId" : "deleteReferralCandidate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "candidateId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Deleted"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such candidate"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Its posting is neither qualifying nor applied; nothing changed"
+          }
+        },
+        "tags" : [ "referral-candidates-controller" ]
+      },
+      "put" : {
+        "operationId" : "editReferralCandidate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "candidateId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReferralCandidateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferralCandidateResponse"
+                }
+              }
+            },
+            "description" : "Edited"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No name, a field too long, or a profile link that is not an https:// linkedin.com link"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such candidate"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Its posting is neither qualifying nor applied; nothing changed"
+          }
+        },
+        "tags" : [ "referral-candidates-controller" ]
+      }
+    },
+    "/api/contacts/referrals/{candidateId}/state" : {
+      "put" : {
+        "operationId" : "setReferralState",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "candidateId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReferralStateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferralCandidateResponse"
+                }
+              }
+            },
+            "description" : "Set"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No state, or an unknown one"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such candidate"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Its posting is neither qualifying nor applied; nothing changed"
+          }
+        },
+        "tags" : [ "referral-candidates-controller" ]
+      }
+    },
+    "/api/contacts/{contactId}" : {
+      "delete" : {
+        "operationId" : "delete",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "contactId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Deleted"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such contact"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Its posting is not qualifying; nothing changed"
+          }
+        },
+        "tags" : [ "user-contacts-controller" ]
+      },
+      "put" : {
+        "operationId" : "edit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "contactId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ContactRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContactResponse"
+                }
+              }
+            },
+            "description" : "Edited"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No field given, a field too long, an invalid email, profile link or phone, or an email or phone the posting already has"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such contact"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Its posting is not qualifying; nothing changed"
+          }
+        },
+        "tags" : [ "user-contacts-controller" ]
+      }
+    },
+    "/api/drafting/drafts/{id}" : {
+      "put" : {
+        "operationId" : "editDraft",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DraftEditRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DraftView"
+                }
+              }
+            },
+            "description" : "Saved"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A blank or too long subject or body, or a subject of more than one line"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such draft"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The draft was sent (it has an open application); undo applied first"
+          }
+        },
+        "tags" : [ "drafts-controller" ]
+      }
+    },
+    "/api/drafting/drafts/{id}/edits" : {
+      "delete" : {
+        "operationId" : "resetDraft",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DraftView"
+                }
+              }
+            },
+            "description" : "Reset"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such draft"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The draft was sent (it has an open application); undo applied first"
+          }
+        },
+        "tags" : [ "drafts-controller" ]
+      }
+    },
+    "/api/drafting/referrals/{candidateId}/draft" : {
+      "post" : {
+        "operationId" : "draftReferral",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "candidateId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferralDraftView"
+                }
+              }
+            },
+            "description" : "Drafted"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such candidate"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Its posting is neither qualifying nor applied; nothing changed"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The draft failed its checks; nothing changed"
+          }
+        },
+        "tags" : [ "referral-drafts-controller" ]
+      },
+      "put" : {
+        "operationId" : "editReferralDraft",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "candidateId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReferralDraftEditRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferralDraftView"
+                }
+              }
+            },
+            "description" : "Saved"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A blank note or message, a note longer than 199 characters, or a message too long"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such candidate, or it has no draft"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Its posting is neither qualifying nor applied; nothing changed"
+          }
+        },
+        "tags" : [ "referral-drafts-controller" ]
+      }
+    },
+    "/api/drafting/referrals/{candidateId}/draft/edits" : {
+      "delete" : {
+        "operationId" : "resetReferralDraft",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "candidateId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferralDraftView"
+                }
+              }
+            },
+            "description" : "Reset"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such candidate, or it has no draft"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Its posting is neither qualifying nor applied; nothing changed"
+          }
+        },
+        "tags" : [ "referral-drafts-controller" ]
+      }
+    },
+    "/api/inbox/postings" : {
+      "get" : {
+        "operationId" : "list",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "view",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "today",
+            "enum" : [ "today", "week", "below", "dismissed" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InboxPostings"
+                }
+              }
+            },
+            "description" : "The list"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unknown view"
+          }
+        },
+        "tags" : [ "inbox-postings-controller" ]
+      }
+    },
+    "/api/inbox/postings/all" : {
+      "get" : {
+        "operationId" : "all",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "source",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "qualified", "below", "too-old", "excluded", "dismissed", "applied", "processing" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "run",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AllPostings"
+                }
+              }
+            },
+            "description" : "The postings"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unknown status, or a run without a source"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such Run"
+          }
+        },
+        "tags" : [ "inbox-postings-controller" ]
+      }
+    },
+    "/api/inbox/postings/{id}" : {
+      "get" : {
+        "operationId" : "detail",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InboxPostingDetail"
+                }
+              }
+            },
+            "description" : "The posting"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such posting"
+          }
+        },
+        "tags" : [ "inbox-postings-controller" ]
+      }
+    },
+    "/api/platform/status" : {
+      "get" : {
+        "operationId" : "status",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlatformStatus"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "status-controller" ]
+      }
+    },
+    "/api/postings/intake" : {
+      "post" : {
+        "operationId" : "paste",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PasteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IntakeStarted"
+                }
+              }
+            },
+            "description" : "Stored or matched; the Run id names the targeted Run that processes it, when one started"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Title, company or description missing, or a field invalid (such as a URL that is not http(s))"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The same job was being added at the same time; try again"
+          }
+        },
+        "tags" : [ "posting-actions-controller" ]
+      }
+    },
+    "/api/postings/{id}/description" : {
+      "post" : {
+        "operationId" : "attachDescription",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AttachDescriptionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IntakeStarted"
+                }
+              }
+            },
+            "description" : "Attached; the targeted Run that scores it is queued (no Run id when it could not be)"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The description is blank or too long"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such posting"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The posting has a description already, or is not PRELIM_SCORED; nothing changed"
+          }
+        },
+        "tags" : [ "posting-actions-controller" ]
+      }
+    },
+    "/api/postings/{id}/dismiss" : {
+      "post" : {
+        "operationId" : "dismiss",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DismissRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Dismissed"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The seen stage is not a qualifying stage"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such posting"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The posting is no longer in the seen stage; nothing changed"
+          }
+        },
+        "tags" : [ "posting-actions-controller" ]
+      }
+    },
+    "/api/postings/{id}/restore" : {
+      "post" : {
+        "operationId" : "restore",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "202" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RestoreStarted"
+                }
+              }
+            },
+            "description" : "Restored; the targeted Run that qualifies it is queued (no Run id when it could not be)"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such posting"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The posting is not dropped; nothing changed"
+          }
+        },
+        "tags" : [ "posting-actions-controller" ]
+      }
+    },
+    "/api/resumes" : {
+      "get" : {
+        "operationId" : "listResumes",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResumeVersionList"
+                }
+              }
+            },
+            "description" : "The versions"
+          }
+        },
+        "tags" : [ "resumes-controller" ]
+      },
+      "post" : {
+        "operationId" : "uploadResume",
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary",
+                    "description" : "The PDF"
+                  },
+                  "label" : {
+                    "type" : "string",
+                    "description" : "At most 100 characters; the file name without .pdf when absent"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResumeVersionView"
+                }
+              }
+            },
+            "description" : "These bytes were already stored; the existing version"
+          },
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResumeVersionView"
+                }
+              }
+            },
+            "description" : "Stored as a new version"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No file, an empty file, a file over 10 MB, not a PDF, or a label over 100 characters"
+          }
+        },
+        "tags" : [ "resumes-controller" ]
+      }
+    },
+    "/api/resumes/{hash}" : {
+      "get" : {
+        "operationId" : "openResume",
+        "parameters" : [ {
+          "description" : "The version's SHA-256, 64 lowercase hex characters",
+          "in" : "path",
+          "name" : "hash",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            },
+            "description" : "The PDF"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The hash is not 64 lowercase hex characters"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such version, or its file is missing"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The stored file no longer matches its hash"
+          }
+        },
+        "tags" : [ "resumes-controller" ]
+      }
+    },
+    "/api/run-health" : {
+      "get" : {
+        "operationId" : "runHealth",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RunHealth"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "run-health-controller" ]
+      }
+    },
+    "/api/runs" : {
+      "post" : {
+        "operationId" : "startFullRun",
+        "responses" : {
+          "202" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RunStarted"
+                }
+              }
+            },
+            "description" : "The full Run started"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A Run is already active; nothing started"
+          }
+        },
+        "tags" : [ "run-controller" ]
+      }
+    },
+    "/api/sourcing/checklist/links/{id}/opened" : {
+      "put" : {
+        "operationId" : "setOpened",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OpenedRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SearchLinkView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "search-checklist-controller" ]
+      }
+    },
+    "/api/sourcing/checklist/today" : {
+      "get" : {
+        "operationId" : "today",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SearchChecklist"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "search-checklist-controller" ]
+      }
+    },
+    "/api/sourcing/watchlist" : {
+      "get" : {
+        "operationId" : "listWatchList",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WatchListResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "watch-list-controller" ]
+      },
+      "post" : {
+        "operationId" : "addToWatchList",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AddBoardRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WatchListEntry"
+                }
+              }
+            },
+            "description" : "Already active; nothing changed"
+          },
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WatchListEntry"
+                }
+              }
+            },
+            "description" : "Added, or made active again"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No link and no ATS and token, a link that is not a board, a bad token, or a board that does not exist or cannot be read; nothing stored"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The company is excluded in the profile; nothing stored"
+          }
+        },
+        "tags" : [ "watch-list-controller" ]
+      }
+    },
+    "/api/sourcing/watchlist/{id}" : {
+      "delete" : {
+        "operationId" : "removeFromWatchList",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WatchListEntry"
+                }
+              }
+            },
+            "description" : "Removed"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such entry"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The board is not active; nothing changed"
+          }
+        },
+        "tags" : [ "watch-list-controller" ]
+      }
+    },
+    "/api/sourcing/watchlist/{id}/confirm" : {
+      "post" : {
+        "operationId" : "confirmProposal",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WatchListEntry"
+                }
+              }
+            },
+            "description" : "Confirmed"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such entry"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not a proposal, or the company is excluded; nothing changed"
+          }
+        },
+        "tags" : [ "watch-list-controller" ]
+      }
+    },
+    "/api/sourcing/watchlist/{id}/reject" : {
+      "post" : {
+        "operationId" : "rejectProposal",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WatchListEntry"
+                }
+              }
+            },
+            "description" : "Rejected"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such entry"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not a proposal; nothing changed"
+          }
+        },
+        "tags" : [ "watch-list-controller" ]
+      }
+    },
+    "/api/tracking/applications" : {
+      "get" : {
+        "operationId" : "listApplications",
+        "parameters" : [ {
+          "description" : "Found, case-insensitively, in the company, role, location or contact name",
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Any of these statuses; repeat the parameter for several",
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "APPLIED", "REFERRAL_REQUESTED", "REFERRED", "REPLIED", "INTERVIEWING", "OFFER", "REJECTED", "WITHDRAWN", "NO_RESPONSE" ]
+            }
+          }
+        }, {
+          "description" : "The company, compared case-insensitively",
+          "in" : "query",
+          "name" : "company",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "workMode",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "REMOTE", "HYBRID", "ONSITE", "UNKNOWN" ]
+          }
+        }, {
+          "description" : "Only applications with a contact email",
+          "in" : "query",
+          "name" : "hasContactEmail",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        }, {
+          "description" : "Got reply: only applications with a reply recorded or in status Replied, newest reply first",
+          "in" : "query",
+          "name" : "reply",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        }, {
+          "description" : "Referral state: requested (the posting has a candidate whose note or message was sent, or who connected) or referred (one referred the user)",
+          "in" : "query",
+          "name" : "referral",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "requested", "referred" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TrackerApplications"
+                }
+              }
+            },
+            "description" : "The list"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "An unknown status or work mode"
+          }
+        },
+        "tags" : [ "applications-controller" ]
+      },
+      "post" : {
+        "operationId" : "addApplication",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewApplicationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TrackerApplicationDetail"
+                }
+              }
+            },
+            "description" : "Added"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No company, role or status, a field too long or invalid, a future date, an unknown posting, or an unknown resume version"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The given postingId already has an open application; nothing changed"
+          }
+        },
+        "tags" : [ "applications-controller" ]
+      }
+    },
+    "/api/tracking/applications/from-draft" : {
+      "post" : {
+        "operationId" : "applyFromDraft",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FromDraftRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FromDraftResponse"
+                }
+              }
+            },
+            "description" : "Recorded, or the draft's open application returned"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No draft, no resume version, or an unknown one"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such draft"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The posting has no contact email, or already has another open application; nothing changed"
+          }
+        },
+        "tags" : [ "applications-controller" ]
+      }
+    },
+    "/api/tracking/applications/{id}" : {
+      "delete" : {
+        "operationId" : "removeApplication",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Removed"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such application, or it was already removed"
+          }
+        },
+        "tags" : [ "applications-controller" ]
+      },
+      "get" : {
+        "operationId" : "applicationDetail",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TrackerApplicationDetail"
+                }
+              }
+            },
+            "description" : "The application"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such application, or it was removed"
+          }
+        },
+        "tags" : [ "applications-controller" ]
+      },
+      "put" : {
+        "operationId" : "editApplication",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ApplicationEditRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TrackerApplicationDetail"
+                }
+              }
+            },
+            "description" : "Edited"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No company or role, a field too long or invalid, a future date, or an unknown resume version"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such application, or it was removed"
+          }
+        },
+        "tags" : [ "applications-controller" ]
+      }
+    },
+    "/api/tracking/applications/{id}/reply" : {
+      "delete" : {
+        "operationId" : "clearReply",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TrackerApplicationDetail"
+                }
+              }
+            },
+            "description" : "Cleared, or there was no reply"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such application, or it was removed"
+          }
+        },
+        "tags" : [ "applications-controller" ]
+      },
+      "put" : {
+        "operationId" : "markReplied",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReplyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TrackerApplicationDetail"
+                }
+              }
+            },
+            "description" : "Recorded"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No one named, a name over 200 characters, a future date, or a date before the date applied"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such application, or it was removed"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Moving it back to Replied would give its posting a second open application; nothing changed"
+          }
+        },
+        "tags" : [ "applications-controller" ]
+      }
+    },
+    "/api/tracking/applications/{id}/status" : {
+      "put" : {
+        "operationId" : "changeApplicationStatus",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StatusChangeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TrackerApplicationDetail"
+                }
+              }
+            },
+            "description" : "Changed"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No status, or the current one"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such application, or it was removed"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Reopening it would give its posting a second open application; nothing changed"
+          }
+        },
+        "tags" : [ "applications-controller" ]
+      }
+    },
+    "/api/tracking/applications/{id}/undo-applied" : {
+      "post" : {
+        "operationId" : "undoApplied",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TrackerApplicationDetail"
+                }
+              }
+            },
+            "description" : "Undone"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such application, or it was removed"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not sent from a draft, or no longer Applied; nothing changed"
+          }
+        },
+        "tags" : [ "applications-controller" ]
+      }
+    },
+    "/api/tracking/postings/{postingId}/applications" : {
+      "post" : {
+        "operationId" : "markPostingApplied",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postingId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TrackerApplicationDetail"
+                }
+              }
+            },
+            "description" : "Added"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such posting"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The posting is not qualifying, or already has an open application; nothing changed"
+          }
+        },
+        "tags" : [ "applications-controller" ]
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "AddBoardRequest" : {
+        "type" : "object",
+        "properties" : {
+          "ats" : {
+            "type" : "string",
+            "enum" : [ "GREENHOUSE", "LEVER", "ASHBY", "WORKABLE" ]
+          },
+          "company" : {
+            "type" : [ "string", "null" ],
+            "description" : "The company its postings are credited to. Required, except when re-adding a board already on the list, which keeps its name",
+            "example" : "Acme Payments",
+            "maxLength" : 300
+          },
+          "token" : {
+            "type" : [ "string", "null" ],
+            "example" : "acme",
+            "maxLength" : 100
+          },
+          "url" : {
+            "type" : [ "string", "null" ],
+            "example" : "https://jobs.lever.co/acme",
+            "maxLength" : 2000
+          }
+        }
+      },
+      "AllPostings" : {
+        "type" : "object",
+        "properties" : {
+          "postings" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InboxPosting"
+            }
+          },
+          "runStartedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "With a run filter, when that Run started, in IST; null otherwise"
+          },
+          "sources" : {
+            "type" : "array",
+            "description" : "Every source name some posting is credited to, sorted",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Every posting the filters matched, before the cut to 200"
+          }
+        },
+        "required" : [ "postings", "runStartedAt", "sources", "total" ]
+      },
+      "ApplicationEditRequest" : {
+        "type" : "object",
+        "properties" : {
+          "appliedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date",
+            "description" : "The IST date applied, never in the future; absent keeps the current one"
+          },
+          "channel" : {
+            "type" : [ "string", "null" ],
+            "description" : "Absent keeps the current one",
+            "enum" : [ "EMAIL", "PORTAL", "BOTH" ]
+          },
+          "company" : {
+            "type" : "string",
+            "maxLength" : 200
+          },
+          "contactEmail" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 320
+          },
+          "contactName" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 200
+          },
+          "contactNotFound" : {
+            "type" : [ "boolean", "null" ],
+            "description" : "No hiring contact was found; only with no contact field"
+          },
+          "contactPhone" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 50
+          },
+          "contactRole" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 200
+          },
+          "jobUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "An http(s) link to the job",
+            "maxLength" : 2000
+          },
+          "location" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 200
+          },
+          "resumeHash" : {
+            "type" : [ "string", "null" ],
+            "description" : "The resume version sent, by its hash: absent keeps the current one, null clears it. An unknown hash is refused",
+            "pattern" : "^[0-9a-f]{64}$"
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 300
+          },
+          "workMode" : {
+            "type" : [ "string", "null" ],
+            "description" : "Absent keeps the current one",
+            "enum" : [ "REMOTE", "HYBRID", "ONSITE", "UNKNOWN" ]
+          }
+        },
+        "required" : [ "company", "title" ]
+      },
+      "AtsDescriptionScan" : {
+        "type" : "object",
+        "properties" : {
+          "checks" : {
+            "type" : "array",
+            "description" : "The five format checks on the resume's text, in order; empty when there is no resume or no readable text",
+            "items" : {
+              "$ref" : "#/components/schemas/AtsFormatCheckView"
+            }
+          },
+          "keywords" : {
+            "type" : "array",
+            "description" : "The keywords the description mentions, by weight (highest first) then term; empty unless SCANNED",
+            "items" : {
+              "$ref" : "#/components/schemas/AtsKeywordView"
+            }
+          },
+          "pass" : {
+            "type" : [ "boolean", "null" ],
+            "description" : "Keywords alone: score ≥ passMark; null unless SCANNED"
+          },
+          "passMark" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The score that passes"
+          },
+          "resumeHash" : {
+            "type" : [ "string", "null" ],
+            "description" : "The resume version scanned (the latest unless one was asked for); null when none is uploaded",
+            "pattern" : "^[0-9a-f]{64}$"
+          },
+          "score" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "Weight found ÷ weight the description mentions, in percent; null unless SCANNED",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "SCANNED, NO_RESUME, NO_KNOWN_KEYWORDS or NO_RESUME_TEXT (never NO_DESCRIPTION: a blank description is a 400)",
+            "enum" : [ "SCANNED", "NO_DESCRIPTION", "NO_RESUME", "NO_KNOWN_KEYWORDS", "NO_RESUME_TEXT" ]
+          },
+          "verdict" : {
+            "type" : [ "string", "null" ],
+            "description" : "PASS when the score reaches passMark and every check passes, else NEEDS_WORK; null unless SCANNED",
+            "enum" : [ "PASS", "NEEDS_WORK" ]
+          }
+        },
+        "required" : [ "checks", "keywords", "pass", "passMark", "resumeHash", "score", "state", "verdict" ]
+      },
+      "AtsFormatCheckView" : {
+        "type" : "object",
+        "properties" : {
+          "check" : {
+            "type" : "string",
+            "enum" : [ "HEADINGS", "TITLE_IN_HEADER", "EMAIL", "PHONE", "CITY_IN_HEADER" ]
+          },
+          "label" : {
+            "type" : "string",
+            "description" : "The check, in words"
+          },
+          "missing" : {
+            "type" : "array",
+            "description" : "HEADINGS only: the sections with no heading (Summary, Skills, Experience, Education), in that order; empty for the other checks and when every section is found",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "pass" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "check", "label", "missing", "pass" ]
+      },
+      "AtsKeywordView" : {
+        "type" : "object",
+        "properties" : {
+          "found" : {
+            "type" : "boolean",
+            "description" : "Whether the term or an alias is in the resume's extracted text"
+          },
+          "term" : {
+            "type" : "string"
+          },
+          "weight" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "3 must-have, 2 strong, 1 nice to have",
+            "maximum" : 3,
+            "minimum" : 1
+          }
+        },
+        "required" : [ "found", "term", "weight" ]
+      },
+      "AtsPostingMatch" : {
+        "type" : "object",
+        "properties" : {
+          "keywords" : {
+            "type" : "array",
+            "description" : "The keywords the description mentions, by weight (highest first) then term; empty unless SCANNED",
+            "items" : {
+              "$ref" : "#/components/schemas/AtsKeywordView"
+            }
+          },
+          "pass" : {
+            "type" : [ "boolean", "null" ],
+            "description" : "score ≥ passMark; null unless SCANNED"
+          },
+          "passMark" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The score that passes"
+          },
+          "resumeHash" : {
+            "type" : [ "string", "null" ],
+            "description" : "The resume version scanned (the latest unless one was asked for); null when none is uploaded",
+            "pattern" : "^[0-9a-f]{64}$"
+          },
+          "score" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "Weight found ÷ weight the description mentions, in percent; null unless SCANNED",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "state" : {
+            "type" : "string",
+            "enum" : [ "SCANNED", "NO_DESCRIPTION", "NO_RESUME", "NO_KNOWN_KEYWORDS", "NO_RESUME_TEXT" ]
+          }
+        },
+        "required" : [ "keywords", "pass", "passMark", "resumeHash", "score", "state" ]
+      },
+      "AtsScanRequest" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : "string",
+            "description" : "Any job description, as pasted; never stored or logged",
+            "maxLength" : 50000
+          },
+          "resume" : {
+            "type" : [ "string", "null" ],
+            "description" : "The resume version's SHA-256; the latest version when absent",
+            "pattern" : "^[0-9a-f]{64}$"
+          }
+        },
+        "required" : [ "description" ]
+      },
+      "AttachDescriptionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : "string",
+            "description" : "The full description as copied: plain text, or HTML (its tags are stripped)",
+            "maxLength" : 50000
+          }
+        },
+        "required" : [ "description" ]
+      },
+      "ContactRequest" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : [ "string", "null" ],
+            "example" : "anu@example.com",
+            "maxLength" : 320
+          },
+          "name" : {
+            "type" : [ "string", "null" ],
+            "example" : "Anu",
+            "maxLength" : 200
+          },
+          "phone" : {
+            "type" : [ "string", "null" ],
+            "example" : "+91 98470 12345",
+            "maxLength" : 200
+          },
+          "profileUrl" : {
+            "type" : [ "string", "null" ],
+            "example" : "https://www.linkedin.com/in/anu",
+            "maxLength" : 2000
+          },
+          "role" : {
+            "type" : [ "string", "null" ],
+            "example" : "TA Lead",
+            "maxLength" : 200
+          }
+        }
+      },
+      "ContactResponse" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : [ "string", "null" ]
+          },
+          "origin" : {
+            "type" : "string",
+            "enum" : [ "PUBLISHED", "EXTRACTED", "USER" ]
+          },
+          "phone" : {
+            "type" : [ "string", "null" ],
+            "description" : "Plain text; never a tel: or WhatsApp link"
+          },
+          "postingId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "profileUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "role" : {
+            "type" : [ "string", "null" ]
+          },
+          "sourceName" : {
+            "type" : [ "string", "null" ],
+            "description" : "The source that published it; null unless PUBLISHED"
+          }
+        },
+        "required" : [ "email", "id", "name", "origin", "phone", "postingId", "profileUrl", "role", "sourceName" ]
+      },
+      "DismissRequest" : {
+        "type" : "object",
+        "properties" : {
+          "seen" : {
+            "type" : "string",
+            "description" : "The qualifying stage the user saw: SCORED, PRELIM_SCORED, CONTACTS_READY or DRAFTED",
+            "enum" : [ "NEW", "PRELIM_SCORED", "SCORED", "CONTACTS_READY", "DRAFTED", "APPLIED", "DROPPED", "NEEDS_ATTENTION" ]
+          }
+        },
+        "required" : [ "seen" ]
+      },
+      "DraftEditRequest" : {
+        "type" : "object",
+        "properties" : {
+          "body" : {
+            "type" : "string",
+            "maxLength" : 20000
+          },
+          "subject" : {
+            "type" : "string",
+            "maxLength" : 300
+          }
+        },
+        "required" : [ "body", "subject" ]
+      },
+      "DraftView" : {
+        "type" : "object",
+        "properties" : {
+          "body" : {
+            "type" : "string",
+            "description" : "The user's body when edited, otherwise the generated one"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "In IST"
+          },
+          "edited" : {
+            "type" : "boolean",
+            "description" : "The user's edits replace some of the generated text"
+          },
+          "engine" : {
+            "type" : "string",
+            "enum" : [ "FREE", "CLAUDE" ]
+          },
+          "factIds" : {
+            "type" : "array",
+            "description" : "The profile facts its match points cite",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "generatedBody" : {
+            "type" : "string"
+          },
+          "generatedSubject" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "postingId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sent" : {
+            "type" : "boolean",
+            "description" : "It has an open application sent from it, so it cannot be edited"
+          },
+          "subject" : {
+            "type" : "string",
+            "description" : "The user's subject when edited, otherwise the generated one"
+          }
+        },
+        "required" : [ "body", "createdAt", "edited", "engine", "factIds", "generatedBody", "generatedSubject", "id", "postingId", "sent", "subject" ]
+      },
+      "FromDraftRequest" : {
+        "type" : "object",
+        "properties" : {
+          "draftId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "resumeHash" : {
+            "type" : "string",
+            "description" : "The SHA-256 of the resume version attached in Gmail"
+          }
+        },
+        "required" : [ "draftId", "resumeHash" ]
+      },
+      "FromDraftResponse" : {
+        "type" : "object",
+        "properties" : {
+          "application" : {
+            "$ref" : "#/components/schemas/TrackerApplicationDetail"
+          },
+          "body" : {
+            "type" : "string",
+            "description" : "The body compose uses: the user's edit, else the generated text"
+          },
+          "composeUrl" : {
+            "type" : "string",
+            "description" : "https://mail.google.com/mail/?view=cm&fs=1[&to=…]&su=…[&body=…], to open in a new tab; no to when noContactEmail"
+          },
+          "copyBody" : {
+            "type" : "boolean",
+            "description" : "The body was too long for the URL and is left out: copy body to the clipboard for the user to paste"
+          },
+          "created" : {
+            "type" : "boolean",
+            "description" : "This call recorded the application; false when it returned the draft's open one"
+          },
+          "noContactEmail" : {
+            "type" : "boolean",
+            "description" : "The posting has no contact email now (only possible for the draft's existing application): the URL has no recipient, so tell the user to add one"
+          },
+          "subject" : {
+            "type" : "string"
+          },
+          "to" : {
+            "type" : [ "string", "null" ],
+            "description" : "The posting's current first contact email; null when it has none now"
+          }
+        },
+        "required" : [ "application", "body", "composeUrl", "copyBody", "created", "noContactEmail", "subject", "to" ]
+      },
+      "InboxApplication" : {
+        "type" : "object",
+        "properties" : {
+          "appliedAt" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "The IST date applied"
+          },
+          "fromDraft" : {
+            "type" : "boolean",
+            "description" : "Sent from the posting's draft with Open in Gmail"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "APPLIED", "REFERRAL_REQUESTED", "REFERRED", "REPLIED", "INTERVIEWING", "OFFER", "REJECTED", "WITHDRAWN", "NO_RESPONSE" ]
+          }
+        },
+        "required" : [ "appliedAt", "fromDraft", "id", "status" ]
+      },
+      "InboxContact" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : [ "string", "null" ],
+            "description" : "Lower-cased; plain text, never a mailto: link"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : [ "string", "null" ]
+          },
+          "origin" : {
+            "type" : "string",
+            "enum" : [ "PUBLISHED", "EXTRACTED", "USER" ]
+          },
+          "phone" : {
+            "type" : [ "string", "null" ],
+            "description" : "Digits with an optional leading +; plain text, never a tel: or WhatsApp link"
+          },
+          "profileUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "An https:// link; null when none"
+          },
+          "role" : {
+            "type" : [ "string", "null" ]
+          },
+          "sourceName" : {
+            "type" : [ "string", "null" ],
+            "description" : "The source that published it; null unless PUBLISHED"
+          }
+        },
+        "required" : [ "email", "id", "name", "origin", "phone", "profileUrl", "role", "sourceName" ]
+      },
+      "InboxCredit" : {
+        "type" : "object",
+        "properties" : {
+          "site" : {
+            "type" : [ "string", "null" ],
+            "description" : "For a paste from an assisted-only site, its name (“Added by you from LinkedIn”); null otherwise"
+          },
+          "sourceName" : {
+            "type" : "string"
+          },
+          "sourceUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "The source's page for the job; null for a paste with no URL (no link)"
+          }
+        },
+        "required" : [ "site", "sourceName", "sourceUrl" ]
+      },
+      "InboxDraft" : {
+        "type" : "object",
+        "properties" : {
+          "body" : {
+            "type" : "string",
+            "description" : "The user's body when edited, otherwise the generated one"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "In IST"
+          },
+          "edited" : {
+            "type" : "boolean",
+            "description" : "The user's edits replace some of the generated text"
+          },
+          "engine" : {
+            "type" : "string",
+            "description" : "FREE: chosen by fact matching; CLAUDE: chosen by Claude and checked",
+            "enum" : [ "FREE", "CLAUDE" ]
+          },
+          "factIds" : {
+            "type" : "array",
+            "description" : "The profile facts its match points cite",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "generatedBody" : {
+            "type" : "string"
+          },
+          "generatedSubject" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sent" : {
+            "type" : "boolean",
+            "description" : "It has an open application sent from it, so it cannot be edited"
+          },
+          "subject" : {
+            "type" : "string",
+            "description" : "The user's subject when edited, otherwise the generated one"
+          }
+        },
+        "required" : [ "body", "createdAt", "edited", "engine", "factIds", "generatedBody", "generatedSubject", "id", "sent", "subject" ]
+      },
+      "InboxPeopleSearchLink" : {
+        "type" : "object",
+        "properties" : {
+          "label" : {
+            "type" : "string"
+          },
+          "url" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "label", "url" ]
+      },
+      "InboxPosting" : {
+        "type" : "object",
+        "properties" : {
+          "awaitingScore" : {
+            "type" : "boolean",
+            "description" : "Restored by the user and NEW, waiting for a Run to score it"
+          },
+          "company" : {
+            "type" : "string"
+          },
+          "contactCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Hiring contacts recorded for the posting"
+          },
+          "contactsNotFound" : {
+            "type" : "boolean",
+            "description" : "The user marked that no contact could be found"
+          },
+          "credits" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InboxCredit"
+            }
+          },
+          "disqualifier" : {
+            "type" : [ "string", "null" ],
+            "description" : "The exclusion the scoring engine found (Claude: a semantic rule; keyword: a negative title term); null when none"
+          },
+          "dropReason" : {
+            "type" : [ "string", "null" ],
+            "description" : "Why the posting is dropped; null unless DROPPED",
+            "enum" : [ "EXCLUDED", "BELOW_THRESHOLD", "STALE", "USER_DISMISSED" ]
+          },
+          "firstSeenAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "example" : "2026-11-04T05:31:12+05:30"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "location" : {
+            "type" : "string"
+          },
+          "postedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "In IST; null when the source gave no date"
+          },
+          "prefilterRule" : {
+            "type" : [ "string", "null" ],
+            "description" : "The profile rule that excluded the posting before any scoring engine; null when none"
+          },
+          "salaryText" : {
+            "type" : [ "string", "null" ],
+            "description" : "The stated pay; null when not stated"
+          },
+          "score" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "0 to 100; null when the posting has no score"
+          },
+          "scoreEngine" : {
+            "type" : [ "string", "null" ],
+            "description" : "The engine that scored it: CLAUDE, or KEYWORD for the free keyword score; null when the posting has no score",
+            "enum" : [ "CLAUDE", "KEYWORD" ]
+          },
+          "scoreKind" : {
+            "type" : [ "string", "null" ],
+            "description" : "FULL, or PRELIM for a preliminary score; null when the posting has no score",
+            "enum" : [ "PRELIM", "FULL" ]
+          },
+          "stage" : {
+            "type" : "string",
+            "enum" : [ "NEW", "PRELIM_SCORED", "SCORED", "CONTACTS_READY", "DRAFTED", "APPLIED", "DROPPED", "NEEDS_ATTENTION" ]
+          },
+          "summary" : {
+            "type" : [ "string", "null" ],
+            "description" : "The scoring engine's one-line summary; null when the posting has none"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "userRestored" : {
+            "type" : "boolean",
+            "description" : "The current decision was the user's Restore, not the threshold"
+          },
+          "workMode" : {
+            "type" : "string",
+            "enum" : [ "REMOTE", "HYBRID", "ONSITE", "UNKNOWN" ]
+          }
+        },
+        "required" : [ "awaitingScore", "company", "contactCount", "contactsNotFound", "credits", "disqualifier", "dropReason", "firstSeenAt", "id", "location", "postedAt", "prefilterRule", "salaryText", "score", "scoreEngine", "scoreKind", "stage", "summary", "title", "userRestored", "workMode" ]
+      },
+      "InboxPostingDetail" : {
+        "type" : "object",
+        "properties" : {
+          "application" : {
+            "$ref" : "#/components/schemas/InboxApplication",
+            "description" : "The posting's open application, else its latest; absent when it has none"
+          },
+          "applyUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "Where the user applies; null for a job pasted with no URL"
+          },
+          "contacts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InboxContact"
+            }
+          },
+          "contactsRemoved" : {
+            "type" : "boolean",
+            "description" : "Contact details were removed 90 days after the last activity, and there are none now"
+          },
+          "description" : {
+            "type" : [ "string", "null" ],
+            "description" : "Plain text; null when the source gave no description"
+          },
+          "draft" : {
+            "$ref" : "#/components/schemas/InboxDraft",
+            "description" : "The posting's application email draft; absent when it has none"
+          },
+          "experienceFit" : {
+            "type" : [ "string", "null" ],
+            "description" : "How the required experience compares with the profile's band; null without a full score",
+            "enum" : [ "BELOW", "WITHIN", "ABOVE", "NOT_STATED" ]
+          },
+          "insights" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "peopleSearchLinks" : {
+            "type" : "array",
+            "description" : "LinkedIn People searches to open by hand, for a qualifying posting; empty otherwise",
+            "items" : {
+              "$ref" : "#/components/schemas/InboxPeopleSearchLink"
+            }
+          },
+          "posting" : {
+            "$ref" : "#/components/schemas/InboxPosting"
+          },
+          "referrals" : {
+            "$ref" : "#/components/schemas/InboxReferrals"
+          },
+          "restoredAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "When the user last restored the posting, in IST; null when never"
+          },
+          "runActive" : {
+            "type" : "boolean",
+            "description" : "A Run is executing now, so the posting may still move on"
+          }
+        },
+        "required" : [ "applyUrl", "contacts", "contactsRemoved", "description", "experienceFit", "insights", "peopleSearchLinks", "posting", "referrals", "restoredAt", "runActive" ]
+      },
+      "InboxPostings" : {
+        "type" : "object",
+        "properties" : {
+          "lastRunStartedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "When the latest full Run started, in IST; null before the first one"
+          },
+          "postings" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InboxPosting"
+            }
+          }
+        },
+        "required" : [ "lastRunStartedAt", "postings" ]
+      },
+      "InboxReferralCandidate" : {
+        "type" : "object",
+        "properties" : {
+          "draft" : {
+            "$ref" : "#/components/schemas/InboxReferralDraft",
+            "description" : "The note and message; absent when drafting failed"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "notes" : {
+            "type" : [ "string", "null" ]
+          },
+          "profileUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "An https:// linkedin.com link; null when none"
+          },
+          "role" : {
+            "type" : [ "string", "null" ]
+          },
+          "state" : {
+            "type" : "string",
+            "enum" : [ "PICKED", "NOTE_SENT", "CONNECTED", "MESSAGE_SENT", "REFERRED", "DECLINED" ]
+          },
+          "stateChangedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "When the state was set, in IST"
+          }
+        },
+        "required" : [ "id", "name", "notes", "profileUrl", "role", "state", "stateChangedAt" ]
+      },
+      "InboxReferralDraft" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "In IST"
+          },
+          "edited" : {
+            "type" : "boolean",
+            "description" : "The user's edits replace some of the generated text"
+          },
+          "engine" : {
+            "type" : "string",
+            "description" : "FREE: the match point from fact matching; CLAUDE: its bridge by Claude, checked",
+            "enum" : [ "FREE", "CLAUDE" ]
+          },
+          "factId" : {
+            "type" : "string",
+            "description" : "The profile fact the message's match point cites"
+          },
+          "generatedMessage" : {
+            "type" : "string"
+          },
+          "generatedNote" : {
+            "type" : [ "string", "null" ],
+            "description" : "At most 199 characters; null when the note could not fit"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "message" : {
+            "type" : "string",
+            "description" : "The user's message when edited, otherwise the generated one"
+          },
+          "note" : {
+            "type" : [ "string", "null" ],
+            "description" : "The user's note when edited, otherwise the generated one; null when there is neither"
+          },
+          "noteProblem" : {
+            "type" : [ "string", "null" ],
+            "description" : "Why there is no generated note; null when there is one"
+          }
+        },
+        "required" : [ "createdAt", "edited", "engine", "factId", "generatedMessage", "generatedNote", "id", "message", "note", "noteProblem" ]
+      },
+      "InboxReferrals" : {
+        "type" : "object",
+        "properties" : {
+          "candidates" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InboxReferralCandidate"
+            }
+          },
+          "candidatesRemoved" : {
+            "type" : "boolean",
+            "description" : "Referral candidates were removed 90 days after the last contact activity, and there are none now"
+          },
+          "editable" : {
+            "type" : "boolean",
+            "description" : "Candidates can be added and changed: the posting is qualifying or applied"
+          },
+          "searchLinks" : {
+            "type" : "array",
+            "description" : "LinkedIn People searches to open by hand, for a qualifying or applied posting; empty otherwise",
+            "items" : {
+              "$ref" : "#/components/schemas/InboxPeopleSearchLink"
+            }
+          }
+        },
+        "required" : [ "candidates", "candidatesRemoved", "editable", "searchLinks" ]
+      },
+      "IntakeStarted" : {
+        "type" : "object",
+        "properties" : {
+          "dropReason" : {
+            "type" : [ "string", "null" ],
+            "description" : "Why the posting is dropped; null unless DROPPED",
+            "enum" : [ "EXCLUDED", "BELOW_THRESHOLD", "STALE", "USER_DISMISSED" ]
+          },
+          "outcome" : {
+            "type" : "string",
+            "description" : "ALREADY_SEEN: pasted before. SEEN_EARLIER: a duplicate of a dropped posting (offer Restore). UPDATED: its full description was attached to a preliminary posting. ALREADY_LISTED: a duplicate of a listed posting. CREATED: a new posting",
+            "enum" : [ "ALREADY_SEEN", "SEEN_EARLIER", "UPDATED", "ALREADY_LISTED", "CREATED" ]
+          },
+          "postingId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "runId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "The targeted Run that processes the posting; null when none started"
+          },
+          "stage" : {
+            "type" : "string",
+            "enum" : [ "NEW", "PRELIM_SCORED", "SCORED", "CONTACTS_READY", "DRAFTED", "APPLIED", "DROPPED", "NEEDS_ATTENTION" ]
+          }
+        },
+        "required" : [ "dropReason", "outcome", "postingId", "runId", "stage" ]
+      },
+      "NewApplicationRequest" : {
+        "type" : "object",
+        "properties" : {
+          "appliedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date",
+            "description" : "The IST date applied; today when absent, never in the future"
+          },
+          "channel" : {
+            "type" : [ "string", "null" ],
+            "description" : "PORTAL when absent",
+            "enum" : [ "EMAIL", "PORTAL", "BOTH" ]
+          },
+          "company" : {
+            "type" : "string",
+            "example" : "Simelabs",
+            "maxLength" : 200
+          },
+          "contactEmail" : {
+            "type" : [ "string", "null" ],
+            "description" : "A valid address; stored lower-cased",
+            "maxLength" : 320
+          },
+          "contactName" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 200
+          },
+          "contactNotFound" : {
+            "type" : [ "boolean", "null" ],
+            "description" : "No hiring contact was found; only with no contact field"
+          },
+          "contactPhone" : {
+            "type" : [ "string", "null" ],
+            "description" : "Digits with optional +, spaces, hyphens, dots and brackets; never a tel: link",
+            "maxLength" : 50
+          },
+          "contactRole" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 200
+          },
+          "jobUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "An http(s) link to the job",
+            "maxLength" : 2000
+          },
+          "location" : {
+            "type" : [ "string", "null" ],
+            "example" : "Kochi",
+            "maxLength" : 200
+          },
+          "postingId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "The posting to link; when absent, a matching posting first seen in the last 30 days is linked if there is one"
+          },
+          "resumeHash" : {
+            "type" : [ "string", "null" ],
+            "description" : "The resume version sent, by its hash; absent or null for none. An unknown hash is refused",
+            "pattern" : "^[0-9a-f]{64}$"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "APPLIED", "REFERRAL_REQUESTED", "REFERRED", "REPLIED", "INTERVIEWING", "OFFER", "REJECTED", "WITHDRAWN", "NO_RESPONSE" ]
+          },
+          "title" : {
+            "type" : "string",
+            "example" : "Java Developer",
+            "maxLength" : 300
+          },
+          "workMode" : {
+            "type" : [ "string", "null" ],
+            "description" : "UNKNOWN when absent",
+            "enum" : [ "REMOTE", "HYBRID", "ONSITE", "UNKNOWN" ]
+          }
+        },
+        "required" : [ "company", "status", "title" ]
+      },
+      "OpenedRequest" : {
+        "type" : "object",
+        "properties" : {
+          "opened" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "opened" ]
+      },
+      "PasteRequest" : {
+        "type" : "object",
+        "properties" : {
+          "company" : {
+            "type" : "string",
+            "maxLength" : 300
+          },
+          "description" : {
+            "type" : "string",
+            "description" : "The full description as copied: plain text, or HTML (its tags are stripped)",
+            "maxLength" : 50000
+          },
+          "location" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 300
+          },
+          "salaryText" : {
+            "type" : [ "string", "null" ],
+            "description" : "The stated pay, as text",
+            "maxLength" : 200
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 300
+          },
+          "url" : {
+            "type" : [ "string", "null" ],
+            "description" : "The job's page, http(s) only; never fetched. Absent or blank for a text-only paste",
+            "maxLength" : 2000
+          },
+          "workMode" : {
+            "type" : [ "string", "null" ],
+            "description" : "Absent means UNKNOWN",
+            "enum" : [ "REMOTE", "HYBRID", "ONSITE", "UNKNOWN" ]
+          }
+        },
+        "required" : [ "company", "description", "title" ]
+      },
+      "PlatformStatus" : {
+        "type" : "object",
+        "properties" : {
+          "database" : {
+            "type" : "string",
+            "enum" : [ "UP", "DOWN" ]
+          },
+          "profile" : {
+            "type" : "string",
+            "example" : "local"
+          }
+        },
+        "required" : [ "database", "profile" ]
+      },
+      "ProblemDetail" : {
+        "type" : "object",
+        "properties" : {
+          "detail" : {
+            "type" : "string"
+          },
+          "instance" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "properties" : {
+            "type" : "object",
+            "additionalProperties" : { }
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string",
+            "format" : "uri"
+          }
+        }
+      },
+      "ReferralCandidateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "example" : "Rahul Menon",
+            "maxLength" : 200
+          },
+          "notes" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 2000
+          },
+          "profileUrl" : {
+            "type" : [ "string", "null" ],
+            "example" : "https://www.linkedin.com/in/rahul",
+            "maxLength" : 2000
+          },
+          "role" : {
+            "type" : [ "string", "null" ],
+            "example" : "Senior Engineer",
+            "maxLength" : 200
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "ReferralCandidateResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "notes" : {
+            "type" : [ "string", "null" ]
+          },
+          "postingId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "profileUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "role" : {
+            "type" : [ "string", "null" ]
+          },
+          "state" : {
+            "type" : "string",
+            "enum" : [ "PICKED", "NOTE_SENT", "CONNECTED", "MESSAGE_SENT", "REFERRED", "DECLINED" ]
+          },
+          "stateChangedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "When the state was set, in IST"
+          }
+        },
+        "required" : [ "id", "name", "notes", "postingId", "profileUrl", "role", "state", "stateChangedAt" ]
+      },
+      "ReferralDraftEditRequest" : {
+        "type" : "object",
+        "properties" : {
+          "message" : {
+            "type" : "string",
+            "maxLength" : 20000
+          },
+          "note" : {
+            "type" : "string",
+            "maxLength" : 199
+          }
+        },
+        "required" : [ "message", "note" ]
+      },
+      "ReferralDraftView" : {
+        "type" : "object",
+        "properties" : {
+          "candidateId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "In IST"
+          },
+          "edited" : {
+            "type" : "boolean",
+            "description" : "The user's edits replace some of the generated text"
+          },
+          "engine" : {
+            "type" : "string",
+            "enum" : [ "FREE", "CLAUDE" ]
+          },
+          "factId" : {
+            "type" : "string",
+            "description" : "The profile fact the message's match point cites"
+          },
+          "generatedMessage" : {
+            "type" : "string"
+          },
+          "generatedNote" : {
+            "type" : [ "string", "null" ],
+            "description" : "At most 199 characters; null when the note could not fit"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "message" : {
+            "type" : "string",
+            "description" : "The user's message when edited, otherwise the generated one"
+          },
+          "note" : {
+            "type" : [ "string", "null" ],
+            "description" : "The user's note when edited, otherwise the generated one; null when there is neither"
+          },
+          "noteProblem" : {
+            "type" : [ "string", "null" ],
+            "description" : "Why there is no generated note; null when there is one"
+          }
+        },
+        "required" : [ "candidateId", "createdAt", "edited", "engine", "factId", "generatedMessage", "generatedNote", "id", "message", "note", "noteProblem" ]
+      },
+      "ReferralStateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "state" : {
+            "type" : "string",
+            "enum" : [ "PICKED", "NOTE_SENT", "CONNECTED", "MESSAGE_SENT", "REFERRED", "DECLINED" ]
+          }
+        },
+        "required" : [ "state" ]
+      },
+      "ReplyRequest" : {
+        "type" : "object",
+        "properties" : {
+          "repliedBy" : {
+            "type" : "string",
+            "example" : "Anu (TA)",
+            "maxLength" : 200,
+            "minLength" : 1
+          },
+          "replyReceivedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date",
+            "description" : "The IST date the reply came; today when absent, never in the future nor before the date applied"
+          }
+        },
+        "required" : [ "repliedBy" ]
+      },
+      "RestoreStarted" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "The targeted Run that qualifies the posting; null when it could not be queued (the next full Run scores it)"
+          }
+        },
+        "required" : [ "id" ]
+      },
+      "ResumeVersionList" : {
+        "type" : "object",
+        "properties" : {
+          "versions" : {
+            "type" : "array",
+            "description" : "Newest first",
+            "items" : {
+              "$ref" : "#/components/schemas/ResumeVersionView"
+            }
+          }
+        },
+        "required" : [ "versions" ]
+      },
+      "ResumeVersionView" : {
+        "type" : "object",
+        "properties" : {
+          "fileName" : {
+            "type" : "string",
+            "description" : "The uploaded file's name"
+          },
+          "hash" : {
+            "type" : "string",
+            "description" : "The SHA-256 of the file, which names the version",
+            "pattern" : "^[0-9a-f]{64}$"
+          },
+          "label" : {
+            "type" : "string",
+            "maxLength" : 100
+          },
+          "sizeBytes" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "In bytes"
+          },
+          "uploadedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "When it was first uploaded, in IST",
+            "example" : "2026-11-04T09:12:00+05:30"
+          }
+        },
+        "required" : [ "fileName", "hash", "label", "sizeBytes", "uploadedAt" ]
+      },
+      "RunHealth" : {
+        "type" : "object",
+        "properties" : {
+          "lastRun" : {
+            "$ref" : "#/components/schemas/RunHealthRun",
+            "description" : "The latest full Run; absent before the first one"
+          },
+          "running" : {
+            "type" : "boolean"
+          },
+          "scoring" : {
+            "$ref" : "#/components/schemas/RunHealthScoring"
+          },
+          "zeroResultSources" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "running", "scoring", "zeroResultSources" ]
+      },
+      "RunHealthRun" : {
+        "type" : "object",
+        "properties" : {
+          "error" : {
+            "type" : [ "string", "null" ],
+            "description" : "Why the Run failed; null otherwise"
+          },
+          "finishedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "In IST; null while running"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "FULL", "TARGETED" ]
+          },
+          "llmCalls" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "llmInputTokens" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "llmOutputTokens" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "sources" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RunHealthSource"
+            }
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "example" : "2026-11-04T05:30:00+05:30"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "RUNNING", "SUCCESS", "PARTIAL", "FAILED" ]
+          },
+          "trigger" : {
+            "type" : "string",
+            "enum" : [ "CRON", "DUE_CHECK", "MANUAL", "RESTORE", "PASTE", "ATTACH" ]
+          }
+        },
+        "required" : [ "error", "finishedAt", "id", "kind", "llmCalls", "llmInputTokens", "llmOutputTokens", "sources", "startedAt", "status", "trigger" ]
+      },
+      "RunHealthScoring" : {
+        "type" : "object",
+        "properties" : {
+          "engine" : {
+            "type" : "string",
+            "enum" : [ "CLAUDE", "KEYWORD" ]
+          },
+          "llmConfigured" : {
+            "type" : "boolean",
+            "description" : "Whether an Anthropic API key is set"
+          }
+        },
+        "required" : [ "engine", "llmConfigured" ]
+      },
+      "RunHealthSource" : {
+        "type" : "object",
+        "properties" : {
+          "eligible" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "error" : {
+            "type" : [ "string", "null" ],
+            "description" : "Why the source failed; null when it succeeded"
+          },
+          "fetched" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "newPostings" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "source" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "eligible", "error", "fetched", "newPostings", "source" ]
+      },
+      "RunStarted" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "id" ]
+      },
+      "SearchChecklist" : {
+        "type" : "object",
+        "properties" : {
+          "istDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "links" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SearchLinkView"
+            }
+          }
+        },
+        "required" : [ "istDate", "links" ]
+      },
+      "SearchLinkView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "openedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "When the link was ticked as opened; null when unticked"
+          },
+          "site" : {
+            "type" : "string",
+            "enum" : [ "LINKEDIN", "NAUKRI", "INDEED" ]
+          },
+          "url" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "label", "openedAt", "site", "url" ]
+      },
+      "StatusChangeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "type" : "string",
+            "enum" : [ "APPLIED", "REFERRAL_REQUESTED", "REFERRED", "REPLIED", "INTERVIEWING", "OFFER", "REJECTED", "WITHDRAWN", "NO_RESPONSE" ]
+          }
+        },
+        "required" : [ "status" ]
+      },
+      "TrackerApplication" : {
+        "type" : "object",
+        "properties" : {
+          "appliedAt" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "The IST date applied"
+          },
+          "channel" : {
+            "type" : "string",
+            "enum" : [ "EMAIL", "PORTAL", "BOTH" ]
+          },
+          "company" : {
+            "type" : "string"
+          },
+          "contactEmail" : {
+            "type" : [ "string", "null" ],
+            "description" : "Plain text, never a mailto: link"
+          },
+          "contactName" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "jobUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "location" : {
+            "type" : [ "string", "null" ]
+          },
+          "postingId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "The linked posting; null when it matches none"
+          },
+          "referral" : {
+            "type" : [ "string", "null" ],
+            "description" : "How far the linked posting's referral candidates have got, the furthest winning; null when it has none",
+            "enum" : [ "PICKED", "REQUESTED", "REFERRED", "DECLINED" ]
+          },
+          "repliedBy" : {
+            "type" : [ "string", "null" ],
+            "description" : "Who replied; null when no reply is recorded"
+          },
+          "replyReceivedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date",
+            "description" : "The IST date a reply came; null when none is recorded"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "APPLIED", "REFERRAL_REQUESTED", "REFERRED", "REPLIED", "INTERVIEWING", "OFFER", "REJECTED", "WITHDRAWN", "NO_RESPONSE" ]
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "workMode" : {
+            "type" : "string",
+            "enum" : [ "REMOTE", "HYBRID", "ONSITE", "UNKNOWN" ]
+          }
+        },
+        "required" : [ "appliedAt", "channel", "company", "contactEmail", "contactName", "id", "jobUrl", "location", "postingId", "referral", "repliedBy", "replyReceivedAt", "status", "title", "workMode" ]
+      },
+      "TrackerApplicationDetail" : {
+        "type" : "object",
+        "properties" : {
+          "appliedAt" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "The IST date applied"
+          },
+          "channel" : {
+            "type" : "string",
+            "enum" : [ "EMAIL", "PORTAL", "BOTH" ]
+          },
+          "company" : {
+            "type" : "string"
+          },
+          "contactEmail" : {
+            "type" : [ "string", "null" ],
+            "description" : "Lower-cased; plain text, never a mailto: link"
+          },
+          "contactName" : {
+            "type" : [ "string", "null" ]
+          },
+          "contactNotFound" : {
+            "type" : "boolean",
+            "description" : "The user found no hiring contact"
+          },
+          "contactPhone" : {
+            "type" : [ "string", "null" ],
+            "description" : "Plain text, never a tel: or WhatsApp link"
+          },
+          "contactRole" : {
+            "type" : [ "string", "null" ]
+          },
+          "contactsRemoved" : {
+            "type" : "boolean",
+            "description" : "Contact details were removed 90 days after the latest status change, and there are none now"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "When it was added, in IST",
+            "example" : "2026-11-04T09:12:00+05:30"
+          },
+          "draftId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "The draft it was sent from (Open in Gmail); null otherwise"
+          },
+          "history" : {
+            "type" : "array",
+            "description" : "Newest first",
+            "items" : {
+              "$ref" : "#/components/schemas/TrackerStatusChange"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "jobUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "An http(s) link to the job; null when none"
+          },
+          "location" : {
+            "type" : [ "string", "null" ]
+          },
+          "postingId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "The linked posting; null when it matches none"
+          },
+          "repliedBy" : {
+            "type" : [ "string", "null" ],
+            "description" : "Who replied; null when no reply is recorded"
+          },
+          "replyReceivedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date",
+            "description" : "The IST date a reply came; null when none is recorded"
+          },
+          "resume" : {
+            "$ref" : "#/components/schemas/TrackerResume",
+            "description" : "The resume version sent, with its label and upload time; absent when none was recorded"
+          },
+          "resumeHash" : {
+            "type" : [ "string", "null" ],
+            "description" : "The resume version sent; null when none was recorded"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "APPLIED", "REFERRAL_REQUESTED", "REFERRED", "REPLIED", "INTERVIEWING", "OFFER", "REJECTED", "WITHDRAWN", "NO_RESPONSE" ]
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "undoable" : {
+            "type" : "boolean",
+            "description" : "Sent from a draft and still Applied, so \"Undo applied\" is offered"
+          },
+          "workMode" : {
+            "type" : "string",
+            "enum" : [ "REMOTE", "HYBRID", "ONSITE", "UNKNOWN" ]
+          }
+        },
+        "required" : [ "appliedAt", "channel", "company", "contactEmail", "contactName", "contactNotFound", "contactPhone", "contactRole", "contactsRemoved", "createdAt", "draftId", "history", "id", "jobUrl", "location", "postingId", "repliedBy", "replyReceivedAt", "resumeHash", "status", "title", "undoable", "workMode" ]
+      },
+      "TrackerApplications" : {
+        "type" : "object",
+        "properties" : {
+          "applications" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TrackerApplication"
+            }
+          },
+          "companies" : {
+            "type" : "array",
+            "description" : "Every company with a shown application, whatever the filters, sorted",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "applications", "companies" ]
+      },
+      "TrackerResume" : {
+        "type" : "object",
+        "properties" : {
+          "hash" : {
+            "type" : "string",
+            "pattern" : "^[0-9a-f]{64}$"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "uploadedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "When it was uploaded, in IST",
+            "example" : "2026-11-04T09:12:00+05:30"
+          }
+        },
+        "required" : [ "hash", "label", "uploadedAt" ]
+      },
+      "TrackerStatusChange" : {
+        "type" : "object",
+        "properties" : {
+          "actor" : {
+            "type" : "string",
+            "enum" : [ "USER", "SYSTEM" ]
+          },
+          "changedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "In IST",
+            "example" : "2026-11-04T09:12:00+05:30"
+          },
+          "note" : {
+            "type" : [ "string", "null" ],
+            "description" : "Why it was written, such as \"Undo applied\"; null for an ordinary change"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "APPLIED", "REFERRAL_REQUESTED", "REFERRED", "REPLIED", "INTERVIEWING", "OFFER", "REJECTED", "WITHDRAWN", "NO_RESPONSE" ]
+          }
+        },
+        "required" : [ "actor", "changedAt", "note", "status" ]
+      },
+      "WatchListEntry" : {
+        "type" : "object",
+        "properties" : {
+          "ats" : {
+            "type" : "string",
+            "enum" : [ "GREENHOUSE", "LEVER", "ASHBY", "WORKABLE" ]
+          },
+          "atsName" : {
+            "type" : "string",
+            "description" : "The ATS's display name",
+            "example" : "Greenhouse"
+          },
+          "boardToken" : {
+            "type" : "string"
+          },
+          "boardUrl" : {
+            "type" : "string",
+            "description" : "The board's public careers page"
+          },
+          "company" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "When it came onto the list, in IST"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lastError" : {
+            "type" : [ "string", "null" ],
+            "description" : "Why its latest fetch failed; null when it succeeded"
+          },
+          "lastFetchedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "Its latest fetch, in IST; null before the first"
+          },
+          "lastJobCount" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "The jobs its latest fetch returned; null before the first, or when it failed"
+          },
+          "origin" : {
+            "type" : "string",
+            "enum" : [ "USER", "APPLY_URL", "NAME_GUESS" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "PROPOSED", "REJECTED", "REMOVED" ]
+          }
+        },
+        "required" : [ "ats", "atsName", "boardToken", "boardUrl", "company", "createdAt", "id", "lastError", "lastFetchedAt", "lastJobCount", "origin", "status" ]
+      },
+      "WatchListResponse" : {
+        "type" : "object",
+        "properties" : {
+          "active" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/WatchListEntry"
+            }
+          },
+          "proposals" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/WatchListEntry"
+            }
+          }
+        },
+        "required" : [ "active", "proposals" ]
+      }
+    }
+  }
+}

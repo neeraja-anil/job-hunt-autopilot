@@ -1,0 +1,13 @@
+# Development against a separate database; never touches the daily instance's data or mailbox.
+spring:
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5432/jobhunt_dev
+
+jobhunt:
+  scheduler:
+    enabled: false
+  mailbox:
+    enabled: false
+  resumes:
+    # Separate from the daily instance's resumes, as the database is.
+    dir: ../data/resumes-dev

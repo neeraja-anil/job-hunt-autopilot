@@ -1,0 +1,272 @@
+<title>Job Hunt Autopilot</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column (~68ch) with wider bands for diagrams; teal marks what the system does, amber marks what you do. */
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --ink: #18212b;
+  --muted: #56626f;
+  --line: #d8dee5;
+  --system: #1f6f6b;
+  --system-soft: #e1f0ee;
+  --you: #b4530f;
+  --you-soft: #fbeadb;
+  --font-display: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Atkinson Hyperlegible", "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11171d; --surface: #182029; --ink: #e6ebf0; --muted: #9aa7b4; --line: #2a3542;
+    --system: #5cc2b9; --system-soft: #173230; --you: #f0a35e; --you-soft: #3a2616;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11171d; --surface: #182029; --ink: #e6ebf0; --muted: #9aa7b4; --line: #2a3542;
+  --system: #5cc2b9; --system-soft: #173230; --you: #f0a35e; --you-soft: #3a2616;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.6; }
+.wrap { max-width: 1040px; margin: 0 auto; padding-block: 48px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 64px; }
+.col { max-width: 68ch; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.7rem; font-weight: 600; }
+h3 { font-size: 1.15rem; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+section { display: grid; gap: 20px; }
+.lede { font-size: 1.2rem; color: var(--muted); max-width: 60ch; }
+.hero { display: grid; gap: 18px; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px 20px; font-size: 0.92rem; color: var(--muted); }
+.chip { display: inline-flex; align-items: center; gap: 8px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.dot.sys { background: var(--system); }
+.dot.you { background: var(--you); }
+code, .mono { font-family: var(--font-mono); font-size: 0.88em; }
+
+/* Morning timeline */
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-left: 2px solid var(--line); }
+.timeline li { display: grid; grid-template-columns: 5.5rem 1fr; gap: 16px; padding: 12px 0 12px 18px; position: relative; }
+.timeline li::before { content: ""; position: absolute; left: -7px; top: 20px; width: 12px; height: 12px; border-radius: 50%; background: var(--system); border: 2px solid var(--bg); }
+.timeline li.you::before { background: var(--you); }
+.timeline .t { font-family: var(--font-mono); font-size: 0.85rem; color: var(--muted); padding-top: 3px; font-variant-numeric: tabular-nums; }
+.timeline .who { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--system); }
+.timeline li.you .who { color: var(--you); }
+.timeline .body { min-width: 0; display: grid; gap: 2px; }
+
+/* Diagrams */
+.diagram { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; overflow-x: auto; }
+.diagram pre.mermaid { margin: 0; background: transparent; }
+.caption { font-size: 0.9rem; color: var(--muted); }
+
+/* Decisions */
+.decisions { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.decision { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.decision .id { font-family: var(--font-mono); font-size: 0.78rem; color: var(--system); }
+.decision .why { color: var(--muted); font-size: 0.95rem; }
+
+/* Facts table */
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+td.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Q&A */
+.qa { display: grid; gap: 12px; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; }
+summary { cursor: pointer; font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; }
+summary:focus-visible { outline: 2px solid var(--system); outline-offset: 4px; border-radius: 4px; }
+details p { margin-top: 10px; color: var(--muted); }
+
+.stack { display: flex; flex-wrap: wrap; gap: 8px; }
+.stack span { font-family: var(--font-mono); font-size: 0.82rem; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+footer { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 20px; }
+@media (max-width: 520px) {
+  .timeline li { grid-template-columns: 1fr; gap: 4px; }
+  body { font-size: 16px; }
+}
+</style>
+
+<div class="wrap">
+
+  <header class="hero">
+    <span class="eyebrow">Personal project · Java / Spring Boot · React · Claude API</span>
+    <h1>Job Hunt Autopilot</h1>
+    <p class="lede">Every morning, before I open my laptop, it finds Java backend and full-stack roles posted in the last 24 hours, scores them against my profile, finds who is hiring, and drafts the email. I review, attach my resume, and send. Every application is tracked until it gets an answer.</p>
+    <div class="legend" aria-label="Colour legend">
+      <span class="chip"><span class="dot sys"></span>The system does it</span>
+      <span class="chip"><span class="dot you"></span>I do it</span>
+    </div>
+  </header>
+
+  <section>
+    <span class="eyebrow">A morning, step by step</span>
+    <h2>What happens between 05:30 and coffee</h2>
+    <ol class="timeline">
+      <li><span class="t">05:30 IST</span><div class="body"><span class="who">System</span><strong>Collect.</strong> Pulls fresh postings from Infopark Kochi, company job boards on Greenhouse, Lever, Ashby and Workable, Himalayas, Jobicy, and my LinkedIn and Naukri alert emails. Duplicates merge into one record.</div></li>
+      <li><span class="t">05:35</span><div class="body"><span class="who">System</span><strong>Filter, then score.</strong> Plain rules drop the obvious misses first (interns, .NET, my current employer, pay stated below 7 LPA). Claude Haiku scores the rest from 0 to 100; 60 or more is kept.</div></li>
+      <li><span class="t">05:45</span><div class="body"><span class="who">System</span><strong>Find contacts.</strong> Picks up HR emails the posting already publishes, and builds LinkedIn People links for recruiters and possible referrers.</div></li>
+      <li><span class="t">05:50</span><div class="body"><span class="who">System</span><strong>Draft.</strong> Claude Opus writes the application email from a template, using only facts from my profile. Code rejects any draft that claims something my profile doesn't support.</div></li>
+      <li class="you"><span class="t">07:00</span><div class="body"><span class="who">Me</span><strong>Review.</strong> I open the morning view, tick through a checklist of 24-hour LinkedIn and Naukri searches, and paste in anything good I find.</div></li>
+      <li class="you"><span class="t">07:15</span><div class="body"><span class="who">Me</span><strong>Send.</strong> "Open in Gmail" opens a pre-filled draft. I attach the resume and press Send. The app records which resume went to which company.</div></li>
+      <li class="you"><span class="t">Later</span><div class="body"><span class="who">Me</span><strong>Track.</strong> Replies, referrals and interviews get logged in the tracker. Anything silent for 21 days moves to "No response" on its own.</div></li>
+    </ol>
+  </section>
+
+  <section>
+    <span class="eyebrow">Architecture</span>
+    <h2>One app, ten modules, strict borders</h2>
+    <p class="col">It's a modular monolith: one Spring Boot application split into Spring Modulith modules. A build test fails if any module reaches past another module's public API. Arrows show which module may depend on which. Every module may also use the shared <code>platform</code> module, which holds the only outbound HTTP client, the Claude client and the clock.</p>
+    <div class="diagram">
+<pre class="mermaid">
+graph LR
+  pipeline --> sourcing
+  pipeline --> scoring
+  pipeline --> contacts
+  pipeline --> drafting
+  scoring --> sourcing
+  contacts --> sourcing
+  drafting --> sourcing
+  drafting --> contacts
+  sourcing --> profile
+  scoring --> profile
+  drafting --> profile
+  tracking --> sourcing
+  tracking --> drafting
+  tracking --> contacts
+  tracking --> resumes
+  inbox --> sourcing
+  inbox --> tracking
+  inbox --> pipeline
+</pre>
+    </div>
+    <p class="caption">Simplified: <code>inbox</code> is read-only and composes the screens; nothing depends on it.</p>
+  </section>
+
+  <section>
+    <span class="eyebrow">The pipeline</span>
+    <h2>Every posting knows where it is</h2>
+    <p class="col">Each posting stores its stage. A step claims a posting, does its work, and moves it forward with a compare-and-set, so a crash, a closed laptop lid or a re-run never loses work or pays for Claude twice. Postings from alert emails only have a title, so they get a rough preliminary score until I paste the full description.</p>
+    <div class="diagram">
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> NEW
+  NEW --> SCORED: full description
+  NEW --> PRELIM_SCORED: title only
+  PRELIM_SCORED --> NEW: description pasted
+  SCORED --> CONTACTS_READY
+  CONTACTS_READY --> DRAFTED
+  DRAFTED --> APPLIED
+  NEW --> DROPPED
+  SCORED --> DROPPED
+  DROPPED --> NEW: restore
+</pre>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Decisions worth defending</span>
+    <h2>Eight calls I'd explain in an interview</h2>
+    <div class="decisions">
+      <article class="decision">
+        <span class="id">AD-1 · Modular monolith</span>
+        <h3>Not microservices</h3>
+        <p class="why">It serves one user and about 50 postings a day. Spring Modulith tests enforce the module borders, so splitting into services later would be a mechanical job, not a rewrite.</p>
+      </article>
+      <article class="decision">
+        <span class="id">AD-7 · No send path</span>
+        <h3>The app can't send email</h3>
+        <p class="why">Approval is me pressing Send in Gmail. A build rule bans SMTP code entirely, so "never send without approval" can't be broken, even by mistake.</p>
+      </article>
+      <article class="decision">
+        <span class="id">AD-9 · No scraping</span>
+        <h3>LinkedIn is off-limits to code</h3>
+        <p class="why">The only HTTP client refuses LinkedIn, Naukri and similar sites on every redirect hop. The app builds links for me to open, and reads the alert emails those sites send me.</p>
+      </article>
+      <article class="decision">
+        <span class="id">AD-11 · Grounded drafts</span>
+        <h3>Claude can't invent experience</h3>
+        <p class="why">Claude returns structured match points that cite fact ids from my profile. Code fills the template and rejects any sentence containing a number or skill the cited fact doesn't have.</p>
+      </article>
+      <article class="decision">
+        <span class="id">AD-3 · Stage machine</span>
+        <h3>Compare-and-set on every step</h3>
+        <p class="why">The same idea as optimistic locking in payment systems: an update that expects the wrong stage simply doesn't match, so retries and overlapping runs are safe.</p>
+      </article>
+      <article class="decision">
+        <span class="id">AD-17 · Permanent records</span>
+        <h3>The first record of a job wins</h3>
+        <p class="why">Duplicates become extra source rows on the original posting. Ids never change, so scores, drafts and applications never point at a deleted row, and every source keeps its credit.</p>
+      </article>
+      <article class="decision">
+        <span class="id">AD-10 · Model per job</span>
+        <h3>Haiku scores, Opus writes</h3>
+        <p class="why">Scoring is high-volume and mechanical; drafting is low-volume and read by recruiters. Model ids live in config, so changing the split is a one-line edit.</p>
+      </article>
+      <article class="decision">
+        <span class="id">AD-6 · Immutable resumes</span>
+        <h3>I can see exactly what I sent</h3>
+        <p class="why">Each resume is stored once under its SHA-256 hash. An application points at a hash, so editing my resume later can never change what a past application says I sent.</p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">The numbers that shape it</span>
+    <h2>Rules in one place</h2>
+    <p class="col">All of these live in one versioned <code>candidate-profile.yaml</code>, so the filter, the scorer and the search links never disagree.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Rule</th><th>Value</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Freshness window</td><td class="num">24 h</td><td>Apply before the pile forms. Measured from when the system first saw the posting if the source's date only means "last updated".</td></tr>
+          <tr><td>Keep threshold</td><td class="num">60 / 100</td><td>Full-description score. Preliminary, title-only scores use 40.</td></tr>
+          <tr><td>Pay floor</td><td class="num">7 LPA</td><td>Dropped only when the stated maximum is lower. No stated pay means keep.</td></tr>
+          <tr><td>Experience band</td><td class="num">2–6 yrs</td><td>Senior titles are allowed; Claude checks the years in the full description.</td></tr>
+          <tr><td>Referral note</td><td class="num">≤ 199 chars</td><td>Kept short enough for a LinkedIn connection note, checked after the name and role are filled in.</td></tr>
+          <tr><td>No response</td><td class="num">21 days</td><td>Set automatically; I can still move it on.</td></tr>
+          <tr><td>Claude cost</td><td class="num">~$5–12 / mo</td><td>Estimate: Haiku scoring is about 2 cents a day; most of the cost is Opus drafting.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Likely interview questions</span>
+    <h2>The questions I'd expect</h2>
+    <div class="qa">
+      <details>
+        <summary>Why not just scrape LinkedIn?</summary>
+        <p>It breaks LinkedIn's terms and risks losing my account mid-search. Instead, LinkedIn filters jobs for me through narrow saved alerts that arrive by email, and the app reads my own inbox. When an alert names a company with a public Greenhouse or Lever board, that company joins a watch list, and its later postings arrive with full descriptions, all within the rules.</p>
+      </details>
+      <details>
+        <summary>What happens if the laptop is asleep at 05:30?</summary>
+        <p>A due-check runs every 15 minutes. If there's no successful run since 05:00 that day, it starts one as soon as the laptop wakes. Each run is recorded with per-source counts, so a source that suddenly returns nothing shows up on the home screen.</p>
+      </details>
+      <details>
+        <summary>How do you stop the LLM from making things up?</summary>
+        <p>Claude never writes free text that goes straight out. It returns structured match points that each cite a fact id. Code renders the email from a fixed template, checks the citations, and rejects drafts with unsupported numbers or skills. A golden set of example postings checks the scorer.</p>
+      </details>
+      <details>
+        <summary>Why is this a monolith if you know Kafka?</summary>
+        <p>The load is one person's job search. Kafka would add operations work with no benefit at this scale. The module boundaries are enforced in tests, so the seams are already there if the design ever needs splitting.</p>
+      </details>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Stack</span>
+    <div class="stack">
+      <span>Java 25</span><span>Spring Boot 4.1</span><span>Spring Modulith 2.1</span><span>PostgreSQL 18</span><span>React 19</span><span>TypeScript 7</span><span>Vite 8</span><span>Anthropic Java SDK</span><span>Claude Haiku 5.5</span><span>Claude Opus 5.5</span><span>Docker Compose</span><span>Testcontainers</span><span>ArchUnit</span>
+    </div>
+  </section>
+
+  <footer>Architecture spine: 22 recorded decisions (AD-1 to AD-22), reviewed for coverage, versions and conflicting implementations before the first line of code. Runs locally on a laptop, bound to 127.0.0.1.</footer>
+</div>

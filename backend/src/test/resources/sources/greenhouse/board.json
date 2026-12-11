@@ -1,0 +1,123 @@
+{
+  "jobs": [
+    {
+      "absolute_url": "https://job-boards.greenhouse.io/vercel/jobs/6231864004",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": true
+        }
+      ],
+      "internal_job_id": 5231382004,
+      "location": {
+        "name": "Remote - Germany"
+      },
+      "metadata": [
+        {
+          "id": 18783104004,
+          "name": "Career Site Categories",
+          "value": "Sales",
+          "value_type": "single_select"
+        }
+      ],
+      "id": 6231864004,
+      "updated_at": "2026-10-30T14:45:41-04:00",
+      "requisition_id": "R-00010",
+      "title": "Account Executive, Commercial",
+      "company_name": "Vercel",
+      "first_published": "2026-10-22T11:22:01-04:00",
+      "language": "en",
+      "application_deadline": null,
+      "content": "&lt;h2&gt;About the role&lt;/h2&gt;\n&lt;p&gt;You will build &amp;amp; run &lt;strong&gt;Java&lt;/strong&gt; services.&lt;/p&gt;\n&lt;ul&gt;&lt;li&gt;Spring Boot&lt;/li&gt;&lt;li&gt;PostgreSQL&lt;/li&gt;&lt;/ul&gt;",
+      "departments": [
+        {
+          "id": 4085775004,
+          "name": "Account Executive",
+          "child_ids": [],
+          "parent_id": null
+        }
+      ],
+      "offices": [
+        {
+          "id": 4035415004,
+          "name": "Remote - Germany",
+          "location": "Berlin, Berlin, Germany",
+          "child_ids": [],
+          "parent_id": 4014161004
+        }
+      ],
+      "ai_disclaimer": null,
+      "include_ai_disclaimer": null,
+      "ai_opt_out_request_url": "http://app4.greenhouse.io/ai_opt_out_request/job_post/6231864004/ai_opt_out"
+    },
+    {
+      "absolute_url": "https://job-boards.greenhouse.io/vercel/jobs/5999792004",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": true
+        }
+      ],
+      "internal_job_id": 5156316004,
+      "location": {
+        "name": "Hybrid - London"
+      },
+      "metadata": [
+        {
+          "id": 18783104004,
+          "name": "Career Site Categories",
+          "value": "Sales",
+          "value_type": "single_select"
+        }
+      ],
+      "id": 5999792004,
+      "updated_at": "2026-10-30T14:45:41-04:00",
+      "requisition_id": "1240",
+      "title": "Account Executive, Majors",
+      "company_name": "Vercel",
+      "first_published": "2026-05-21T09:26:09-04:00",
+      "language": "en",
+      "application_deadline": null,
+      "content": "&lt;h2&gt;About the role&lt;/h2&gt;\n&lt;p&gt;You will build &amp;amp; run &lt;strong&gt;Java&lt;/strong&gt; services.&lt;/p&gt;\n&lt;ul&gt;&lt;li&gt;Spring Boot&lt;/li&gt;&lt;li&gt;PostgreSQL&lt;/li&gt;&lt;/ul&gt;",
+      "departments": [
+        {
+          "id": 4085775004,
+          "name": "Account Executive",
+          "child_ids": [],
+          "parent_id": null
+        }
+      ],
+      "offices": [
+        {
+          "id": 4091069004,
+          "name": "Office - London",
+          "location": "London, England, United Kingdom",
+          "child_ids": [],
+          "parent_id": 4014161004
+        }
+      ],
+      "ai_disclaimer": null,
+      "include_ai_disclaimer": null,
+      "ai_opt_out_request_url": "http://app4.greenhouse.io/ai_opt_out_request/job_post/5999792004/ai_opt_out"
+    },
+    {
+      "id": 1,
+      "absolute_url": "https://job-boards.greenhouse.io/vercel/jobs/1",
+      "updated_at": "2026-10-30T14:45:41-04:00",
+      "location": {
+        "name": "Remote"
+      }
+    }
+  ],
+  "meta": {
+    "total": 3
+  }
+}

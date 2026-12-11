@@ -1,0 +1,200 @@
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+import type { components } from './api/schema'
+import { AtsMatch } from './AtsMatch'
+import { PostingDetail } from './PostingDetail'
+import { json, problem, stubBackend } from './test/fakeBackend'
+import { posting, postingDetail, uuid } from './test/fixtures'
+
+type Match = components['schemas']['AtsPostingMatch']
+type Version = components['schemas']['ResumeVersionView']
+
+const LATEST = 'b'.repeat(64)
+const OLDER = 'a'.repeat(64)
+
+const VERSIONS: Version[] = [
+  { hash: LATEST, label: 'Backend v2', fileName: 'v2.pdf', sizeBytes: 1000, uploadedAt: '2026-11-20T10:00:00+05:30' },
+  { hash: OLDER, label: 'Backend v1', fileName: 'v1.pdf', sizeBytes: 1000, uploadedAt: '2026-11-10T10:00:00+05:30' },
+]
+
+function unscored(state: Match['state'], resumeHash: string | null = LATEST): Match {
+  return { state, resumeHash, score: null, passMark: 80, pass: null, keywords: [] }
+}
+
+/** Java 3, Kafka 2, Redis 2 mentioned; the latest version has Java and Redis, the older one all three. */
+function scanned(resumeHash: string): Match {
+  const all = resumeHash === OLDER
+  return {
+    state: 'SCANNED',
+    resumeHash,
+    score: all ? 100 : 71,
+    passMark: 80,
+    pass: all,
+    keywords: [
+      { term: 'Java', weight: 3, found: true },
+      { term: 'Apache Kafka', weight: 2, found: all },
+      { term: 'Redis', weight: 2, found: true },
+    ],
+  }
+}
+
+/** Answers the versions list and the scan; `match` is given the version asked for (null: the latest). */
+function stubAts(
+  match: (resume: string | null) => Match | Response,
+  versions: Version[] = VERSIONS,
+): ReturnType<typeof stubBackend> {
+  return stubBackend((_request, url) => {
+    if (url.pathname === '/api/resumes') return json({ versions })
+    if (url.pathname.startsWith('/api/ats/postings/')) {
+      const answer = match(url.searchParams.get('resume'))
+      return answer instanceof Response ? answer : json(answer)
+    }
+    return undefined
+  })
+}
+
+function section() {
+  return screen.getByRole('region', { name: 'ATS match' })
+}
+
+describe('AtsMatch', () => {
+  it('scans the latest version: score, Needs work, missing keywords first with their weight, then found ones', async () => {
+    const fetch = stubAts((resume) => scanned(resume ?? LATEST))
+    render(<AtsMatch postingId={uuid()} />)
+
+    expect(await screen.findByTestId('ats-score')).toHaveTextContent('71%')
+    expect(screen.getByTestId('ats-verdict')).toHaveTextContent('Keywords: Needs work')
+    const missing = screen.getByRole('list', { name: 'Missing keywords' })
+    expect(within(missing).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Apache Kafka weight 2 · strong',
+    ])
+    const found = screen.getByRole('list', { name: 'Found keywords' })
+    expect(within(found).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Java weight 3 · must-have',
+      'Redis weight 2 · strong',
+    ])
+    const headings = within(section()).getAllByRole('heading', { level: 4 }).map((h) => h.textContent)
+    expect(headings).toEqual(['Missing', 'Found'])
+    expect(within(section()).getByText('Add a keyword only where the skill is real.')).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Resume version' })).toHaveValue(LATEST))
+    const scans = fetch.mock.calls.map(([input]) => new Request(input).url).filter((u) => u.includes('/api/ats/'))
+    expect(scans).toHaveLength(1)
+    expect(new URL(scans[0]).searchParams.has('resume')).toBe(false)
+  })
+
+  it('rescans against the version picked', async () => {
+    const fetch = stubAts((resume) => scanned(resume ?? LATEST))
+    const user = userEvent.setup()
+    render(<AtsMatch postingId={uuid()} />)
+    const picker = await screen.findByRole('combobox', { name: 'Resume version' })
+    expect(within(picker).getAllByRole('option').map((option) => option.textContent)).toEqual([
+      expect.stringMatching(/^Backend v2 · .* \(latest\)$/),
+      expect.stringMatching(/^Backend v1 · /),
+    ])
+    await screen.findByTestId('ats-score')
+
+    await user.selectOptions(picker, OLDER)
+
+    await waitFor(() => expect(screen.getByTestId('ats-score')).toHaveTextContent('100%'))
+    expect(screen.getByTestId('ats-verdict')).toHaveTextContent('Keywords: Pass')
+    expect(screen.queryByRole('list', { name: 'Missing keywords' })).not.toBeInTheDocument()
+    expect(picker).toHaveValue(OLDER)
+    const last = fetch.mock.calls.map(([input]) => new Request(input).url).filter((u) => u.includes('/api/ats/')).at(-1)
+    expect(new URL(last!).searchParams.get('resume')).toBe(OLDER)
+  })
+
+  it('shows no known keywords, and no percentage, when the description names none', async () => {
+    stubAts(() => unscored('NO_KNOWN_KEYWORDS'))
+    render(<AtsMatch postingId={uuid()} />)
+
+    expect(await screen.findByTestId('ats-no-keywords')).toHaveTextContent('No known keywords')
+    expect(screen.queryByTestId('ats-score')).not.toBeInTheDocument()
+    expect(section()).not.toHaveTextContent('%')
+  })
+
+  it('asks for a description on a preliminary posting', async () => {
+    stubAts(() => unscored('NO_DESCRIPTION'))
+    render(<AtsMatch postingId={uuid()} />)
+
+    expect(await within(section()).findByText(/Attach a description to scan/)).toBeInTheDocument()
+    expect(screen.queryByTestId('ats-score')).not.toBeInTheDocument()
+  })
+
+  it('asks for a resume when none is uploaded, with no version picker', async () => {
+    stubAts(() => unscored('NO_RESUME', null), [])
+    render(<AtsMatch postingId={uuid()} />)
+
+    expect(await within(section()).findByText(/Upload a resume to scan/)).toBeInTheDocument()
+    expect(within(section()).getByRole('link', { name: 'Go to Resumes' })).toHaveAttribute('href', '#/resumes')
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+  })
+
+  it('says an ATS would read nothing from a PDF without text', async () => {
+    stubAts(() => unscored('NO_RESUME_TEXT'))
+    render(<AtsMatch postingId={uuid()} />)
+
+    const message = await screen.findByTestId('ats-no-text')
+    expect(message).toHaveTextContent('An ATS would read nothing from this file')
+    expect(message).toHaveTextContent('a scan, an image, or an encrypted or damaged file')
+    expect(screen.queryByTestId('ats-score')).not.toBeInTheDocument()
+  })
+
+  it('says when the scan fails', async () => {
+    stubAts(() => problem(404))
+    render(<AtsMatch postingId={uuid()} />)
+
+    expect(await within(section()).findByRole('alert')).toHaveTextContent('ATS match unavailable: HTTP 404')
+  })
+
+  it('appears on a posting detail page, scanning that posting against the latest version', async () => {
+    const detail = postingDetail({ description: 'Java, Kafka and Redis.' })
+    const fetch = stubBackend((_request, url) => {
+      if (url.pathname === `/api/inbox/postings/${detail.posting.id}`) return json(detail)
+      if (url.pathname === '/api/resumes') return json({ versions: VERSIONS })
+      if (url.pathname === `/api/ats/postings/${detail.posting.id}`) return json(scanned(LATEST))
+      return undefined
+    })
+    render(<PostingDetail id={detail.posting.id} />)
+
+    expect(await screen.findByTestId('ats-score')).toHaveTextContent('71%')
+    expect(screen.getByTestId('ats-verdict')).toHaveTextContent('Keywords: Needs work')
+    expect(within(screen.getByRole('list', { name: 'Missing keywords' })).getByText('Apache Kafka')).toBeInTheDocument()
+    expect(fetch.mock.calls.some(([input]) => new Request(input).url.includes(`/api/ats/postings/${detail.posting.id}`)))
+      .toBe(true)
+  })
+
+  it('rescans once a description is attached to a preliminary posting', async () => {
+    const id = uuid()
+    let description: string | null = null
+    const scans: string[] = []
+    stubBackend(async (request, url) => {
+      if (url.pathname === `/api/inbox/postings/${id}`) {
+        const stage = description === null ? 'PRELIM_SCORED' : 'NEW'
+        return json(postingDetail({ posting: posting({ id, stage, scoreKind: 'PRELIM' }), description }))
+      }
+      if (url.pathname === `/api/postings/${id}/description` && request.method === 'POST') {
+        description = ((await request.json()) as { description: string }).description
+        return json({ postingId: id, outcome: 'UPDATED', stage: 'NEW', dropReason: null, runId: null })
+      }
+      if (url.pathname === '/api/resumes') return json({ versions: VERSIONS })
+      if (url.pathname === `/api/ats/postings/${id}`) {
+        scans.push(url.href)
+        return json(description === null ? unscored('NO_DESCRIPTION') : scanned(LATEST))
+      }
+      return undefined
+    })
+    const user = userEvent.setup()
+    render(<PostingDetail id={id} />)
+
+    expect(await within(await screen.findByRole('region', { name: 'ATS match' })).findByText(/Attach a description to scan/))
+      .toBeInTheDocument()
+    expect(scans).toHaveLength(1)
+
+    await user.type(screen.getByLabelText('Attach the full description'), 'Java, Kafka and Redis.')
+    await user.click(screen.getByRole('button', { name: 'Attach and score' }))
+
+    expect(await screen.findByTestId('ats-score')).toHaveTextContent('71%')
+    expect(scans).toHaveLength(2)
+  })
+})

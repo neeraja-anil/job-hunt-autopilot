@@ -1,0 +1,256 @@
+# The CAP-2 golden set: example postings with the expected qualify/drop for each, against
+# src/test/resources/candidate-profile.yaml.
+#
+# - GoldenSetTest (CI) runs the prefilter and the decision with a fake LlmPort that returns `fake` as Claude's
+#   output, and checks `expect` exactly. A posting the prefilter drops has no `fake`: Claude must not be called.
+# - GoldenSetEvalTest (manual, real Claude: -Dgolden.eval=true plus ANTHROPIC_API_KEY) prints every posting's score
+#   and fails if any posting's outcome differs from `expect`.
+# - GoldenSetTest also runs the real keyword engine (deterministic, in CI) over every posting and checks
+#   `expect_keyword`, or `expect` when a posting has none: set it only where the keyword engine is expected to differ.
+#
+# expect, expect_keyword: SCORED | PRELIM_SCORED | DROPPED(EXCLUDED) | DROPPED(BELOW_THRESHOLD)
+# work_mode: REMOTE | HYBRID | ONSITE | UNKNOWN. A posting without `description` gets a preliminary score.
+postings:
+  - id: java-backend-kochi
+    source: infopark
+    title: Java Backend Developer
+    company: Nuvento Systems
+    location: Infopark, Kochi
+    work_mode: HYBRID
+    description: >-
+      We are hiring a Java Backend Developer with 3-5 years of experience to build payment microservices.
+      You will design REST APIs with Java 17 and Spring Boot, use Spring Data JPA with PostgreSQL, publish
+      events to Apache Kafka, and own services in production. Experience with Docker, Jenkins and JUnit is
+      expected. Fintech or payments experience is a plus.
+    fake: { score: 82 }
+    expect: SCORED
+
+  - id: java-fullstack-bangalore
+    source: himalayas
+    title: Java Full Stack Developer (React)
+    company: Fintra Labs
+    location: Bengaluru, Karnataka
+    work_mode: HYBRID
+    description: >-
+      Full stack engineer, 3+ years. Backend in Java and Spring Boot microservices, frontend in React with
+      TypeScript. You will work across REST APIs, MongoDB and Oracle, and ship features end to end with CI on
+      Jenkins. Hybrid, three days a week in our Bengaluru office.
+    fake: { score: 74 }
+    expect: SCORED
+
+  - id: java-remote-india
+    source: himalayas
+    title: Software Engineer - Java
+    company: Cloudwise
+    location: Remote
+    work_mode: REMOTE
+    restrictions: [India]
+    description: >-
+      Remote within India. Build and operate Java services on Spring Boot for our logistics platform. 2-5 years
+      of experience with Java, Spring, SQL databases and messaging (Kafka or RabbitMQ). You will own features
+      from design to production and take part in on-call.
+    salary_text: INR 1,200,000–1,800,000 per year
+    fake: { score: 76 }
+    expect: SCORED
+
+  - id: senior-java-bangalore
+    source: jobicy
+    title: Senior Java Developer
+    company: Orbit Payments
+    location: Bangalore
+    work_mode: ONSITE
+    description: >-
+      Senior Java Developer with 4-6 years of experience in Java 11+, Spring Boot and microservices. Strong
+      knowledge of REST, Hibernate, SQL and Kafka. Experience migrating legacy monoliths to services and
+      handling production incidents. Payments domain preferred.
+    fake: { score: 71 }
+    expect: SCORED
+
+  - id: spring-microservices-apac
+    source: jobicy
+    title: Spring Boot Microservices Engineer
+    company: Lumen Grid
+    location: Remote
+    work_mode: REMOTE
+    restrictions: [APAC]
+    description: >-
+      Remote (APAC time zones). We need a backend engineer with 3+ years of Java and Spring Boot to build
+      event-driven microservices on Kafka and MQTT for an IoT platform. Docker, Linux and Git daily.
+    fake: { score: 78 }
+    expect: SCORED
+
+  - id: java-backend-technopark
+    source: infopark
+    title: Backend Engineer (Java, Kafka)
+    company: Kerala Digital Works
+    location: Technopark, Trivandrum
+    work_mode: ONSITE
+    description: >-
+      Backend engineer, 2-4 years, Java 17, Spring Boot, Spring Batch, Kafka and Oracle. You will build
+      reconciliation and settlement services for partner banks and handle production releases.
+    fake: { score: 80 }
+    expect: SCORED
+
+  - id: java-developer-prelim
+    source: linkedin
+    title: Java Developer
+    company: Brightcode
+    location: Kochi, Kerala
+    work_mode: UNKNOWN
+    fake: { score: 55 }
+    expect: PRELIM_SCORED
+
+  - id: qa-selenium-java
+    source: infopark
+    title: QA Automation Engineer (Selenium, Java)
+    company: Testwise Technologies
+    location: Kochi
+    work_mode: ONSITE
+    description: >-
+      Automation QA engineer, 3+ years. Write and maintain Selenium WebDriver test suites in Java with TestNG,
+      build regression packs and API tests in Postman, and report defects in Jira.
+    fake: { score: 65, disqualifier: 'QA, SDET or test-automation role, including "Selenium with Java"' }
+    expect: DROPPED(EXCLUDED)
+
+  - id: sdet-bangalore
+    source: himalayas
+    title: SDET II
+    company: Swiftcart
+    location: Bengaluru
+    work_mode: HYBRID
+    description: >-
+      Software Development Engineer in Test. Own the test automation framework in Java and RestAssured, build
+      CI test pipelines and performance tests. 3-6 years in test automation.
+    fake: { score: 58, disqualifier: 'QA, SDET or test-automation role, including "Selenium with Java"' }
+    expect: DROPPED(EXCLUDED)
+
+  - id: javascript-only
+    source: jobicy
+    title: JavaScript Developer (Node.js)
+    company: Pixelhive
+    location: Remote
+    work_mode: REMOTE
+    restrictions: [Worldwide]
+    description: >-
+      Node.js and JavaScript developer for our web platform. Express, Vue.js, PostgreSQL. 3+ years of
+      JavaScript. No Java required.
+    fake: { score: 35, disqualifier: JavaScript-only role (a "Java" search also matches "JavaScript") }
+    expect: DROPPED(EXCLUDED)
+
+  - id: python-only
+    source: himalayas
+    title: Python Developer (Django)
+    company: Datanest
+    location: Bangalore
+    work_mode: HYBRID
+    description: >-
+      Python developer with 3+ years in Django and Django REST Framework, Celery and PostgreSQL. Our stack is
+      Python only.
+    fake: { score: 30, disqualifier: Python-only role }
+    expect: DROPPED(EXCLUDED)
+
+  # The keyword engine reads only the title for exclusions: a generic title hides a JavaScript-only stack, which
+  # the skills and experience points then leave below the threshold rather than excluded.
+  - id: javascript-stack-generic-title
+    source: jobicy
+    title: Full Stack Developer
+    company: Brightloop
+    location: Remote
+    work_mode: REMOTE
+    restrictions: [Worldwide]
+    description: >-
+      Our stack is JavaScript end to end: React and TypeScript on the front, Node.js and Express on the back.
+      3+ years of JavaScript. No Java.
+    fake: { score: 40, disqualifier: JavaScript-only role (a "Java" search also matches "JavaScript") }
+    expect: DROPPED(EXCLUDED)
+    expect_keyword: DROPPED(BELOW_THRESHOLD)
+
+  - id: mechanical-design
+    source: infopark
+    title: Mechanical Design Engineer
+    company: Marine Forge
+    location: Kochi
+    work_mode: ONSITE
+    description: >-
+      Mechanical design engineer for ship components. SolidWorks and AutoCAD, GD&T, 2-5 years in marine or
+      heavy engineering design.
+    fake: { score: 12 }
+    expect: DROPPED(BELOW_THRESHOLD)
+
+  - id: java-ten-years
+    source: jobicy
+    title: Java Developer
+    company: Corelogic Systems
+    location: Bangalore
+    work_mode: ONSITE
+    description: >-
+      We need a hands-on Java developer with at least 12 years of Java experience, including 5+ years leading
+      large engineering teams and owning architecture decisions across multiple products.
+    fake: { score: 35 }
+    expect: DROPPED(BELOW_THRESHOLD)
+
+  - id: civil-prelim
+    source: naukri
+    title: Civil Site Engineer
+    company: Buildright Constructions
+    location: Kochi
+    work_mode: UNKNOWN
+    fake: { score: 5 }
+    expect: DROPPED(BELOW_THRESHOLD)
+
+  - id: sap-abap
+    source: naukri
+    title: SAP ABAP Consultant
+    company: Enterprise Fusion
+    location: Bangalore
+    work_mode: HYBRID
+    description: SAP ABAP development, 3+ years, S/4HANA.
+    expect: DROPPED(EXCLUDED)
+
+  - id: salesforce
+    source: linkedin
+    title: Salesforce Developer
+    company: Cloudreach CRM
+    location: Kochi
+    work_mode: ONSITE
+    description: Apex, Lightning Web Components, 2-4 years.
+    expect: DROPPED(EXCLUDED)
+
+  - id: excluded-company
+    source: infopark
+    title: Java Developer
+    company: Example Tech Pvt Ltd
+    location: Infopark, Kochi
+    work_mode: ONSITE
+    description: Java, Spring Boot and Kafka developer for payments, 3+ years.
+    expect: DROPPED(EXCLUDED)
+
+  - id: low-pay
+    source: himalayas
+    title: Java Developer
+    company: Smallbyte
+    location: Remote
+    work_mode: REMOTE
+    restrictions: [India]
+    description: Java and Spring Boot developer, 2+ years.
+    salary_text: INR 300,000–450,000 per year
+    expect: DROPPED(EXCLUDED)
+
+  - id: us-only-remote
+    source: himalayas
+    title: Backend Engineer (Java)
+    company: Northwind Health
+    location: Remote
+    work_mode: REMOTE
+    restrictions: [United States]
+    description: Remote within the United States only. Java and Spring Boot, 3+ years.
+    expect: DROPPED(EXCLUDED)
+
+  - id: pune-onsite
+    source: naukri
+    title: Java Developer
+    company: Deccan Softworks
+    location: Pune, Maharashtra
+    work_mode: ONSITE
+    description: Java, Spring Boot and microservices, 3-5 years, at our Pune office.
+    expect: DROPPED(EXCLUDED)

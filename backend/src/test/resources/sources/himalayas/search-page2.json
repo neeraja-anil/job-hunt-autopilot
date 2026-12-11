@@ -1,0 +1,163 @@
+{
+  "comments": "Search results come 20 to a page. Pass ?page=2, ?page=3 and so on for more; there is no cursor on search. Cursor pagination (nextCursor) is only on /jobs/api, the browse feed. 13/03/2026: The API has been updated to include the companySlug field in the response.",
+  "updatedAt": 1793533484,
+  "offset": 20,
+  "limit": 20,
+  "totalCount": 573,
+  "jobs": [
+    {
+      "title": "Senior Software Engineer - Data Platform",
+      "excerpt": "Ready to do the most impactful work of your career?",
+      "companyName": "Coinbase",
+      "companySlug": "coinbase",
+      "companyLogo": "https://cdn-images.himalayas.app/bw3uazt2dbln3uvrihkgimiwit2b",
+      "employmentType": "Full Time",
+      "minSalary": 6612000,
+      "maxSalary": 6612600,
+      "salaryPeriod": "annual",
+      "seniority": [
+        "Senior"
+      ],
+      "currency": "INR",
+      "locationRestrictions": [
+        "India"
+      ],
+      "timezoneRestrictions": [
+        5.5
+      ],
+      "categories": [
+        "Software-Engineer",
+        "Data-Platform-Engineer",
+        "Data-Engineer",
+        "Backend-Engineer",
+        "Big-Data-Engineer",
+        "Senior-Data-Management-Platform-Engineer",
+        "Senior-Cloud-Data-Platform-Engineer",
+        "Senior-Data-Engineering",
+        "Senior-Data-Infrastructure-Engineer",
+        "Senior-Cloud-Data-Engineer",
+        "DataOps-Engineer"
+      ],
+      "parentCategories": [
+        "Developer",
+        "Data Science"
+      ],
+      "description": "<div class=\"content-intro\"><p>Ready to do the most impactful work of your career? At <a href=\"https://himalayas.app/companies/coinbase\">Coinbase</a>, we are uncompromising on our mission to increase economic freedom. The bar is high, the environment is intense, and we like it that way. This isn't a place for complacency, it’s a place to be pushed past your perceived limits. If you're ready to build the future of finance alongside people who refuse to settle for \"good enough,\" you belong here. <a href=\"https://himalayas.app/companies/coinbase\">Coinbase</a> is a remote-first, but not remote-only company. Expect to get together quarterly for intense in-person working sessions called “surges.” learn more about working at <a href=\"https://himalayas.app/companies/coinbase\">Coinbase</a>.</p></div><p>The Data Platform team builds and operates systems that centralize all of <a href=\"https://himalayas.app/companies/coinbase\">Coinbase</a>'s internal and third-party data, so teams across the company can access, process, and transform it for analytics, machine learning, and end-user experiences. As a senior engineer, you will work across the full stack of our systems: foundational processing and storage, scalable pipelines, and the frameworks and internal tools that make data easy to use.  </p><h3>What you’ll do: </h3><ul>\n<li>Design, build, and operate foundational data services, including storage (cloud warehouse, data lake), orchestration (Airflow), batch processing (Spark, SQL), and streaming (Kafka).</li>\n<li>Build and maintain data integration and processing SDKs used by internal services and product teams.</li>\n<li>Design self-service tools so users can manage and troubleshoot their own data pipelines.</li>\n<li>Build services for data security, observability, quality, cataloging, and lineage.</li>\n<li>Turn requests from analysts, ML, and security teams into reusable, scalable patterns.</li>\n</ul>",
+      "pubDate": 1793252279,
+      "expiryDate": 1798436279,
+      "applicationLink": "https://himalayas.app/companies/coinbase/jobs/senior-software-engineer-data-platform-350927368?utm_source=api",
+      "guid": "https://himalayas.app/companies/coinbase/jobs/senior-software-engineer-data-platform-350927368"
+    },
+    {
+      "title": "React Native Developer (Remote - India)",
+      "excerpt": "Job Title: React Native Developer (Remote - India) Job Location: Remote (India) Experience: 4+ years Job Type: Full-Time or Contractual Job Description:At NestifyTech Solutions, We are seeking an experienced React Native Developer with a minimum of 4 years of experience to join our dynamic and growing team.",
+      "companyName": "Nestifytech Solutions Private Limited",
+      "companySlug": "nestifytech-solutions-private-limited",
+      "companyLogo": "https://cdn-images.himalayas.app/t8nzgq426nrrxwbl6o36chcqk5pf",
+      "employmentType": "Full Time",
+      "minSalary": 900000,
+      "maxSalary": 2000000,
+      "salaryPeriod": "annual",
+      "seniority": [
+        "Mid-level"
+      ],
+      "currency": "INR",
+      "locationRestrictions": [
+        "India"
+      ],
+      "timezoneRestrictions": [
+        5.5
+      ],
+      "categories": [
+        "React-Native-Developer",
+        "Mobile-Application-Developer",
+        "Cross-Platform-Mobile-Developer",
+        "Android-Developer",
+        "iOS-Developer",
+        "React-Native-Engineer",
+        "Mid-Level-Full-Stack-Android-Developer-(React-Native)",
+        "Remote-Mobile-Developer",
+        "React-Native-Development",
+        "Developer"
+      ],
+      "parentCategories": [
+        "Developer"
+      ],
+      "description": "<p><strong>Job Title:</strong> React Native Developer (Remote - India)</p><p><strong>Job Location:</strong> Remote (India)</p><p><strong>Experience:</strong> 4+ years</p><p><strong>Job Type:</strong> Full-Time or Contractual</p><hr><h3><strong>Job Description:</strong></h3><p>At NestifyTech Solutions, We are seeking an experienced <strong>React Native Developer</strong> with a minimum of 4 years of experience to join our dynamic and growing team. The ideal candidate will have strong expertise in developing and maintaining cross-platform mobile applications using React Native. You will be responsible for designing, developing, testing, and deploying high-quality mobile applications while ensuring top-notch performance and responsiveness.</p><h3><strong>Key Responsibilities:</strong></h3><ul>\n<li><p>Develop and maintain high-performance mobile applications for <strong>iOS and Android</strong> using React Native.</p></li>\n<li><p>Collaborate with cross-functional teams, including <strong>designers, product managers, and backend developers</strong> to create seamless user experiences.</p></li>\n<li><p>Optimize application performance and ensure mobile apps are <strong>stable, scalable, and secure</strong>.</p></li>\n<li><p>Implement <strong>APIs, third-party libraries, and SDKs</strong> to enhance app functionality.</p></li>\n<li><p>Write clean, modular, and reusable <strong>JavaScript/TypeScript</strong> code following best practices.</p></li>\n<li><p>Debug, troubleshoot, and fix issues reported by QA and users.</p></li>\n<li><p>Stay updated with the <strong>latest trends and advancements in mobile development</strong> and React Native.</p></li>\n</ul>",
+      "pubDate": 1793251905,
+      "expiryDate": 1798435904,
+      "applicationLink": "https://himalayas.app/companies/nestifytech-solutions-private-limited/jobs/react-native-developer-remote-india?utm_source=api",
+      "guid": "https://himalayas.app/companies/nestifytech-solutions-private-limited/jobs/react-native-developer-remote-india"
+    },
+    {
+      "title": "Backend Developer (.NET - C#)",
+      "excerpt": "Company Overview:Datakrew is revolutionizing EV fleet intelligence with cutting-edge IoT/AI solutions.",
+      "companyName": "DataKrew Pvt. Ltd.",
+      "companySlug": "datakrew-pvt-ltd",
+      "companyLogo": "https://cdn-images.himalayas.app/umzylpfgwg0q9vrlx8cgs3vth3e9",
+      "employmentType": "Full Time",
+      "minSalary": null,
+      "maxSalary": null,
+      "salaryPeriod": "monthly",
+      "seniority": [
+        "Senior",
+        "Mid-level"
+      ],
+      "currency": "USD",
+      "locationRestrictions": [],
+      "timezoneRestrictions": [
+        -11,
+        -10,
+        -9.5,
+        -9,
+        -8,
+        -7,
+        -6,
+        -5,
+        -4,
+        -3.5,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        3.5,
+        4,
+        4.5,
+        5,
+        5.5,
+        5.75,
+        6,
+        6.5,
+        7,
+        8,
+        8.75,
+        9,
+        9.5,
+        10,
+        10.5,
+        11,
+        12,
+        12.75,
+        13,
+        14
+      ],
+      "categories": [
+        "C#-Backend-Developer",
+        ".NET-Backend-Developer",
+        ".Net-Backend-Engineer",
+        "Backend-API-Developer",
+        ".NET-Backend-Development",
+        "Senior-Backend-Development"
+      ],
+      "parentCategories": [],
+      "description": "<h3><strong>Company Overview:</strong></h3><p>Datakrew is revolutionizing EV fleet intelligence with cutting-edge IoT/AI solutions. Our flagship solution, OXRED Platform Suite, provides deep insights into vehicle fleet performance and diagnostics. We have an active customer footprint in 7 countries. Our goal is to serve one million EVs within the next 5 years, and as a company, touch a billion lives with technology.</p><h3><strong>Job Overview:</strong></h3><p>We are looking for a highly skilled <strong>Backend Developer</strong> to join our talented team. This role is perfect for a versatile individual who thrives in a dynamic environment and is passionate about IoT/AI, data streaming, and modern web technologies with experience in production-grade software releases.</p>",
+      "pubDate": 1793076981,
+      "expiryDate": 1795668981,
+      "applicationLink": "https://himalayas.app/companies/datakrew-pvt-ltd/jobs/backend-developer-net-c?utm_source=api",
+      "guid": "https://himalayas.app/companies/datakrew-pvt-ltd/jobs/backend-developer-net-c"
+    }
+  ]
+}

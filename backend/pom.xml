@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>4.1.2</version>
+		<relativePath/> <!-- lookup parent from repository -->
+	</parent>
+	<groupId>com.jobhunt</groupId>
+	<artifactId>job-hunt-autopilot</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name>job-hunt-autopilot</name>
+	<description>Job Hunt Autopilot: local-only modular monolith</description>
+
+	<properties>
+		<java.version>25</java.version>
+		<!-- Pinned versions (story 1). Modulith BOM is imported separately below. -->
+		<spring-modulith.version>2.1.2</spring-modulith.version>
+		<springdoc.version>3.2.0</springdoc.version>
+		<jsoup.version>1.24.1</jsoup.version>
+		<archunit.version>1.5.1</archunit.version>
+		<guava.version>33.7.2-jre</guava.version>
+		<anthropic-java.version>3.2.0</anthropic-java.version>
+		<greenmail.version>2.1.15</greenmail.version>
+		<pdfbox.version>3.0.8</pdfbox.version>
+		<!-- Where OpenApiSnapshotTest reads/writes the committed OpenAPI document. -->
+		<openapi.snapshot>${project.basedir}/../frontend/src/api/openapi.json</openapi.snapshot>
+		<!-- JUnit tags no build runs: the real-Claude golden eval (GoldenSetEvalTest). See the golden-eval profile. -->
+		<jobhunt.excluded-groups>golden-eval</jobhunt.excluded-groups>
+	</properties>
+
+	<dependencies>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-flyway</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.flywaydb</groupId>
+			<artifactId>flyway-database-postgresql</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.modulith</groupId>
+			<artifactId>spring-modulith-starter-core</artifactId>
+			<exclusions>
+				<!-- Moments publishes scheduled time events; the pipeline schedules with @Scheduled, gated by jobhunt.scheduler.enabled. -->
+				<exclusion>
+					<groupId>org.springframework.modulith</groupId>
+					<artifactId>spring-modulith-moments</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<dependency>
+			<!-- Reads config/candidate-profile.yaml (profile module, AD-12). Boot BOM managed. -->
+			<groupId>tools.jackson.dataformat</groupId>
+			<artifactId>jackson-dataformat-yaml</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
+			<version>${springdoc.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>com.google.guava</groupId>
+			<artifactId>guava</artifactId>
+			<version>${guava.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.jsoup</groupId>
+			<artifactId>jsoup</artifactId>
+			<version>${jsoup.version}</version>
+		</dependency>
+		<dependency>
+			<!-- Reads a stored resume PDF's text as an ATS would (CAP-18). Only com.jobhunt.resumes may import
+				org.apache.pdfbox.* (ArchitectureRulesTest). -->
+			<groupId>org.apache.pdfbox</groupId>
+			<artifactId>pdfbox</artifactId>
+			<version>${pdfbox.version}</version>
+		</dependency>
+		<dependency>
+			<!-- Claude (AD-10). Only platform/llm/AnthropicLlmAdapter may import com.anthropic.* (ArchitectureRulesTest). -->
+			<groupId>com.anthropic</groupId>
+			<artifactId>anthropic-java</artifactId>
+			<version>${anthropic-java.version}</version>
+		</dependency>
+
+		<dependency>
+			<!-- Gmail over IMAP (AD-8): Angus Mail's IMAP provider only, never its SMTP one (AD-7). Boot BOM managed.
+				Only platform/mail may import jakarta.mail.* (ArchitectureRulesTest). -->
+			<groupId>org.eclipse.angus</groupId>
+			<artifactId>imap</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.postgresql</groupId>
+			<artifactId>postgresql</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-testcontainers</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.modulith</groupId>
+			<artifactId>spring-modulith-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>com.tngtech.archunit</groupId>
+			<artifactId>archunit-junit5</artifactId>
+			<version>${archunit.version}</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>testcontainers-junit-jupiter</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>testcontainers-postgresql</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<!-- Test-only: lets ArchitectureRulesTest fixtures reference the banned APIs (jakarta.mail comes with the IMAP provider). Never on the main classpath. -->
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-webflux</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<!-- An in-memory IMAP server for the ImapMailbox tests. Without Angus Mail's all-providers jar (which holds
+				the SMTP provider): the main IMAP provider is enough, and NoSmtpProviderTest checks none is loadable. -->
+			<groupId>com.icegreen</groupId>
+			<artifactId>greenmail-junit5</artifactId>
+			<version>${greenmail.version}</version>
+			<scope>test</scope>
+			<exclusions>
+				<exclusion>
+					<groupId>org.eclipse.angus</groupId>
+					<artifactId>jakarta.mail</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-context-support</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<dependencyManagement>
+		<dependencies>
+			<!-- Keep Modulith's transitive ArchUnit on the same pinned version as archunit-junit5. -->
+			<dependency>
+				<groupId>com.tngtech.archunit</groupId>
+				<artifactId>archunit</artifactId>
+				<version>${archunit.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.springframework.modulith</groupId>
+				<artifactId>spring-modulith-bom</artifactId>
+				<version>${spring-modulith.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<excludedGroups>${jobhunt.excluded-groups}</excludedGroups>
+					<systemPropertyVariables>
+						<openapi.snapshot>${openapi.snapshot}</openapi.snapshot>
+					</systemPropertyVariables>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-failsafe-plugin</artifactId>
+				<configuration>
+					<excludedGroups>${jobhunt.excluded-groups}</excludedGroups>
+				</configuration>
+				<executions>
+					<execution>
+						<goals>
+							<goal>integration-test</goal>
+							<goal>verify</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+
+	<profiles>
+		<!--
+			The manual golden-set eval against real Claude (needs ANTHROPIC_API_KEY); never in CI:
+			ANTHROPIC_API_KEY=... ./mvnw test -Dgolden.eval=true -Dtest=GoldenSetEvalTest
+		-->
+		<profile>
+			<id>golden-eval</id>
+			<activation>
+				<property>
+					<name>golden.eval</name>
+					<value>true</value>
+				</property>
+			</activation>
+			<properties>
+				<jobhunt.excluded-groups>none</jobhunt.excluded-groups>
+			</properties>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-surefire-plugin</artifactId>
+						<configuration>
+							<systemPropertyVariables>
+								<golden.eval>true</golden.eval>
+							</systemPropertyVariables>
+						</configuration>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
+
+</project>

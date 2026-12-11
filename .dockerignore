@@ -1,0 +1,18 @@
+# Never send secrets or local state into the build context.
+.env
+.env.*
+!.env.example
+.git
+.idea
+.claude
+_bmad
+_bmad-output
+**/node_modules
+frontend/dist
+frontend/src/api/schema.d.ts
+backend/target
+# The owner's personal files: the app reads them from the ./config mount, never from the image
+config/candidate-profile.yaml
+config/templates/*.txt
+!config/templates/*.example.txt
+people

@@ -1,0 +1,253 @@
+- id: "1"
+  title: Walking skeleton and platform guards
+  description: >-
+    One Spring Boot + Modulith app serving the Vite build, run by Docker Compose
+    with Postgres on 127.0.0.1, plus the platform module (Clock, the only HTTP
+    client, LlmPort/MailboxPort with test fakes) and generated OpenAPI types;
+    it underpins every CAP and ships no user feature beyond a health page.
+  spec_checkpoint: true
+  invoke_dev_with: >-
+    Read ARCHITECTURE-SPINE AD-1, AD-9, AD-13, AD-14 and Consistency Conventions
+    first. Select Java 25 explicitly in Initializr (default is 17); pin
+    springdoc 3.2.0 and the latest jsoup, ArchUnit and Testcontainers; confirm
+    the OpenAPI TypeScript generator works with TS 7. The HTTP client's
+    assisted-domain denylist must check every redirect hop. Create the empty
+    module packages from the Structural Seed so ApplicationModules.verify()
+    guards later stories.
+- id: "2"
+  title: Candidate profile and daily search-link checklist
+  description: >-
+    Load candidate-profile.yaml in the profile module and give the user one
+    LinkedIn/Naukri search-link checklist per IST day, with "opened" ticks kept
+    on the server. Covers the assisted half of CAP-1.
+  done_checkpoint: true
+  invoke_dev_with: >-
+    Read AD-12 and AD-21. Port the content of candidate-profile.md into
+    config/candidate-profile.yaml using the AD-12 schema. One URL builder per
+    site, each with unit tests asserting the 24h, work-mode and location
+    parameters.
+- id: "3"
+  title: Posting store with Himalayas and Jobicy
+  description: >-
+    The sourcing core (NormalizedPosting, JobSource port, dedupe, 24h
+    eligibility at insert, per-source credits, stage compare-and-set) with the
+    Himalayas and Jobicy adapters as its first sources. Covers CAP-1 collection.
+  spec_checkpoint: true
+  invoke_dev_with: >-
+    Read AD-2, AD-3, AD-4, AD-15, AD-17. Adapters never touch the database.
+    A new source's first sync is a baseline: every posting returned is
+    DROPPED(STALE). Check each source's date semantic (PUBLISHED, UPDATED,
+    DATE_ONLY) against research.md before mapping it.
+- id: "4"
+  title: Infopark Kochi adapter
+  description: >-
+    Collect Infopark Kochi postings, including the HR email and phone from
+    detail pages as published_contacts. Extends CAP-1 and feeds CAP-4.
+  invoke_dev_with: >-
+    Read AD-2 and the Infopark section of research.md. HTML parsing via jsoup
+    through the platform HTTP client only; test against saved fixture pages,
+    never the live site.
+- id: "5"
+  title: Morning Run, scheduler and run health
+  description: >-
+    The pipeline module: 05:30 IST cron, 15-minute due-check, full and targeted
+    Runs sharing one lock, the step log, and the last-Run health panel with the
+    zero-results flag. Covers CAP-3.
+  invoke_dev_with: >-
+    Read AD-3, AD-13, AD-22. Only Runs trigger stage work; steps claim postings
+    with FOR UPDATE SKIP LOCKED. In this story the Run has only the collection
+    step; later stories register theirs. Use the platform Clock everywhere so
+    the due-check is testable.
+- id: "6"
+  title: Scoring and qualify-or-drop
+  description: >-
+    Rule prefilter, then Claude Haiku preliminary (title/company/location) or
+    full score with insights, with the 40/60 thresholds deciding SCORED,
+    PRELIM_SCORED or DROPPED. Covers CAP-2.
+  spec_checkpoint: true
+  invoke_dev_with: >-
+    Read AD-10, AD-12, AD-16. Profile exclusions run before any LLM call; the
+    per-Run LLM call cap marks the Run PARTIAL. Build a golden set of example
+    postings for the CAP-2 success check; the eval against real Claude runs
+    manually, not in CI.
+- id: "7"
+  title: Morning view
+  description: >-
+    Read-only inbox screens for today's qualifying postings and posting detail,
+    with credits, scores and insights, plus dismiss/restore and the
+    below-threshold (last 7 days) view. Delivers the first half of the success
+    signal.
+  done_checkpoint: true
+  invoke_dev_with: >-
+    Read AD-15, AD-16, AD-18. inbox is query-only; dismiss and restore write
+    through sourcing's API. Render one credit link per posting source row.
+- id: "8"
+  title: Hiring contacts
+  description: >-
+    The contacts step records published and regex-extracted emails/phones,
+    builds LinkedIn People-section links, and lets the user enter a contact or
+    leave it "not found". Covers CAP-4.
+  invoke_dev_with: >-
+    Read AD-9 and AD-20. Zero contacts is a successful step outcome. Phone
+    numbers are never rendered as tel: or WhatsApp links.
+- id: "9"
+  title: Application tracker with manual add/remove
+  description: >-
+    The tracking module with Application and StatusHistory, manual add (linked
+    to a posting when one matches) and soft delete, and the tracker UI with text
+    search and filters. Covers CAP-7 and CAP-15.
+  invoke_dev_with: >-
+    Read AD-5 and application-record.md. Enforce one non-terminal Application
+    per posting with a partial unique index. StatusHistory rows are never
+    edited.
+- id: "10"
+  title: Resume versions
+  description: >-
+    Upload resume PDFs into an immutable SHA-256-keyed store, list versions, and
+    open any version from an application. Covers CAP-8.
+  invoke_dev_with: >-
+    Read AD-6. No update or delete path for a stored file; a byte-identical
+    re-upload returns the existing version.
+- id: "11"
+  title: Email drafts and Open in Gmail
+  description: >-
+    Opus-grounded application drafts from message-templates.md, user edits, and
+    the idempotent from-draft endpoint that returns a Gmail compose URL and
+    records Applied with the chosen resume version. Covers CAP-5.
+  spec_checkpoint: true
+  done_checkpoint: true
+  invoke_dev_with: >-
+    Read AD-7, AD-10, AD-11. Claude returns only fact_ids, bridge sentences,
+    first_name and the location line; code inserts canonical fact text and
+    rejects ungrounded numbers or skills. Build the compose URL from the current
+    contact at click time; bodies over 1,800 characters fall back to
+    copy-to-clipboard. No SMTP anywhere.
+- id: "12"
+  title: Paste a posting or attach a description
+  description: >-
+    PostingIntake for a pasted URL or text, and attaching a full description to
+    a preliminary posting; both start a targeted Run, and a previously dropped
+    job reports "seen earlier" with Restore. Covers CAP-11.
+  invoke_dev_with: >-
+    Read AD-2, AD-3, AD-13, AD-17. A pasted job's external_id is the SHA-256 of
+    its normalized URL, or of its normalized text when there is no URL. Paste
+    and Restore are exempt from the 24h rule. Never fetch a pasted
+    assisted-site URL; extract only from what the user pasted.
+- id: "13"
+  title: Replies and automatic No response
+  description: >-
+    The user marks an application replied (date, who), it shows in the "got
+    reply" view, and a daily job moves 21-day-stale applications to No response.
+    Covers CAP-9.
+  invoke_dev_with: >-
+    Read AD-5 and AD-22. The 21-day job uses its own lock and the platform
+    Clock, catches up after the laptop sleeps, and writes StatusHistory with
+    actor SYSTEM.
+- id: "14"
+  title: Referral candidates and drafts
+  description: >-
+    LinkedIn employee-search links per posting, recording the people the user
+    picks, and on-demand referral notes (199 characters or fewer) with
+    follow-ups. Covers CAP-6.
+  invoke_dev_with: >-
+    Read AD-9, AD-11, AD-20. Referral drafts are generated on demand, not as a
+    pipeline stage. Shorten placeholders to fit the length limit; never cut a
+    word.
+- id: "15"
+  title: Watch list and ATS board adapters
+  description: >-
+    Greenhouse, Lever, Ashby and Workable adapters driven by a watch list the
+    user can edit, which grows automatically from apply links on known boards
+    and asks the user to confirm name-based guesses. Covers CAP-12.
+  invoke_dev_with: >-
+    Read AD-2, AD-4, AD-19. Adapters receive boards via FetchContext. A new
+    entry's first fetch is a baseline. Excluded companies (Example Tech)
+    are never added.
+- id: "16"
+  title: Job-alert emails
+  description: >-
+    Read LinkedIn, Indeed and Naukri alert emails from the Gmail JobAlerts label
+    into the pipeline as preliminary postings credited to the originating site,
+    with their companies feeding the watch list. Covers CAP-14.
+  spec_checkpoint: true
+  done_checkpoint: true
+  invoke_dev_with: >-
+    Read AD-2, AD-8, AD-9. IMAP READ_ONLY on the JobAlerts label only, with a
+    sender-domain allowlist and an app password from .env. Persist postings and
+    consumed Message-IDs in one transaction. Parse against saved alert-email
+    fixtures; never follow links inside the email.
+- id: "17"
+  title: App shell with grouped sidebar and live counts
+  description: >-
+    Replace the wrapping top nav with the grouped left sidebar, its live counts
+    and the Add job button, keeping every hash route. Covers the navigation half
+    of CAP-16 and sets up the frontend test harness.
+  spec_checkpoint: true
+  done_checkpoint: true
+  invoke_dev_with: >-
+    Add Vitest and Testing Library before any UI change and cover the shell
+    with component tests. Take counts from existing endpoints where one call
+    each suffices; otherwise add one small read-only counts endpoint. Collapse
+    the sidebar to a top menu below 768px.
+- id: "18"
+  title: ATS keywords and per-job match
+  description: >-
+    Copy the resume-pipeline keyword vocabulary into candidate-profile.yaml,
+    extract text from stored resume PDFs, and show each posting's ATS match and
+    missing keywords for a chosen resume version on its detail page. Covers
+    CAP-18 for postings.
+  spec_checkpoint: true
+  invoke_dev_with: >-
+    Port the matching rules of ~/.claude/skills/resume-pipeline/scripts/lens.py
+    (whole-term regex, aliases, weights, 80% pass) to Java and keep them
+    deterministic; resume text comes from the stored PDF (one extraction
+    library, cached per resume hash). Seed the vocabulary once from the
+    resume-pipeline skill's target.json, which lives outside the repo: its
+    keywords plus variants, union by term, highest weight. A preliminary posting has no scan until a
+    description is attached.
+- id: "19"
+  title: ATS scanner page
+  description: >-
+    A Tools > ATS scanner page where the user pastes any job description, picks
+    a resume version, and sees the match, the missing keywords by weight and
+    the five format checks. Completes CAP-18.
+  spec_checkpoint: true
+  done_checkpoint: true
+  invoke_dev_with: >-
+    Reuse story 18's scan service; the pasted text is never stored. Format
+    checks per the SPEC assumptions. Add the sidebar item under TOOLS.
+- id: "20"
+  title: Today summary strip, All jobs, Search links and Run health pages
+  description: >-
+    A slim summary strip on Today linking to new Search links and Run health
+    pages, plus a Jobs > All jobs view of every stored posting whose source rows
+    on Run health link into it. Covers the home half of CAP-16 and CAP-19.
+  spec_checkpoint: true
+  invoke_dev_with: >-
+    Reuse the existing RunHealth and SearchChecklist components on their new
+    pages rather than rewriting them. Add component tests for the strip's
+    states (Run OK, partial, failed, none yet).
+- id: "21"
+  title: Posting cards with score badges and quick actions
+  description: >-
+    Coloured score badges, cleaner card layout, Open job, Track with Undo and
+    Dismiss on every posting card, and the location shown once when it equals
+    the work mode. Covers CAP-17.
+  spec_checkpoint: true
+  invoke_dev_with: >-
+    Track calls POST /api/tracking/postings/{postingId}/applications and Undo
+    calls the existing undo-applied endpoint; no new backend write path. Badge
+    bands per the SPEC assumptions. Refresh the sidebar counts after Track,
+    Dismiss and other in-page actions (deferred from story 17).
+- id: "22"
+  title: Compact Tracker filters
+  description: >-
+    The Tracker shows its list first, with only text search and status chips
+    visible and the other filters collapsed. Applies the list-first constraint
+    to CAP-7.
+  spec_checkpoint: true
+  done_checkpoint: true
+  invoke_dev_with: >-
+    Keep the existing filter semantics and the Got reply route; only the layout
+    changes. Collapsed filters that are set show a count so a filtered list is
+    never mistaken for the full one.

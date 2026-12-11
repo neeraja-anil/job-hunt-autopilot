@@ -1,0 +1,15 @@
+Subject: {role_title} at {company}: Java/Spring Boot engineer, 3+ yrs, can join immediately
+
+Hi {first_name},
+
+I came across the {role_title} opening at {company}{posted_on_source} and wanted to reach out to you directly. I'm a backend engineer at Example Tech with 3+ years building and running Java/Spring Boot services in production.
+
+Why I think I'm a fit:
+- {match_point_1}
+- {match_point_2}
+
+My resume is attached. I'm based in Kochi, {location_line}, and can join immediately. Would you be open to a short call this week?
+
+Thanks,
+Asha Menon
+{signature}

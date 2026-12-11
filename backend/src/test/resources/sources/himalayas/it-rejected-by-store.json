@@ -1,0 +1,244 @@
+{
+  "comments": "Search results come 20 to a page. Pass ?page=2, ?page=3 and so on for more; there is no cursor on search. Cursor pagination (nextCursor) is only on /jobs/api, the browse feed. 13/03/2026: The API has been updated to include the companySlug field in the response.",
+  "updatedAt": 1793690157,
+  "offset": 0,
+  "limit": 20,
+  "totalCount": 573,
+  "jobs": [
+    {
+      "title": "Staff, Software Engineer (L4)",
+      "excerpt": "See yourself at TwilioJoin the team as our next Staff engineer (L4) on Twilio’s Segment, Data Pipelines team.",
+      "companyName": "Twilio",
+      "companySlug": "twilio",
+      "companyLogo": "https://cdn-images.himalayas.app/540gx6w3jpqpbhcthgz9624mrm98",
+      "employmentType": "Full Time",
+      "minSalary": null,
+      "maxSalary": null,
+      "salaryPeriod": "annual",
+      "seniority": [
+        "Senior"
+      ],
+      "currency": null,
+      "locationRestrictions": [
+        "India"
+      ],
+      "timezoneRestrictions": [
+        5.5
+      ],
+      "categories": [
+        "Software-Engineer",
+        "Distributed-Systems-Engineer",
+        "Data-Platform-Engineer"
+      ],
+      "parentCategories": [
+        "Developer",
+        "Data Science"
+      ],
+      "description": "<h3>See yourself at <a href=\"https://himalayas.app/companies/twilio\">Twilio</a>\n</h3><p>Join the team as our next Staff engineer (L4) on <a href=\"https://himalayas.app/companies/twilio\">Twilio</a>’s Segment, Data Pipelines team.</p><h3>About the job</h3><p>As a Staff Engineer on the <a href=\"https://himalayas.app/companies/twilio\">Twilio</a> Segment Data platform/ pipelines team, you’ll build and scale systems that process several hundred thousands of data points per second. You will lead the development of high-scale ingestion and data processing systems You'll be designing, operating and maintaining complex distributed systems, ensuring reliability, performance, and cost-efficiency while querying petabytes of data for our customer data platform (CDP).</p><h3>Responsibilities</h3><h3>In this role, you’ll:</h3><ul>\n<li>Design and deliver robust, high-scale routing experiences for the Data platform/ pipelines team for <a href=\"https://himalayas.app/companies/twilio\">Twilio</a> Segment.</li>\n<li>Ship features that opt for high availability and throughput with eventual consistency</li>\n<li>Collaborate with engineering and product leads, as well as teams across <a href=\"https://himalayas.app/companies/twilio\">Twilio</a> Segment</li>\n<li>Support the reliability and security of the platform</li>\n<li>Build and optimize globally available and highly scalable distributed systems</li>\n<li>Be able to act as a team Tech Lead as needed</li>\n<li>Mentor other engineers on the team in technical architecture and design</li>\n<li>Partner with application teams to deliver end to end customer success.</li>\n</ul>",
+      "pubDate": 1793690157,
+      "expiryDate": 1798874155,
+      "applicationLink": "https://himalayas.app/companies/twilio/jobs/staff-software-engineer-l4-5315395992?utm_source=api",
+      "guid": "https://himalayas.app/companies/twilio/jobs/staff-software-engineer-l4-5315395992"
+    },
+    {
+      "title": "Software Engineer (L3)",
+      "excerpt": "See yourself at TwilioJoin the team as our next Senior Software engineer (L3) on Twilio’s Segment, Data platform/ pipelines team.",
+      "companyName": "Twilio",
+      "companySlug": "twilio",
+      "companyLogo": "https://cdn-images.himalayas.app/540gx6w3jpqpbhcthgz9624mrm98",
+      "employmentType": "Full Time",
+      "minSalary": null,
+      "maxSalary": null,
+      "salaryPeriod": "annual",
+      "seniority": [
+        "Senior"
+      ],
+      "currency": null,
+      "locationRestrictions": [
+        "India"
+      ],
+      "timezoneRestrictions": [
+        5.5
+      ],
+      "categories": [
+        "Software-Engineer",
+        "Backend-Engineer",
+        "Data-Platform-Engineer",
+        "Distributed-Systems-Engineer"
+      ],
+      "parentCategories": [
+        "Developer",
+        "Data Science"
+      ],
+      "description": "<h3>See yourself at <a href=\"https://himalayas.app/companies/twilio\">Twilio</a>\n</h3><p>Join the team as our next Senior Software engineer (L3) on <a href=\"https://himalayas.app/companies/twilio\">Twilio</a>’s Segment, Data platform/ pipelines team.</p><h3>About the job</h3><p>This position is needed to build new features and capabilities in the <a href=\"https://himalayas.app/companies/twilio\">Twilio</a> Segment Data platform/ pipelines team.</p><p>As a Senior Software Engineer on this team, you’ll build and scale systems that process several hundred thousands of data points per second. Helping our customers unlock value of their data from external systems and activate it to various destinations via Segment capabilities. You will work on high-scale ingestion and data processing systems.</p><p>We iterate quickly on these products and features and learn new things daily — all while writing quality code. We work closely with product and design and solve some of the toughest engineering problems to unlock new possibilities for our customers. If you get excited by building products with high customer impact — this is the place for you.</p><h3>Responsibilities</h3><h3>In this role, you’ll:</h3><ul>\n<li>Design and deliver robust, high-scale routing experiences for Data Pipelines for <a href=\"https://himalayas.app/companies/twilio\">Twilio</a> Segment.</li>\n<li>Operate always-available, complex distributed systems in cloud environments.</li>\n<li>Collaborate cross-functionally with design, product, and other engineers to define solutions that balance usability, performance, and long-term architecture.</li>\n<li>Communicate technical decisions clearly - articulating trade-offs, customer impact, and team alignment.</li>\n<li>Mentor junior engineers and contribute to a culture of technical excellence and continuous learning.</li>\n<li>Participate in an on-call rotation for our managed services. Troubleshoot and improve system reliability, debugging issues and refining operational tooling and processes.</li>\n</ul>",
+      "pubDate": 1793659805,
+      "expiryDate": 1798843804,
+      "applicationLink": "https://himalayas.app/companies/twilio/jobs/software-engineer-l3-333774507?utm_source=api",
+      "guid": "https://himalayas.app/companies/twilio/jobs/software-engineer-l3-333774507"
+    },
+    {
+      "title": "Sr. Software Engineer - Backend Engineer (India)",
+      "excerpt": "Alkira is reinventing networking for the AI era.  We're looking for a Sr.",
+      "companyName": "Alkira, Inc.",
+      "companySlug": "alkira-inc",
+      "companyLogo": "https://cdn-images.himalayas.app/7nlpckf7j6fmvb7yv8kavczmnnjx",
+      "employmentType": "Full Time",
+      "minSalary": null,
+      "maxSalary": null,
+      "salaryPeriod": "annual",
+      "seniority": [
+        "Senior"
+      ],
+      "currency": null,
+      "locationRestrictions": [
+        "India"
+      ],
+      "timezoneRestrictions": [
+        5.5
+      ],
+      "categories": [
+        "Software-Engineer",
+        "Backend-Engineer",
+        "Cloud-Engineer",
+        "Platform-Engineer",
+        "Network-Software-Engineer"
+      ],
+      "parentCategories": [
+        "Developer"
+      ],
+      "description": "<p>Alkira is reinventing networking for the AI era. We're looking for a Sr. Software Engineer - Backend Engineer who wants to own products from blank page to production — and operate what you ship. You'll build net-new capabilities and maintain the distributed systems behind Alkira's CSX (Cloud Services Exchange). Ownership here means both shipping the 0→1 and maintaining them.</p><p>To learn more about our product and who we are, we invite you to take a look at a quick demonstration or visit our website.</p><h3>What you'll do</h3><ul>\n<li>Take product ideas from 0 to 1: scope, design, build, ship, and own them in production.</li>\n<li>Build and maintain large-scale distributed systems for multi-cloud networking — resiliency, scale, and correctness under real customer load.</li>\n<li>Use AI as a core part of how you ship and operate: agentic workflows, LLM-powered dev loops, and AI tooling to move 5–10x faster than a traditional engineer. We expect you to leverage AI, not just tolerate it.</li>\n<li>Design, build, and maintain APIs and microservices (Java/Spring and Go, PostgreSQL, Kubernetes) — treating the stack as a means to ship and sustain product, not the job itself.</li>\n<li>Operate what you build: customer escalations, on-call, telemetry, and bug fixes are part of ownership, not a separate team's problem. You'll also pick up and maintain existing services in your area.</li>\n</ul>",
+      "pubDate": 1793522775,
+      "expiryDate": 1798706774,
+      "applicationLink": "https://himalayas.app/companies/alkira-inc/jobs/sr-software-engineer-backend-engineer-india?utm_source=api",
+      "guid": "https://himalayas.app/companies/alkira-inc/jobs/sr-software-engineer-backend-engineer-india"
+    },
+    {
+      "title": "Intern – Java",
+      "excerpt": "ROLE EXPECTATIONSAt RMgX Technologies, we are looking for enthusiastic and passionate Interns who want to build their career in Java development.",
+      "companyName": "RMgX",
+      "companySlug": "rmgx",
+      "companyLogo": "https://cdn-images.himalayas.app/2mf3jb2x3vibbc4qnldye8huhcv1",
+      "employmentType": "Intern",
+      "minSalary": null,
+      "maxSalary": null,
+      "salaryPeriod": "annual",
+      "seniority": [
+        "Entry-level"
+      ],
+      "currency": null,
+      "locationRestrictions": [
+        "India"
+      ],
+      "timezoneRestrictions": [
+        5.5
+      ],
+      "categories": [
+        "Java-Developer-Intern",
+        "Java-Developer",
+        "Software-Engineer",
+        "Junior-Software-Engineer",
+        "Java-Development-Internship"
+      ],
+      "parentCategories": [
+        "Developer"
+      ],
+      "description": "<h3>ROLE EXPECTATIONS</h3><p>At <a href=\"https://himalayas.app/companies/rmgx\">RMgX</a> Technologies, we are looking for enthusiastic and passionate Interns who want to build their career in Java development. You will get exposure to real-world projects, learn modern frameworks, and work closely with experienced mentors on innovative solutions. We expect you to be eager to learn, take ownership of tasks, and show commitment to completing assignments on time.</p><h3>DUTIES AND RESPONSIBILITIES</h3><ul>\n<li><p>Assist the development team in building and maintaining Java-based applications.</p></li>\n<li><p>Write clean, testable, and efficient code under guidance.</p></li>\n<li><p>Learn and apply concepts of REST APIs, Spring Boot, and Hibernate in live projects.</p></li>\n<li><p>Support in documentation, testing, and debugging of applications.</p></li>\n<li><p>Participate in code reviews and knowledge-sharing sessions.</p></li>\n<li><p>Work as part of an Agile team to deliver assignments within deadlines.</p></li>\n</ul>",
+      "pubDate": 1793303607,
+      "expiryDate": 1798487605,
+      "applicationLink": "https://himalayas.app/companies/rmgx/jobs/intern-java?utm_source=api",
+      "guid": "https://himalayas.app/companies/rmgx/jobs/intern-java"
+    },
+    {
+      "title": "Junior Project Coordinator",
+      "excerpt": "We are seeking a highly organized, detail-oriented, and technically curious Project Coordinator to join our Program Management Office (PMO).",
+      "companyName": "Miratech",
+      "companySlug": "miratech",
+      "companyLogo": "https://cdn-images.himalayas.app/yki2apn6bvv9h4crc3rq0cmwok10",
+      "employmentType": "Full Time",
+      "minSalary": null,
+      "maxSalary": null,
+      "salaryPeriod": "annual",
+      "seniority": [
+        "Entry-level"
+      ],
+      "currency": null,
+      "locationRestrictions": [
+        "India",
+        "Ukraine"
+      ],
+      "timezoneRestrictions": [
+        2,
+        3,
+        5.5
+      ],
+      "categories": [
+        "Project-Coordinator",
+        "Technical-Project-Coordinator",
+        "Junior-Project-Coordinator",
+        "Program-Coordinator",
+        "PMO-Coordinator",
+        "Junior-Project-Assistant",
+        "Junior-Project-Specialist",
+        "Junior-Coordinator",
+        "Entry-Level-Project-Coordinator",
+        "Project-Coordination-Assistant",
+        "Project-Management-Coordinator"
+      ],
+      "parentCategories": [
+        "Operations",
+        "Product"
+      ],
+      "description": "<p>We are seeking a highly organized, detail-oriented, and technically curious Project Coordinator to join our Program Management Office (PMO). This role is ideal for an early-career professional who enjoys combining project coordination with technology and automation. You will work closely with Project Managers and the Program Manager, supporting day-to-day project operations, documentation, reporting, and cross-functional communication while contributing to internal process improvement initiatives.</p><p>We are looking for someone with strong growth potential who can quickly expand beyond administrative responsibilities and evolve into a more advanced project management, operations, or technical role within the organization. A key differentiator for this position is a demonstrated interest in programming and automation, enabling you to build lightweight solutions that improve PMO efficiency and reduce dependency on development teams.</p><p><strong>Responsibilities</strong>​​​​​​​</p><ul>\n<li>Provide administrative and operational support to Project Managers and the Program Manager.</li>\n<li>Maintain project documentation, reports, trackers, and PMO records to ensure accuracy and compliance.</li>\n<li>Prepare presentations, status reports, meeting materials, and executive communications.</li>\n<li>Coordinate meetings, workshops, and project reviews, including agenda preparation, note-taking, and action-item tracking.</li>\n<li>Facilitate communication and collaboration between project teams, stakeholders, and business functions.</li>\n<li>Monitor project activities and assist in tracking deliverables, timelines, risks, and dependencies.</li>\n<li>Support continuous improvement initiatives across PMO processes and workflows.</li>\n<li>Develop and maintain lightweight internal tools, automations, dashboards, and scripts to improve operational efficiency.</li>\n<li>Assist in data collection, analysis, and reporting to support project and program decision-making.</li>\n<li>Explore and adopt emerging productivity technologies, including AI-powered solutions and workflow automation platforms.</li>\n</ul>",
+      "pubDate": 1793259995,
+      "expiryDate": 1798443993,
+      "applicationLink": "https://himalayas.app/companies/miratech/jobs/junior-project-coordinator-1347393549?utm_source=api",
+      "guid": "https://himalayas.app/companies/miratech/jobs/junior-project-coordinator-1347393549"
+    },
+    {
+      "title": "Time Traveller",
+      "excerpt": "About Us:YipitData is the leading market research and analytics firm for the disruptive economy and most recently raised $475M from The Carlyle Group at a valuation of over $1B.",
+      "companyName": "YipitData",
+      "companySlug": "yipitdata",
+      "companyLogo": "https://cdn-images.himalayas.app/4ou6thwql1calbrwk9sh10g64a6o",
+      "employmentType": "Full Time",
+      "minSalary": null,
+      "maxSalary": null,
+      "salaryPeriod": "annual",
+      "seniority": [
+        "Mid-level"
+      ],
+      "currency": null,
+      "locationRestrictions": [
+        "India"
+      ],
+      "timezoneRestrictions": [
+        5.5
+      ],
+      "categories": [
+        "Backend-Engineer",
+        "Data-Platform-Engineer",
+        "Data-Engineer",
+        "Software-Engineer",
+        "Cloud-Engineer",
+        "Backend-Engineering",
+        "Backend-Infrastructure-Engineer",
+        "Backend-Systems-Engineer",
+        "Backend-Services-Engineer",
+        "Product-Backend-Engineer",
+        "Backend-Platform-Engineer",
+        "Backend-Database-Engineer",
+        "Cloud-Backend-Engineer",
+        "Python-Backend-Engineer"
+      ],
+      "parentCategories": [
+        "Developer",
+        "Data Science"
+      ],
+      "description": "<p><img alt=\"\" width=\"800\"></p><h3>About Us:</h3><p><a href=\"https://himalayas.app/companies/yipitdata\">YipitData</a> is the leading market research and analytics firm for the disruptive economy and most recently raised $475M from The Carlyle Group at a valuation of over $1B. Every day, our proprietary technology analyzes billions of alternative data points to uncover actionable insights across sectors like software, AI, cloud, e-commerce, ridesharing, and payments.</p><p>Our data and research teams transform raw data into strategic intelligence, delivering accurate, timely, and deeply contextualized analysis that our customers—ranging from the world’s top investment funds to Fortune 500 companies—depend on to drive high-stakes decisions. From sourcing and licensing novel datasets to rigorous analysis and expert narrative framing, our teams ensure clients get not just data, but clarity and confidence.</p><p>We operate globally with offices in the US (NYC, Austin, Miami, Mountain View) APAC (Hong Kong, Shanghai, Beijing, Guangzhou, Singapore), and India. Our award-winning, people-centric culture—recognized by <em>Inc.</em> as a Best Workplace for three consecutive years—emphasizes transparency, ownership, and continuous mastery.</p><h3>What It’s Like to Work at <a href=\"https://himalayas.app/companies/yipitdata\">YipitData</a>:</h3><p><a href=\"https://himalayas.app/companies/yipitdata\">YipitData</a> isn’t a place for coasting—it’s a launchpad for ambitious, impact-driven professionals. From day one, you’ll take the lead on meaningful work, accelerate your growth, and gain exposure that shapes careers.</p><h3>Why Top Talent Chooses <a href=\"https://himalayas.app/companies/yipitdata\">YipitData</a>:</h3><ul>\n<li>\n<strong>Ownership That Matters</strong>: You’ll lead high-impact projects with real business outcomes</li>\n<li>\n<strong>Rapid Growth</strong>: We compress years of learning into months</li>\n<li>\n<strong>Merit Over Titles</strong>: Trust and responsibility are earned through execution, not tenure</li>\n<li>\n<strong>Velocity with Purpose: </strong>We move fast, support each other, and aim high—always with purpose and intention</li>\n</ul>",
+      "pubDate": 9999999999999,
+      "expiryDate": 1798451039,
+      "applicationLink": "https://himalayas.app/companies/yipitdata/jobs/backend-engineer?utm_source=api",
+      "guid": "https://himalayas.app/companies/yipitdata/jobs/time-traveller"
+    }
+  ]
+}

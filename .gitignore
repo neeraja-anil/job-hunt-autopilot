@@ -1,0 +1,28 @@
+# secrets
+.env
+# local state: resume PDFs stored by host runs (backend/ resolves ../data)
+/data/
+# BMAD personal config
+_bmad/custom/*.user.toml
+.claude/settings.local.json
+# build output
+backend/target/
+frontend/node_modules/
+frontend/dist/
+# generated from frontend/src/api/openapi.json by `npm run gen:api`
+frontend/src/api/schema.d.ts
+# editor and IDE leftovers
+.idea/
+*.save
+# BMAD: regenerated render cache and installer-written personal answers
+_bmad/render/
+_bmad/config.user.toml
+# resume-pipeline personal data (career history, contact details)
+/people/
+# The owner's candidate profile and email templates: copy the *.example.* files (see README, First-time setup)
+/config/candidate-profile.yaml
+/config/templates/*.txt
+!/config/templates/*.example.txt
+# Planning notes with personal details, kept on disk only
+_bmad-output/specs/spec-job-hunt-autopilot/candidate-profile.md
+**/.memlog.md

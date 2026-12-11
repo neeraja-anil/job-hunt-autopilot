@@ -1,0 +1,312 @@
+# Test fixture: a fixed profile for the same fictional persona as config/candidate-profile.example.yaml (Asha Menon, a
+# backend engineer at "Example Tech", Kochi), with its own test-specific facts and settings. Used by every Spring test
+# (see src/test/resources/config/application.properties) so editing the real profile never changes test results.
+# Candidate profile: the single source of truth for search links, the rule prefilter and scoring (AD-12).
+#
+# Loaded and validated only by the `profile` module, once, at startup. To change a setting, edit this file and
+# restart the app (`docker compose restart app`). Unknown or missing keys fail startup with a message naming the key.
+#
+# Never put pay or CTC figures in `facts`: facts are quoted in drafts (AD-11).
+
+# Canonical, grounded statements that drafts may cite by id. Keep ids stable once drafts reference them.
+facts:
+  - id: experience-years
+    text: 3+ years of professional software engineering experience (2022 to present).
+  - id: java-spring
+    text: Java 8, 17 and 21 with Spring Boot, Spring MVC, Spring Data JPA, Hibernate and Spring Batch.
+  - id: rest-microservices
+    text: Designs and builds REST APIs and microservices.
+  - id: messaging
+    text: Apache Kafka and MQTT messaging.
+  - id: databases
+    text: Oracle, MongoDB and SQL databases.
+  - id: frontend
+    text: Front ends in React, TypeScript, Angular, GraphQL, JavaScript and HTML/CSS.
+  - id: devops-testing
+    text: Docker, Maven, Jenkins, Git and Linux; tests with JUnit, Mockito and Postman.
+  - id: ai-tooling
+    text: AI-assisted development with Claude Code.
+  - id: payments-scale
+    text: Payment services handling high daily volumes.
+  - id: payments-operations
+    text: Refunds, reconciliation and partner-bank integrations.
+  - id: data-encryption
+    text: Built an encryption module for customer data.
+  - id: production-ownership
+    text: Production ownership, including releases, on-call and incident root-cause analysis.
+  - id: java-migration
+    text: Upgraded a production codebase from Java 11 to Java 21.
+  - id: modular-services
+    text: Broke a monolith into modular services.
+  - id: realtime-dashboards
+    text: Built real-time dashboards with React and GraphQL.
+  - id: base-location
+    text: Based in Kochi, Kerala, and open to relocating.
+  - id: notice-period
+    text: Notice period is 30 days, and can join immediately.
+
+# Broad search terms for source queries and the LinkedIn/Naukri checklist links (CAP-1). All terms are
+# OR-combined into each link. Senior titles are searched; scoring drops roles asking for too much experience.
+search_terms:
+  - Java Developer
+  - Java Backend Developer
+  - Java Backend Engineer
+  - Spring Boot Developer
+  - Java Microservices Developer
+  - Software Engineer Java
+  - SDE Java
+  - SDE II Java
+  - Software Development Engineer
+  - Backend Engineer Java
+  - Java Full Stack Developer
+  - Full Stack Developer Java React
+  - Full Stack Developer Java Angular
+  - Senior Software Engineer
+  - Senior Java Developer
+
+exclude:
+  # Current employer.
+  company:
+    - Example Tech
+  # Matched against titles on whole words, case-insensitive. Never add "senior" here (startup fails).
+  title_terms:
+    - intern
+    - internship
+    - fresher
+    - trainee
+    - trainer
+    - lead
+    - architect
+    - principal
+    - staff
+    - manager
+    - .NET
+    - PHP
+    - Android
+    - Salesforce
+    - SAP
+  # Hard disqualifiers judged by Claude in the full score.
+  semantic:
+    - QA, SDET or test-automation role, including "Selenium with Java"
+    - JavaScript-only role (a "Java" search also matches "JavaScript")
+    - Python-only role
+    - .NET, PHP, Android, Salesforce or SAP role
+
+# Experience band, judged by Claude from the full description.
+experience_years:
+  min: 2
+  max: 6
+
+# Drop only when the stated maximum pay is below this ("5-8 LPA" is kept, "4-6 LPA" is dropped).
+# Absent or unparseable pay means keep.
+pay_floor_lpa: 7
+
+locations:
+  # Remote roles in any country; restrictions that exclude India are rejected.
+  remote: any
+  # On-site or hybrid roles only in these places.
+  onsite_hybrid:
+    - Kochi
+    - Bangalore
+    - Kerala
+  # Optional. LinkedIn's numeric geoId for some onsite_hybrid places (each key exactly as listed above). Kerala has none.
+  linkedin_geo_ids:
+    Kochi: 100100512
+    Bangalore: 105214831
+
+# Scores run 0-100. prelim: title, company and location only. full: from a full description.
+thresholds:
+  prelim: 40
+  full: 60
+
+# The free keyword scoring engine (used when no ANTHROPIC_API_KEY is set; see jobhunt.scoring.engine). Optional:
+# without this section, or without one of its lists, the built-in lists below apply. Matching is on whole words or
+# phrases, case-insensitive.
+keyword_scoring:
+  # Each one found in a description adds 8 points, up to 40.
+  skills:
+    - Java
+    - Spring Boot
+    - Spring
+    - Spring MVC
+    - Spring Data
+    - JPA
+    - Hibernate
+    - Spring Batch
+    - Microservices
+    - REST
+    - Kafka
+    - MQTT
+    - SQL
+    - Oracle
+    - PostgreSQL
+    - MongoDB
+    - React
+    - TypeScript
+    - Angular
+    - GraphQL
+    - Docker
+    - Kubernetes
+    - Maven
+    - Jenkins
+    - Git
+    - Linux
+    - JUnit
+    - Mockito
+    - AWS
+  # A title with one of these is dropped as excluded (the keyword counterpart of exclude.semantic).
+  negative_title_terms:
+    - QA
+    - SDET
+    - Tester
+    - Test Automation
+    - Selenium
+    - Data Scientist
+  # A title with one of these is dropped as excluded, unless the title also has the word "Java".
+  negative_unless_java:
+    - JavaScript
+    - Node.js
+    - Python
+    - iOS
+    - Android
+    - .NET
+    - PHP
+    - Golang
+    - Ruby
+
+# Optional: up to 5 lines (phone, LinkedIn URL…) that end every application email after "Asha Menon". Inserted by
+# code only and never sent to Claude. Absent or empty: the email ends at "Asha Menon".
+# signature:
+#   - +91 00000 00000
+#   - https://www.linkedin.com/in/your-profile
+
+# The ATS keyword vocabulary (CAP-18): what the ATS match on a posting's detail page looks for.
+# Optional: without this section the vocabulary is empty. Each entry: `term`, `aliases` (may be empty) and `weight`
+# (3 must-have, 2 strong, 1 nice). A term or alias matches case-insensitively as a whole term ("React" is not in
+# "Reactive"). Terms must not repeat (ignoring case). This list is separate from keyword_scoring.skills, which only the
+# free scoring engine reads.
+ats:
+  keywords:
+    - term: Java
+      aliases: [Core Java, Java 17, Java 8, J2EE]
+      weight: 3
+    - term: Spring Boot
+      aliases: [SpringBoot, Spring framework]
+      weight: 3
+    - term: SQL
+      aliases: [RDBMS, relational database]
+      weight: 3
+    - term: REST APIs
+      aliases: [RESTful, REST API, Web Services]
+      weight: 3
+    - term: Microservices
+      aliases: [microservice, micro-services]
+      weight: 3
+    - term: Design patterns
+      aliases: [OOP, SOLID, object-oriented]
+      weight: 3
+    - term: JUnit
+      aliases: [Mockito, unit testing, unit tests]
+      weight: 3
+    - term: MySQL
+      aliases: []
+      weight: 2
+    - term: AWS
+      aliases: [Amazon Web Services, cloud, Azure, GCP]
+      weight: 2
+    - term: Docker
+      aliases: [containers]
+      weight: 2
+    - term: "CI/CD"
+      aliases: [Jenkins, continuous integration, GitHub Actions]
+      weight: 2
+    - term: Agile
+      aliases: [Scrum, sprints]
+      weight: 2
+    - term: Code reviews
+      aliases: [code review, peer review]
+      weight: 2
+    - term: Apache Kafka
+      aliases: [Kafka, event-driven, message broker]
+      weight: 2
+    - term: Kubernetes
+      aliases: [K8s, EKS]
+      weight: 2
+    - term: Data structures and algorithms
+      aliases: [DSA, algorithms, data structures]
+      weight: 2
+    - term: System design
+      aliases: [distributed systems, scalability, high availability]
+      weight: 2
+    - term: Git
+      aliases: [GitHub, GitLab, Bitbucket]
+      weight: 2
+    - term: Hibernate
+      aliases: [JPA, Spring Data JPA, ORM]
+      weight: 2
+    - term: PostgreSQL
+      aliases: [Postgres]
+      weight: 2
+    - term: Redis
+      aliases: [caching, cache]
+      weight: 2
+    - term: Spring Security
+      aliases: [OAuth2, OAuth 2.0, JWT]
+      weight: 2
+    - term: Payments
+      aliases: [fintech, banking, UPI, payment gateway, payment]
+      weight: 2
+    - term: Production support
+      aliases: [troubleshooting, incident, root-cause analysis, RCA, on-call]
+      weight: 2
+    - term: MongoDB
+      aliases: [NoSQL]
+      weight: 1
+    - term: Observability
+      aliases: [monitoring, Prometheus, Grafana, ELK]
+      weight: 1
+    - term: Performance optimization
+      aliases: [performance tuning, query optimization]
+      weight: 1
+    - term: React
+      aliases: [React.js, ReactJS]
+      weight: 3
+    - term: TypeScript
+      aliases: []
+      weight: 3
+    - term: Swagger
+      aliases: [OpenAPI]
+      weight: 1
+    - term: Maven
+      aliases: [Gradle]
+      weight: 1
+    - term: Linux
+      aliases: [Unix]
+      weight: 1
+    - term: Oracle
+      aliases: [Oracle DB, "PL/SQL"]
+      weight: 1
+    - term: Spring Batch
+      aliases: [batch processing]
+      weight: 1
+    - term: JavaScript
+      aliases: [ES6]
+      weight: 2
+    - term: HTML
+      aliases: [HTML5]
+      weight: 1
+    - term: CSS
+      aliases: [CSS3]
+      weight: 1
+    - term: GraphQL
+      aliases: []
+      weight: 1
+    - term: Angular
+      aliases: []
+      weight: 1
+    - term: Redux
+      aliases: [Redux Toolkit, state management]
+      weight: 1
+    - term: Responsive design
+      aliases: [responsive]
+      weight: 1

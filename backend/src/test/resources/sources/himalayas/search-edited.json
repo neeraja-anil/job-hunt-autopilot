@@ -1,0 +1,241 @@
+{
+  "comments": "Search results come 20 to a page. Pass ?page=2, ?page=3 and so on for more; there is no cursor on search. Cursor pagination (nextCursor) is only on /jobs/api, the browse feed. 13/03/2026: The API has been updated to include the companySlug field in the response.",
+  "updatedAt": 1793690157,
+  "offset": 0,
+  "limit": 20,
+  "totalCount": 573,
+  "jobs": [
+    {
+      "title": "Backend Engineer",
+      "excerpt": "About Us:YipitData is the leading market research and analytics firm for the disruptive economy and most recently raised $475M from The Carlyle Group at a valuation of over $1B.",
+      "companyName": "YipitData",
+      "companySlug": "yipitdata",
+      "companyLogo": "https://cdn-images.himalayas.app/4ou6thwql1calbrwk9sh10g64a6o",
+      "employmentType": "Full Time",
+      "minSalary": 1200000,
+      "maxSalary": null,
+      "salaryPeriod": "annual",
+      "seniority": [
+        "Mid-level"
+      ],
+      "currency": "INR",
+      "locationRestrictions": [
+        {
+          "name": "India"
+        },
+        {
+          "name": "Sri Lanka"
+        }
+      ],
+      "timezoneRestrictions": [
+        5.5
+      ],
+      "categories": [
+        "Backend-Engineer",
+        "Data-Platform-Engineer",
+        "Data-Engineer",
+        "Software-Engineer",
+        "Cloud-Engineer",
+        "Backend-Engineering",
+        "Backend-Infrastructure-Engineer",
+        "Backend-Systems-Engineer",
+        "Backend-Services-Engineer",
+        "Product-Backend-Engineer",
+        "Backend-Platform-Engineer",
+        "Backend-Database-Engineer",
+        "Cloud-Backend-Engineer",
+        "Python-Backend-Engineer"
+      ],
+      "parentCategories": [
+        "Developer",
+        "Data Science"
+      ],
+      "description": "<p><img alt=\"\" width=\"800\"></p><h3>About Us:</h3><p><a href=\"https://himalayas.app/companies/yipitdata\">YipitData</a> is the leading market research and analytics firm for the disruptive economy and most recently raised $475M from The Carlyle Group at a valuation of over $1B. Every day, our proprietary technology analyzes billions of alternative data points to uncover actionable insights across sectors like software, AI, cloud, e-commerce, ridesharing, and payments.</p><p>Our data and research teams transform raw data into strategic intelligence, delivering accurate, timely, and deeply contextualized analysis that our customers—ranging from the world’s top investment funds to Fortune 500 companies—depend on to drive high-stakes decisions. From sourcing and licensing novel datasets to rigorous analysis and expert narrative framing, our teams ensure clients get not just data, but clarity and confidence.</p><p>We operate globally with offices in the US (NYC, Austin, Miami, Mountain View) APAC (Hong Kong, Shanghai, Beijing, Guangzhou, Singapore), and India. Our award-winning, people-centric culture—recognized by <em>Inc.</em> as a Best Workplace for three consecutive years—emphasizes transparency, ownership, and continuous mastery.</p><h3>What It’s Like to Work at <a href=\"https://himalayas.app/companies/yipitdata\">YipitData</a>:</h3><p><a href=\"https://himalayas.app/companies/yipitdata\">YipitData</a> isn’t a place for coasting—it’s a launchpad for ambitious, impact-driven professionals. From day one, you’ll take the lead on meaningful work, accelerate your growth, and gain exposure that shapes careers.</p><h3>Why Top Talent Chooses <a href=\"https://himalayas.app/companies/yipitdata\">YipitData</a>:</h3><ul>\n<li>\n<strong>Ownership That Matters</strong>: You’ll lead high-impact projects with real business outcomes</li>\n<li>\n<strong>Rapid Growth</strong>: We compress years of learning into months</li>\n<li>\n<strong>Merit Over Titles</strong>: Trust and responsibility are earned through execution, not tenure</li>\n<li>\n<strong>Velocity with Purpose: </strong>We move fast, support each other, and aim high—always with purpose and intention</li>\n</ul>",
+      "pubDate": 1793267041,
+      "expiryDate": 1798451039,
+      "guid": "https://himalayas.app/companies/yipitdata/jobs/backend-engineer"
+    },
+    {
+      "title": null,
+      "excerpt": "About Us:YipitData is the leading market research and analytics firm for the disruptive economy and most recently raised $475M from The Carlyle Group at a valuation of over $1B.",
+      "companyName": "YipitData",
+      "companySlug": "yipitdata",
+      "companyLogo": "https://cdn-images.himalayas.app/4ou6thwql1calbrwk9sh10g64a6o",
+      "employmentType": "Full Time",
+      "minSalary": null,
+      "maxSalary": null,
+      "salaryPeriod": "annual",
+      "seniority": [
+        "Mid-level"
+      ],
+      "currency": null,
+      "locationRestrictions": [
+        "India"
+      ],
+      "timezoneRestrictions": [
+        5.5
+      ],
+      "categories": [
+        "Backend-Engineer",
+        "Data-Platform-Engineer",
+        "Data-Engineer",
+        "Software-Engineer",
+        "Cloud-Engineer",
+        "Backend-Engineering",
+        "Backend-Infrastructure-Engineer",
+        "Backend-Systems-Engineer",
+        "Backend-Services-Engineer",
+        "Product-Backend-Engineer",
+        "Backend-Platform-Engineer",
+        "Backend-Database-Engineer",
+        "Cloud-Backend-Engineer",
+        "Python-Backend-Engineer"
+      ],
+      "parentCategories": [
+        "Developer",
+        "Data Science"
+      ],
+      "description": "<p><img alt=\"\" width=\"800\"></p><h3>About Us:</h3><p><a href=\"https://himalayas.app/companies/yipitdata\">YipitData</a> is the leading market research and analytics firm for the disruptive economy and most recently raised $475M from The Carlyle Group at a valuation of over $1B. Every day, our proprietary technology analyzes billions of alternative data points to uncover actionable insights across sectors like software, AI, cloud, e-commerce, ridesharing, and payments.</p><p>Our data and research teams transform raw data into strategic intelligence, delivering accurate, timely, and deeply contextualized analysis that our customers—ranging from the world’s top investment funds to Fortune 500 companies—depend on to drive high-stakes decisions. From sourcing and licensing novel datasets to rigorous analysis and expert narrative framing, our teams ensure clients get not just data, but clarity and confidence.</p><p>We operate globally with offices in the US (NYC, Austin, Miami, Mountain View) APAC (Hong Kong, Shanghai, Beijing, Guangzhou, Singapore), and India. Our award-winning, people-centric culture—recognized by <em>Inc.</em> as a Best Workplace for three consecutive years—emphasizes transparency, ownership, and continuous mastery.</p><h3>What It’s Like to Work at <a href=\"https://himalayas.app/companies/yipitdata\">YipitData</a>:</h3><p><a href=\"https://himalayas.app/companies/yipitdata\">YipitData</a> isn’t a place for coasting—it’s a launchpad for ambitious, impact-driven professionals. From day one, you’ll take the lead on meaningful work, accelerate your growth, and gain exposure that shapes careers.</p><h3>Why Top Talent Chooses <a href=\"https://himalayas.app/companies/yipitdata\">YipitData</a>:</h3><ul>\n<li>\n<strong>Ownership That Matters</strong>: You’ll lead high-impact projects with real business outcomes</li>\n<li>\n<strong>Rapid Growth</strong>: We compress years of learning into months</li>\n<li>\n<strong>Merit Over Titles</strong>: Trust and responsibility are earned through execution, not tenure</li>\n<li>\n<strong>Velocity with Purpose: </strong>We move fast, support each other, and aim high—always with purpose and intention</li>\n</ul>",
+      "pubDate": 1793267041,
+      "expiryDate": 1798451039,
+      "applicationLink": "https://himalayas.app/companies/yipitdata/jobs/backend-engineer?utm_source=api",
+      "guid": "https://himalayas.app/companies/yipitdata/jobs/backend-engineer-no-title"
+    },
+    {
+      "title": "Platform Engineer",
+      "excerpt": "About Us:YipitData is the leading market research and analytics firm for the disruptive economy and most recently raised $475M from The Carlyle Group at a valuation of over $1B.",
+      "companyName": "YipitData",
+      "companySlug": "yipitdata",
+      "companyLogo": "https://cdn-images.himalayas.app/4ou6thwql1calbrwk9sh10g64a6o",
+      "employmentType": "Full Time",
+      "minSalary": null,
+      "maxSalary": null,
+      "salaryPeriod": "annual",
+      "seniority": [
+        "Mid-level"
+      ],
+      "currency": null,
+      "locationRestrictions": [
+        "India"
+      ],
+      "timezoneRestrictions": [
+        5.5
+      ],
+      "categories": [
+        "Backend-Engineer",
+        "Data-Platform-Engineer",
+        "Data-Engineer",
+        "Software-Engineer",
+        "Cloud-Engineer",
+        "Backend-Engineering",
+        "Backend-Infrastructure-Engineer",
+        "Backend-Systems-Engineer",
+        "Backend-Services-Engineer",
+        "Product-Backend-Engineer",
+        "Backend-Platform-Engineer",
+        "Backend-Database-Engineer",
+        "Cloud-Backend-Engineer",
+        "Python-Backend-Engineer"
+      ],
+      "parentCategories": [
+        "Developer",
+        "Data Science"
+      ],
+      "description": "<p><img alt=\"\" width=\"800\"></p><h3>About Us:</h3><p><a href=\"https://himalayas.app/companies/yipitdata\">YipitData</a> is the leading market research and analytics firm for the disruptive economy and most recently raised $475M from The Carlyle Group at a valuation of over $1B. Every day, our proprietary technology analyzes billions of alternative data points to uncover actionable insights across sectors like software, AI, cloud, e-commerce, ridesharing, and payments.</p><p>Our data and research teams transform raw data into strategic intelligence, delivering accurate, timely, and deeply contextualized analysis that our customers—ranging from the world’s top investment funds to Fortune 500 companies—depend on to drive high-stakes decisions. From sourcing and licensing novel datasets to rigorous analysis and expert narrative framing, our teams ensure clients get not just data, but clarity and confidence.</p><p>We operate globally with offices in the US (NYC, Austin, Miami, Mountain View) APAC (Hong Kong, Shanghai, Beijing, Guangzhou, Singapore), and India. Our award-winning, people-centric culture—recognized by <em>Inc.</em> as a Best Workplace for three consecutive years—emphasizes transparency, ownership, and continuous mastery.</p><h3>What It’s Like to Work at <a href=\"https://himalayas.app/companies/yipitdata\">YipitData</a>:</h3><p><a href=\"https://himalayas.app/companies/yipitdata\">YipitData</a> isn’t a place for coasting—it’s a launchpad for ambitious, impact-driven professionals. From day one, you’ll take the lead on meaningful work, accelerate your growth, and gain exposure that shapes careers.</p><h3>Why Top Talent Chooses <a href=\"https://himalayas.app/companies/yipitdata\">YipitData</a>:</h3><ul>\n<li>\n<strong>Ownership That Matters</strong>: You’ll lead high-impact projects with real business outcomes</li>\n<li>\n<strong>Rapid Growth</strong>: We compress years of learning into months</li>\n<li>\n<strong>Merit Over Titles</strong>: Trust and responsibility are earned through execution, not tenure</li>\n<li>\n<strong>Velocity with Purpose: </strong>We move fast, support each other, and aim high—always with purpose and intention</li>\n</ul>",
+      "pubDate": 1793267041,
+      "expiryDate": 1798451039,
+      "applicationLink": "https://himalayas.app/companies/yipitdata/jobs/backend-engineer?utm_source=api"
+    },
+    {
+      "title": "Backend Engineer",
+      "excerpt": "About Us:YipitData is the leading market research and analytics firm for the disruptive economy and most recently raised $475M from The Carlyle Group at a valuation of over $1B.",
+      "companyName": "  ",
+      "companySlug": "yipitdata",
+      "companyLogo": "https://cdn-images.himalayas.app/4ou6thwql1calbrwk9sh10g64a6o",
+      "employmentType": "Full Time",
+      "minSalary": null,
+      "maxSalary": null,
+      "salaryPeriod": "annual",
+      "seniority": [
+        "Mid-level"
+      ],
+      "currency": null,
+      "locationRestrictions": [
+        "India"
+      ],
+      "timezoneRestrictions": [
+        5.5
+      ],
+      "categories": [
+        "Backend-Engineer",
+        "Data-Platform-Engineer",
+        "Data-Engineer",
+        "Software-Engineer",
+        "Cloud-Engineer",
+        "Backend-Engineering",
+        "Backend-Infrastructure-Engineer",
+        "Backend-Systems-Engineer",
+        "Backend-Services-Engineer",
+        "Product-Backend-Engineer",
+        "Backend-Platform-Engineer",
+        "Backend-Database-Engineer",
+        "Cloud-Backend-Engineer",
+        "Python-Backend-Engineer"
+      ],
+      "parentCategories": [
+        "Developer",
+        "Data Science"
+      ],
+      "description": "<p><img alt=\"\" width=\"800\"></p><h3>About Us:</h3><p><a href=\"https://himalayas.app/companies/yipitdata\">YipitData</a> is the leading market research and analytics firm for the disruptive economy and most recently raised $475M from The Carlyle Group at a valuation of over $1B. Every day, our proprietary technology analyzes billions of alternative data points to uncover actionable insights across sectors like software, AI, cloud, e-commerce, ridesharing, and payments.</p><p>Our data and research teams transform raw data into strategic intelligence, delivering accurate, timely, and deeply contextualized analysis that our customers—ranging from the world’s top investment funds to Fortune 500 companies—depend on to drive high-stakes decisions. From sourcing and licensing novel datasets to rigorous analysis and expert narrative framing, our teams ensure clients get not just data, but clarity and confidence.</p><p>We operate globally with offices in the US (NYC, Austin, Miami, Mountain View) APAC (Hong Kong, Shanghai, Beijing, Guangzhou, Singapore), and India. Our award-winning, people-centric culture—recognized by <em>Inc.</em> as a Best Workplace for three consecutive years—emphasizes transparency, ownership, and continuous mastery.</p><h3>What It’s Like to Work at <a href=\"https://himalayas.app/companies/yipitdata\">YipitData</a>:</h3><p><a href=\"https://himalayas.app/companies/yipitdata\">YipitData</a> isn’t a place for coasting—it’s a launchpad for ambitious, impact-driven professionals. From day one, you’ll take the lead on meaningful work, accelerate your growth, and gain exposure that shapes careers.</p><h3>Why Top Talent Chooses <a href=\"https://himalayas.app/companies/yipitdata\">YipitData</a>:</h3><ul>\n<li>\n<strong>Ownership That Matters</strong>: You’ll lead high-impact projects with real business outcomes</li>\n<li>\n<strong>Rapid Growth</strong>: We compress years of learning into months</li>\n<li>\n<strong>Merit Over Titles</strong>: Trust and responsibility are earned through execution, not tenure</li>\n<li>\n<strong>Velocity with Purpose: </strong>We move fast, support each other, and aim high—always with purpose and intention</li>\n</ul>",
+      "pubDate": 1793267041,
+      "expiryDate": 1798451039,
+      "applicationLink": "https://himalayas.app/companies/yipitdata/jobs/backend-engineer?utm_source=api",
+      "guid": "https://himalayas.app/companies/yipitdata/jobs/backend-engineer-no-company"
+    },
+    {
+      "title": "Data Engineer",
+      "excerpt": "About Us:YipitData is the leading market research and analytics firm for the disruptive economy and most recently raised $475M from The Carlyle Group at a valuation of over $1B.",
+      "companyName": "YipitData",
+      "companySlug": "yipitdata",
+      "companyLogo": "https://cdn-images.himalayas.app/4ou6thwql1calbrwk9sh10g64a6o",
+      "employmentType": "Full Time",
+      "minSalary": null,
+      "maxSalary": null,
+      "salaryPeriod": "annual",
+      "seniority": [
+        "Mid-level"
+      ],
+      "currency": null,
+      "locationRestrictions": [
+        "India"
+      ],
+      "timezoneRestrictions": [
+        5.5
+      ],
+      "categories": [
+        "Backend-Engineer",
+        "Data-Platform-Engineer",
+        "Data-Engineer",
+        "Software-Engineer",
+        "Cloud-Engineer",
+        "Backend-Engineering",
+        "Backend-Infrastructure-Engineer",
+        "Backend-Systems-Engineer",
+        "Backend-Services-Engineer",
+        "Product-Backend-Engineer",
+        "Backend-Platform-Engineer",
+        "Backend-Database-Engineer",
+        "Cloud-Backend-Engineer",
+        "Python-Backend-Engineer"
+      ],
+      "parentCategories": [
+        "Developer",
+        "Data Science"
+      ],
+      "description": "<p> </p>",
+      "expiryDate": 1798451039,
+      "applicationLink": "https://himalayas.app/companies/yipitdata/jobs/backend-engineer?utm_source=api",
+      "guid": "https://himalayas.app/companies/yipitdata/jobs/backend-engineer-no-date"
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "apiVersion": "2.2.19",
+  "documentationUrl": "https://jobi.cy/apidocs",
+  "friendlyNotice": "Thanks for using Jobicy API! Please ensure Jobicy is clearly credited with a direct link to the source, and all application buttons redirect to the original job URL provided in this feed. That’s all! You might be building something amazing, we wish you the best of luck!",
+  "jobCount": 3,
+  "lastUpdate": "2026-11-02T04:26:30+00:00",
+  "nextCursor": "eyJpZCI6MTU4NTAwfQ==",
+  "hasMore": true,
+  "appliedFilters": {
+    "count": 100,
+    "industry": "engineering"
+  },
+  "statusCode": 200,
+  "success": true,
+  "jobs": [
+    {
+      "id": 158413,
+      "url": "https://jobicy.com/jobs/158413-backend-engineer-java-pix-1-year-contract",
+      "jobSlug": "158413-backend-engineer-java-pix-1-year-contract",
+      "jobTitle": "Backend Engineer (Java, PIX) - 1 Year Contract",
+      "companyName": "Binance",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Contract"
+      ],
+      "jobGeo": "Brazil",
+      "jobLevel": "Any",
+      "jobExcerpt": "Binance is a leading global blockchain ecosystem behind the world’s largest cryptocurrency exchange by trading volume and registered users. We are trusted by 300+ million people in 100+ countries for our industry-leading security, user fund transparency, trading engine speed, deep liquidity, and an unmatched portfolio of digital-asset products. Binance offerings range from trading and finance&hellip;",
+      "jobDescription": "<p><a href=\"https://jobicy.com/company/binance\" target=\"_blank\" rel=\"noopener\">Binance</a> is a leading global blockchain ecosystem behind the world’s largest cryptocurrency exchange by trading volume and registered users. We are trusted by 300+ million people in 100+ countries for our industry-leading security, user fund transparency, trading engine speed, deep liquidity, and an unmatched portfolio of digital-asset products. Binance offerings range from trading and finance to education, research, payments, institutional services, and more. Our mission is to increase the freedom of money and financial access for people around the world.</p>\n<h3>About the Role: </h3>\n<p>We are looking for a hands-on engineer who enjoys writing code, solving complex backend problems, and building reliable payment systems. The ideal candidate takes ownership from development to production, is comfortable debugging real-world issues, and can turn business requirements into robust technical solutions.</p>\n<p>Experience with PIX is a strong advantage, but we also welcome strong Java backend engineers from payments, fintech, banking, and other transaction-intensive environments who can quickly learn the Brazilian payment ecosystem.</p>\n<h3><strong>What You'll Do: </strong></h3>\n<ul>\n<li>\n<p>Design, develop, test, and maintain scalable backend services using Java and Spring Boot to support PIX payment integrations and related payment flows in Brazil.</p>\n</li>\n<li>\n<p>Implement and optimize payment processing capabilities, including payment initiation, transaction status management, reconciliation, and exception handling.</p>\n</li>\n<li>\n<p>Integrate with Brazilian banks, payment service providers, and external financial systems through APIs and other integration mechanisms.</p>\n</li>\n<li>\n<p>Build reliable, high-performance backend systems with a strong focus on transaction consistency, idempotency, fault tolerance, and system availability.</p>\n</li>\n<li>\n<p>Troubleshoot production issues, identify root causes, and implement effective solutions to improve system stability and performance.</p>\n</li>\n<li>\n<p>Monitor system performance, identify bottlenecks, and continuously improve the reliability, scalability, and efficiency of payment services.</p>\n</li>\n<li>\n<p>Support payment-related security, risk control, and compliance requirements in collaboration with relevant stakeholders.</p>\n</li>\n</ul>",
+      "pubDate": "2026-11-02T04:26:30+00:00"
+    },
+    {
+      "id": 157726,
+      "url": "https://jobicy.com/jobs/157726-senior-contract-software-engineer-javascript-firefox",
+      "jobSlug": "157726-senior-contract-software-engineer-javascript-firefox",
+      "jobTitle": "Senior Contract Software Engineer (JavaScript) - Firefox",
+      "companyName": "Mozilla",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2020/10/mozilla.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Contract"
+      ],
+      "jobGeo": "UK",
+      "jobLevel": "Senior",
+      "jobExcerpt": "The role You will help the Firefox DOM Core team improve the health of the Session History area. You will write tests to improve the coverage; you will fix tests and/or problems to improve the Gecko correctness. Responsibilities Write Web-Platform tests to improve the coverage, and Gecko mochitests as needed Fix the problems and pass&hellip;",
+      "jobDescription": "<h3><strong>The role</strong></h3>\n<p>You will help the Firefox DOM Core team improve the health of the Session History area. You will write tests to improve the coverage; you will fix tests and/or problems to improve the Gecko correctness.</p>\n<h3><strong>Responsibilities</strong></h3>\n<ul>\n<li>Write Web-Platform tests to improve the coverage, and Gecko mochitests as needed </li>\n<li>Fix the problems and pass the tests to improve the Gecko correctness</li>\n<li>Work through code review with the relevant Gecko module owners and iterate to landing</li>\n</ul>",
+      "pubDate": "2026-10-29T04:04:00+00:00"
+    },
+    {
+      "id": 158500,
+      "url": "https://jobicy.com/jobs/158500-senior-java-engineer",
+      "jobSlug": "158500-senior-java-engineer",
+      "jobTitle": "Senior Java Engineer",
+      "companyName": "Northwind Labs",
+      "companyLogo": "https://jobicy.com/data/server-nyc0409/galaxy/mercury/2025/06/bc822f38-221.jpg",
+      "jobIndustry": [
+        "Software Engineering"
+      ],
+      "jobType": [
+        "Contract"
+      ],
+      "jobGeo": "USA, Canada",
+      "jobLevel": "Any",
+      "jobExcerpt": "Binance is a leading global blockchain ecosystem behind the world’s largest cryptocurrency exchange by trading volume and registered users. We are trusted by 300+ million people in 100+ countries for our industry-leading security, user fund transparency, trading engine speed, deep liquidity, and an unmatched portfolio of digital-asset products. Binance offerings range from trading and finance&hellip;",
+      "jobDescription": "<p><a href=\"https://jobicy.com/company/binance\" target=\"_blank\" rel=\"noopener\">Binance</a> is a leading global blockchain ecosystem behind the world’s largest cryptocurrency exchange by trading volume and registered users. We are trusted by 300+ million people in 100+ countries for our industry-leading security, user fund transparency, trading engine speed, deep liquidity, and an unmatched portfolio of digital-asset products. Binance offerings range from trading and finance to education, research, payments, institutional services, and more. Our mission is to increase the freedom of money and financial access for people around the world.</p>\n<h3>About the Role: </h3>\n<p>We are looking for a hands-on engineer who enjoys writing code, solving complex backend problems, and building reliable payment systems. The ideal candidate takes ownership from development to production, is comfortable debugging real-world issues, and can turn business requirements into robust technical solutions.</p>\n<p>Experience with PIX is a strong advantage, but we also welcome strong Java backend engineers from payments, fintech, banking, and other transaction-intensive environments who can quickly learn the Brazilian payment ecosystem.</p>\n<h3><strong>What You'll Do: </strong></h3>\n<ul>\n<li>\n<p>Design, develop, test, and maintain scalable backend services using Java and Spring Boot to support PIX payment integrations and related payment flows in Brazil.</p>\n</li>\n<li>\n<p>Implement and optimize payment processing capabilities, including payment initiation, transaction status management, reconciliation, and exception handling.</p>\n</li>\n<li>\n<p>Integrate with Brazilian banks, payment service providers, and external financial systems through APIs and other integration mechanisms.</p>\n</li>\n<li>\n<p>Build reliable, high-performance backend systems with a strong focus on transaction consistency, idempotency, fault tolerance, and system availability.</p>\n</li>\n<li>\n<p>Troubleshoot production issues, identify root causes, and implement effective solutions to improve system stability and performance.</p>\n</li>\n<li>\n<p>Monitor system performance, identify bottlenecks, and continuously improve the reliability, scalability, and efficiency of payment services.</p>\n</li>\n<li>\n<p>Support payment-related security, risk control, and compliance requirements in collaboration with relevant stakeholders.</p>\n</li>\n</ul>",
+      "pubDate": "2026-11-01T10:00:00+00:00",
+      "salaryMin": 120000,
+      "salaryMax": 150000,
+      "salaryCurrency": "USD",
+      "salaryPeriod": "yearly"
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+[
+  {
+    "additional": "<div>We offer remote-friendly hours.</div>",
+    "additionalPlain": "We offer remote-friendly hours.",
+    "categories": {
+      "commitment": "Regular Full Time (Salary)",
+      "department": "Customer Success",
+      "location": "Atlanta, Georgia",
+      "team": "Customer Success Team",
+      "allLocations": [
+        "Atlanta, Georgia"
+      ]
+    },
+    "createdAt": 1788199939703,
+    "descriptionPlain": "Join our team building Java services.",
+    "description": "<div>Join our team building <b>Java</b> services.</div>",
+    "id": "ad208490-4052-4f91-a57e-433f2d1e484b",
+    "lists": [
+      {
+        "text": "Skill Set:",
+        "content": "<li>3+ years of Java</li><li>Spring Boot</li>"
+      }
+    ],
+    "salaryRange": {
+      "min": 85000,
+      "max": 175000,
+      "currency": "USD",
+      "interval": "per-year-salary"
+    },
+    "text": "Customer Success Manager",
+    "country": "US",
+    "workplaceType": "hybrid",
+    "opening": "",
+    "openingPlain": "",
+    "descriptionBody": "<div>Join our team building <b>Java</b> services.</div>",
+    "descriptionBodyPlain": "Join our team building Java services.",
+    "hostedUrl": "https://jobs.lever.co/leverdemo/ad208490-4052-4f91-a57e-433f2d1e484b",
+    "applyUrl": "https://jobs.lever.co/leverdemo/ad208490-4052-4f91-a57e-433f2d1e484b/apply"
+  },
+  {
+    "additional": "<div>We offer remote-friendly hours.</div>",
+    "additionalPlain": "We offer remote-friendly hours.",
+    "categories": {
+      "commitment": "Regular Full Time (Salary)",
+      "department": "People (HR)",
+      "location": "Houston, TX",
+      "team": "People",
+      "allLocations": [
+        "Houston, TX"
+      ]
+    },
+    "createdAt": 1787600587936,
+    "description": "<div>Join our team building <b>Java</b> services.</div>",
+    "descriptionPlain": "Join our team building Java services.",
+    "id": "120b5976-ee4e-4dc5-b31b-2b1ca124460c",
+    "lists": [
+      {
+        "text": "Skill Set:",
+        "content": "<li>3+ years of Java</li><li>Spring Boot</li>"
+      }
+    ],
+    "salaryRange": {
+      "min": 150000,
+      "max": 185000,
+      "currency": "USD",
+      "interval": "per-year-salary"
+    },
+    "text": "Dentist",
+    "country": "US",
+    "workplaceType": "onsite",
+    "opening": "",
+    "openingPlain": "",
+    "descriptionBody": "<div>Join our team building <b>Java</b> services.</div>",
+    "descriptionBodyPlain": "Join our team building Java services.",
+    "hostedUrl": "https://jobs.lever.co/leverdemo/120b5976-ee4e-4dc5-b31b-2b1ca124460c",
+    "applyUrl": "https://jobs.lever.co/leverdemo/120b5976-ee4e-4dc5-b31b-2b1ca124460c/apply"
+  },
+  {
+    "additionalPlain": "We offer remote-friendly hours.",
+    "additional": "<div>We offer remote-friendly hours.</div>",
+    "categories": {
+      "location": "Irvine, CA",
+      "team": "Product",
+      "allLocations": [
+        "Irvine, CA"
+      ]
+    },
+    "createdAt": 1484684995367,
+    "descriptionPlain": "Join our team building Java services.",
+    "description": "<div>Join our team building <b>Java</b> services.</div>",
+    "id": "82fbbecc-5535-466b-a84b-7957cf49e443",
+    "lists": [
+      {
+        "text": "Skill Set:",
+        "content": "<li>3+ years of Java</li><li>Spring Boot</li>"
+      }
+    ],
+    "text": "Senior Software Developer, Platform",
+    "country": "US",
+    "workplaceType": "remote",
+    "opening": "",
+    "openingPlain": "",
+    "descriptionBody": "<div>Join our team building <b>Java</b> services.</div>",
+    "descriptionBodyPlain": "Join our team building Java services.",
+    "hostedUrl": "https://jobs.lever.co/leverdemo/82fbbecc-5535-466b-a84b-7957cf49e443",
+    "applyUrl": "https://jobs.lever.co/leverdemo/82fbbecc-5535-466b-a84b-7957cf49e443/apply"
+  },
+  {
+    "additionalPlain": "We offer remote-friendly hours.",
+    "additional": "<div>We offer remote-friendly hours.</div>",
+    "categories": {
+      "location": "Baltimore, MD",
+      "allLocations": [
+        "Baltimore, MD"
+      ]
+    },
+    "createdAt": 1646874047490,
+    "descriptionPlain": "Join our team building Java services.",
+    "description": "<div>Join our team building <b>Java</b> services.</div>",
+    "id": "93db84be-2f79-4264-b521-510409fd0225",
+    "lists": [
+      {
+        "text": "Skill Set:",
+        "content": "<li>3+ years of Java</li><li>Spring Boot</li>"
+      }
+    ],
+    "text": "Test Posting A",
+    "country": "US",
+    "workplaceType": "unspecified",
+    "opening": "",
+    "openingPlain": "",
+    "descriptionBody": "<div>Join our team building <b>Java</b> services.</div>",
+    "descriptionBodyPlain": "Join our team building Java services.",
+    "hostedUrl": "https://jobs.lever.co/leverdemo/93db84be-2f79-4264-b521-510409fd0225",
+    "applyUrl": "https://jobs.lever.co/leverdemo/93db84be-2f79-4264-b521-510409fd0225/apply"
+  }
+]

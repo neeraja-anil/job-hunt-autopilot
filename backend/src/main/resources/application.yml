@@ -1,0 +1,116 @@
+# Shared settings. Secrets never live here: they come from the environment (.env via Docker Compose).
+spring:
+  application:
+    name: job-hunt-autopilot
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5432/jobhunt
+    username: jobhunt
+    password: ${POSTGRES_PASSWORD:}
+    hikari:
+      connection-timeout: 5000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
+  mvc:
+    problemdetails:
+      enabled: true
+  servlet:
+    multipart:
+      # Resume PDFs (story 10): at most 10 MB each; the request may carry a label besides.
+      max-file-size: 10MB
+      max-request-size: 11MB
+      # Parsed when the upload's arguments are read, so a size refusal reaches ResumesController's own advice.
+      resolve-lazily: true
+
+server:
+  # Loopback only when run on the host. Docker Compose overrides this with the container's own address,
+  # and publishes the port on 127.0.0.1 only.
+  address: 127.0.0.1
+  port: 8080
+  error:
+    include-stacktrace: never
+  tomcat:
+    # A refused upload's unread body is read and dropped up to this size, so a browser sending a resume over 10 MB
+    # gets the 400 instead of a reset connection (Tomcat's default is 2 MB).
+    max-swallow-size: 32MB
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+springdoc:
+  # Stable output for the committed OpenAPI snapshot (frontend/src/api/openapi.json).
+  writer-with-order-by-keys: true
+  default-produces-media-type: application/json
+
+jobhunt:
+  scheduler:
+    enabled: false
+  mailbox:
+    # Job-alert emails (AD-8), read-only over IMAP. On only in the `local` profile; dev and tests leave it off.
+    enabled: false
+    host: imap.gmail.com
+    port: 993
+    # The Gmail label the alerts are filtered into (see README). Only this folder is ever opened, read-only.
+    folder: JobAlerts
+    # Messages received this long before a Run are searched; older ones are never read.
+    lookback: 3d
+    # Only mail from these domains (and their subdomains) is read.
+    allowed-sender-domains:
+      - linkedin.com
+      - indeed.com
+      - naukri.com
+    # From .env: the Gmail address and its app password. Blank: the `alerts` source fails with "Gmail is not set up".
+    username: ${IMAP_USERNAME:}
+    password: ${IMAP_APP_PASSWORD:}
+  profile:
+    # The candidate profile (AD-12), not in git: copy config/candidate-profile.example.yaml to
+    # config/candidate-profile.yaml. The default is right from backend/ (spring-boot:run); tests use their own copy;
+    # Docker Compose sets JOBHUNT_PROFILE_PATH. Edit the file, then restart.
+    path: ../config/candidate-profile.yaml
+  templates:
+    # The email and referral templates (application-email.txt, referral-note.txt, referral-message.txt), not in git:
+    # copy each config/templates/*.example.txt to its .txt name. The default is right from backend/; tests use their
+    # own copies; Docker Compose sets JOBHUNT_TEMPLATES_DIR. Edit a file, then restart.
+    dir: ../config/templates
+  resumes:
+    # The immutable resume store (AD-6): <dir>/<sha256>.pdf, created on the first upload. The default is right from
+    # backend/ (spring-boot:run); Docker Compose sets JOBHUNT_RESUMES_DIR to its `resumes` volume.
+    dir: ../data/resumes
+  sources:
+    himalayas:
+      # Optional. When set, sent as "Authorization: Bearer <key>"; when blank, requests go without a key.
+      api-key: ${HIMALAYAS_API_KEY:}
+  llm:
+    # Claude (AD-10). Blank: scoring uses the free keyword engine (jobhunt.scoring.engine: auto); other steps that
+    # need Claude are skipped.
+    api-key: ${ANTHROPIC_API_KEY:}
+    uses:
+      scoring:
+        model: claude-haiku-5-5
+        effort: low
+        max-tokens: 2048
+        refusal-fallback: false
+      # Opus 5.5 always thinks (adaptive); its requests opt into server-side refusal fallbacks.
+      drafting:
+        model: claude-opus-5-5
+        effort: medium
+        max-tokens: 16000
+        refusal-fallback: true
+      extraction:
+        model: claude-opus-5-5
+        effort: medium
+        max-tokens: 4096
+        refusal-fallback: false
+  scoring:
+    # auto: Claude when ANTHROPIC_API_KEY is set, otherwise the free keyword engine. keyword: never call Claude.
+    # claude: always Claude; without a key postings stay NEW and the Run is PARTIAL.
+    engine: auto
+    # At most this many Claude calls per Run, scoring's and drafting's together; past it each step stops, the rest
+    # stay where they are (NEW, CONTACTS_READY) and the Run is PARTIAL. The free engines make no calls and are not capped.
+    max-llm-calls-per-run: 300

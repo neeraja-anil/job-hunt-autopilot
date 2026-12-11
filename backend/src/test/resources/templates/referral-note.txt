@@ -1,0 +1,1 @@
+Hi {first_name}, I'm a Java/Spring Boot engineer (3+ yrs, fintech payments) applying for {role_title} at {company}. Would you be open to referring me? Happy to share my resume. Thanks!
