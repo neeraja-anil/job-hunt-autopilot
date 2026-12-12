@@ -251,3 +251,17 @@
     Keep the existing filter semantics and the Got reply route; only the layout
     changes. Collapsed filters that are set show a count so a filtered list is
     never mistaken for the full one.
+- id: "23"
+  title: Drafting outside Kochi
+  description: >-
+    The candidate's base city and availability come from the candidate profile
+    instead of being fixed in code: the on-site location line names the
+    profile's base city, and the "can join immediately" draft check uses the
+    profile's availability phrase. Generalizes CAP-5 for users based elsewhere.
+  invoke_dev_with: >-
+    Add the new profile keys with strict validation and put them in
+    config/candidate-profile.example.yaml, the test profile and the README;
+    the owner's git-ignored config/candidate-profile.yaml must keep working
+    (add the keys there too, with the values that reproduce today's
+    behaviour). Remove the Kochi-limitation line from README First-time setup
+    and close the matching deferred-work entry.
