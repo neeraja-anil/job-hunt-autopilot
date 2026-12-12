@@ -71,6 +71,13 @@ Pain to solve. The user is applying for Java backend and full-stack roles. Apply
   - **intent:** The user can reach every posting the app has stored, whatever its stage, and see where a Run's counts came from.
   - **success:** A Jobs → All jobs view lists every stored posting with text search and filters by source and stage (qualified, below threshold, too old, dismissed, applied), each opening its detail page. Each source row on the Run health page opens All jobs filtered to that source's postings from that Run.
 
+- **CAP-20**
+  - **intent:** The user sees which skills a job asks for that the resume does not show, including skills the user never listed in the profile.
+  - **success:** Beside the ATS match (posting detail and ATS scanner), a list of skills from a built-in tech-skill dictionary that the description names and the chosen resume lacks, excluding terms already in the profile's ATS vocabulary (those stay in the missing-keywords list). The ATS score is unchanged. The same inputs always give the same result, with no API key.
+- **CAP-21**
+  - **intent:** For a chosen job and resume version, the user gets honest suggestions for tailoring the resume by hand.
+  - **success:** A Tailor section groups the job's missing skills (CAP-18 keywords and CAP-20 skills) into "add — your profile backs it", naming the profile fact that mentions it and where to put it (Skills, summary or that experience), and "real gaps — learn or leave out", which are never suggested for the resume; it also lists the matched keywords the job weights most as ones to lead with in the summary. No resume file is generated and no API key is needed.
+
 Retired: CAP-10 (bookmarks) and CAP-13 (tailored resumes). These IDs are never reused.
 
 ## Constraints
@@ -101,9 +108,9 @@ Retired: CAP-10 (bookmarks) and CAP-13 (tailored resumes). These IDs are never r
 - Serving other job seekers. This is a single-user tool.
 - Applying to roles that don't match the profile.
 - Filling in company or portal application forms. The system only stores the apply link.
-- Resumes tailored to each application, and bookmarks (CAP-13 and CAP-10 are retired). The resume round planned after the UI round (ATS scanner, gap check, tailoring) will revisit CAP-13.
+- Generating tailored resume files, and bookmarks (CAP-13 and CAP-10 are retired). Tailoring is suggestions only (CAP-21); the user edits the resume.
 - Dark mode, in the current UI round.
-- Editing or tailoring the resume from ATS results (the later resume round decides this).
+- Editing the resume inside the app.
 - A browser extension for capturing postings in v1. Pasting (CAP-11) and alert emails (CAP-14) cover it.
 - Phone, WhatsApp or SMS outreach.
 
@@ -133,6 +140,8 @@ Retired: CAP-10 (bookmarks) and CAP-13 (tailored resumes). These IDs are never r
 - ATS vocabulary = the union of the base and variant lists, one entry per term with its highest weight and all aliases.
 - A scan defaults to the latest uploaded resume version; any version can be picked.
 - ATS format checks are resume-pipeline's five: standard section headings, a target title in the header, email, phone, and a target city in the header. The headings check is looser than the lens (user, 2026-11-23): each of Summary, Skills, Experience and Education passes on any common heading for it, in any case, alone on its line (story 19b).
+- A skill counts as backed when a profile `facts` entry mentions its term or an alias, by the same whole-term matching as the ATS scan.
+- The built-in skill dictionary is a curated, versioned list of common software skills (languages, frameworks, databases, cloud, tools) with aliases, shipped in the code; profile vocabulary entries win over dictionary entries for the same term.
 - No UI component library: styling stays plain CSS, laptop width first, with the sidebar collapsing to a top menu below 768px.
 
 ## Open Questions

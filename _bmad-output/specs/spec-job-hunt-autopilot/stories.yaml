@@ -265,3 +265,29 @@
     (add the keys there too, with the values that reproduce today's
     behaviour). Remove the Kochi-limitation line from README First-time setup
     and close the matching deferred-work entry.
+- id: "24"
+  title: Skill gaps beyond the ATS list
+  description: >-
+    A built-in tech-skill dictionary finds skills a job description names that
+    the chosen resume lacks and the profile's ATS vocabulary does not cover,
+    shown beside the ATS match on the posting detail page and the ATS scanner.
+    Covers CAP-20.
+  invoke_dev_with: >-
+    Reuse story 18's whole-term matcher and resume-text cache; the dictionary
+    lives in code with aliases (e.g. Kafka/Apache Kafka, K8s/Kubernetes,
+    Golang/Go with care for short ambiguous terms), deduplicated against the
+    profile vocabulary by term and alias. The ATS score must not change. Keep
+    the dictionary generic (no owner details) and unit-test ambiguous terms.
+- id: "25"
+  title: Tailoring suggestions
+  description: >-
+    A Tailor section on the posting detail page and the ATS scanner groups the
+    job's missing skills into ones the profile facts back (with the fact and
+    where to add it) and real gaps, and lists the top-weighted matched keywords
+    to lead with. Covers CAP-21.
+  done_checkpoint: true
+  invoke_dev_with: >-
+    Build on stories 18 and 24: backing = a profile fact mentions the term or
+    an alias (same matcher). Placement hint is deterministic (a fact about a
+    tool or language -> Skills; others -> the experience it describes). Never
+    suggest adding an unbacked skill. No API key, no stored output.
