@@ -1,5 +1,5 @@
 import type { components } from './api/schema'
-import { formatIst, formatIstDate, PASTE_SOURCE, safeHref, sourceName, WORK_MODE_LABELS } from './format'
+import { formatIst, formatIstDate, locationBesidesWorkMode, PASTE_SOURCE, safeHref, sourceName, WORK_MODE_LABELS } from './format'
 
 type Posting = components['schemas']['InboxPosting']
 type Credit = components['schemas']['InboxCredit']
@@ -49,13 +49,6 @@ export function Score({ posting }: { posting: Posting }) {
       {band && <span className="visually-hidden">, {BAND_LABELS[band]}</span>}
     </span>
   )
-}
-
-/** The location, unless it only repeats the work mode ("Remote" for a remote role), which the facts line shows anyway. */
-function shownLocation(posting: Posting): string | null {
-  const location = posting.location.trim()
-  if (!location) return null
-  return location.toLowerCase() === WORK_MODE_LABELS[posting.workMode].toLowerCase() ? null : posting.location
 }
 
 /** A credit as a link opening in a new tab, or as text when it has no http(s) URL (a paste of text only). */
@@ -138,7 +131,7 @@ export function PostingSummary({ posting, linkTitle }: { posting: Posting; linkT
       )}
       <p className="posting-facts">
         <strong>{posting.company}</strong>
-        {shownLocation(posting) && <> · {posting.location}</>} · {WORK_MODE_LABELS[posting.workMode]}
+        {locationBesidesWorkMode(posting.location, posting.workMode) && <> · {posting.location}</>} · {WORK_MODE_LABELS[posting.workMode]}
         {posting.salaryText && <> · {posting.salaryText}</>}
       </p>
       {posting.summary && <p className="posting-summary">{posting.summary}</p>}

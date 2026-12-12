@@ -8,6 +8,7 @@ import {
   APPLICATION_STATUSES,
   type ApplicationStatus,
   formatDate,
+  locationBesidesWorkMode,
   problemText,
   terminalStatus,
   WORK_MODE_LABELS,
@@ -308,7 +309,7 @@ function ApplicationRow({ application, fromReply }: { application: Application; 
   const repliedWithoutDate = !application.replyReceivedAt && application.status === 'REPLIED'
   const facts = [
     WORK_MODE_LABELS[application.workMode],
-    application.location,
+    locationBesidesWorkMode(application.location, application.workMode),
     `Applied ${formatDate(application.appliedAt)}`,
   ].filter((fact): fact is string => Boolean(fact))
   return (

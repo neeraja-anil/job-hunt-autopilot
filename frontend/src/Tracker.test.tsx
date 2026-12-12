@@ -204,3 +204,27 @@ describe('Tracker filters', () => {
     await waitFor(() => expect(queries[queries.length - 1]).toBe(''))
   })
 })
+
+describe('Tracker rows', () => {
+  it('names the place once when the location only repeats the work mode', async () => {
+    stubBackend((_request, url) => {
+      if (url.pathname === '/api/tracking/applications') {
+        return json({
+          applications: [
+            application('APPLIED', { title: 'Remote Role', workMode: 'REMOTE', location: ' remote ' }),
+            application('APPLIED', { title: 'Hybrid Role', workMode: 'HYBRID', location: 'Kochi' }),
+          ],
+          companies: ['Acme'],
+        })
+      }
+      if (url.pathname === '/api/inbox/postings') return json({ lastRunStartedAt: null, postings: [] })
+      return undefined
+    })
+    window.location.hash = '#/tracker'
+    render(<App />)
+
+    const rows = await screen.findAllByTestId('application')
+    expect(rows[0].querySelector('.posting-facts')).toHaveTextContent(/^Remote · Applied /)
+    expect(rows[1].querySelector('.posting-facts')).toHaveTextContent(/^Hybrid · Kochi · Applied /)
+  })
+})

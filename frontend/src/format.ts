@@ -60,6 +60,16 @@ export const WORK_MODE_LABELS: Record<WorkMode, string> = {
   UNKNOWN: 'Work mode not stated',
 }
 
+/**
+ * The location, or null when it is blank or only repeats the work mode ("Remote" for a remote role), so a line that
+ * also shows the work mode names the place once.
+ */
+export function locationBesidesWorkMode(location: string | null | undefined, workMode: WorkMode): string | null {
+  const trimmed = location?.trim() ?? ''
+  if (!trimmed) return null
+  return trimmed.toLowerCase() === WORK_MODE_LABELS[workMode].toLowerCase() ? null : trimmed
+}
+
 export const STAGE_LABELS: Record<Stage, string> = {
   NEW: 'New (being scored)',
   PRELIM_SCORED: 'Preliminary score',
