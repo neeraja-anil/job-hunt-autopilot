@@ -2470,6 +2470,13 @@
             "maximum" : 100,
             "minimum" : 0
           },
+          "skillGaps" : {
+            "type" : "array",
+            "description" : "Skills from the built-in skill dictionary that the description names and the resume lacks, leaving out skills the ATS vocabulary matched in the description; most mentions first, then term. They do not affect the score. Empty when there is no description, no resume or no readable resume text",
+            "items" : {
+              "type" : "string"
+            }
+          },
           "state" : {
             "type" : "string",
             "description" : "SCANNED, NO_RESUME, NO_KNOWN_KEYWORDS or NO_RESUME_TEXT (never NO_DESCRIPTION: a blank description is a 400)",
@@ -2481,7 +2488,7 @@
             "enum" : [ "PASS", "NEEDS_WORK" ]
           }
         },
-        "required" : [ "checks", "keywords", "pass", "passMark", "resumeHash", "score", "state", "verdict" ]
+        "required" : [ "checks", "keywords", "pass", "passMark", "resumeHash", "score", "skillGaps", "state", "verdict" ]
       },
       "AtsFormatCheckView" : {
         "type" : "object",
@@ -2558,12 +2565,19 @@
             "maximum" : 100,
             "minimum" : 0
           },
+          "skillGaps" : {
+            "type" : "array",
+            "description" : "Skills from the built-in skill dictionary that the description names and the resume lacks, leaving out skills the ATS vocabulary matched in the description; most mentions first, then term. They do not affect the score. Empty when there is no description, no resume or no readable resume text",
+            "items" : {
+              "type" : "string"
+            }
+          },
           "state" : {
             "type" : "string",
             "enum" : [ "SCANNED", "NO_DESCRIPTION", "NO_RESUME", "NO_KNOWN_KEYWORDS", "NO_RESUME_TEXT" ]
           }
         },
-        "required" : [ "keywords", "pass", "passMark", "resumeHash", "score", "state" ]
+        "required" : [ "keywords", "pass", "passMark", "resumeHash", "score", "skillGaps", "state" ]
       },
       "AtsScanRequest" : {
         "type" : "object",

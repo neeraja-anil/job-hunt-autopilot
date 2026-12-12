@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * A posting's ATS match against one resume version (CAP-18).
  * @param keywords empty unless {@link AtsMatchState#SCANNED}
+ * @param skillGaps given for {@link AtsMatchState#SCANNED} and {@link AtsMatchState#NO_KNOWN_KEYWORDS} (CAP-20)
  */
 record AtsPostingMatch(@Schema(requiredMode = Schema.RequiredMode.REQUIRED) AtsMatchState state,
 		@Schema(requiredMode = Schema.RequiredMode.REQUIRED, types = { "string", "null" }, pattern = "^[0-9a-f]{64}$",
@@ -18,14 +19,21 @@ record AtsPostingMatch(@Schema(requiredMode = Schema.RequiredMode.REQUIRED) AtsM
 		@Schema(requiredMode = Schema.RequiredMode.REQUIRED, types = { "boolean", "null" },
 				description = "score ≥ passMark; null unless SCANNED") Boolean pass,
 		@Schema(requiredMode = Schema.RequiredMode.REQUIRED,
-				description = "The keywords the description mentions, by weight (highest first) then term; empty unless SCANNED") List<AtsKeywordView> keywords) {
+				description = "The keywords the description mentions, by weight (highest first) then term; empty unless SCANNED") List<AtsKeywordView> keywords,
+		@Schema(requiredMode = Schema.RequiredMode.REQUIRED,
+				description = "Skills from the built-in skill dictionary that the description names and the resume lacks, leaving out skills the ATS vocabulary matched in the description; most mentions first, then term. They do not affect the score. Empty when there is no description, no resume or no readable resume text") List<String> skillGaps) {
 
 	AtsPostingMatch {
 		keywords = List.copyOf(keywords);
+		skillGaps = List.copyOf(skillGaps);
 	}
 
 	static AtsPostingMatch unscored(AtsMatchState state, String resumeHash) {
-		return new AtsPostingMatch(state, resumeHash, null, AtsVocabulary.PASS_MARK, null, List.of());
+		return unscored(state, resumeHash, List.of());
+	}
+
+	static AtsPostingMatch unscored(AtsMatchState state, String resumeHash, List<String> skillGaps) {
+		return new AtsPostingMatch(state, resumeHash, null, AtsVocabulary.PASS_MARK, null, List.of(), skillGaps);
 	}
 
 }

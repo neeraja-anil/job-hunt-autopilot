@@ -1,7 +1,7 @@
 import { type FormEvent, useRef, useState } from 'react'
 import { api } from './api/client'
 import type { components } from './api/schema'
-import { KEYWORD_NOTE, KeywordBreakdown, ResumeVersionPicker, Unscored } from './AtsMatch'
+import { KEYWORD_NOTE, KeywordBreakdown, ResumeVersionPicker, SkillGaps, Unscored } from './AtsMatch'
 import { CharacterCount, MAX_DESCRIPTION } from './CharacterCount'
 import { formatIstDate, problemText } from './format'
 import { useResumeVersions } from './resumes'
@@ -23,9 +23,9 @@ const VERDICT_LABELS: Record<NonNullable<Scan['verdict']>, string> = { PASS: 'Pa
 /**
  * Tools → ATS scanner (`#/ats`, CAP-18): any job description, pasted, scanned against a resume version (the latest
  * unless another is picked) as an ATS reads it. It shows the keyword match (missing keywords first, then found, each
- * with its weight), the resume's five format checks (a failed headings check names the missing sections) and the
- * overall verdict. The pasted text stays in this page: it is sent only to the app's own scan, which never stores or
- * logs it, and the resume is never changed.
+ * with its weight, then other skills the description names beyond the vocabulary), the resume's five format checks
+ * (a failed headings check names the missing sections) and the overall verdict. The pasted text stays in this page: it
+ * is sent only to the app's own scan, which never stores or logs it, and the resume is never changed.
  */
 export function AtsScanner() {
   const { state: versions } = useResumeVersions()
@@ -136,14 +136,16 @@ function Results({ scan }: { scan: Scan }) {
           </p>
         )}
         <KeywordBreakdown keywords={scan.keywords} />
-        <FormatChecks checks={scan.checks} />
         <p className="muted">{KEYWORD_NOTE}</p>
+        <SkillGaps skills={scan.skillGaps} />
+        <FormatChecks checks={scan.checks} />
       </>
     )
   }
   return (
     <>
       <Unscored state={scan.state} />
+      {scan.state === 'NO_KNOWN_KEYWORDS' && <SkillGaps skills={scan.skillGaps} />}
       {scan.checks.length > 0 && <FormatChecks checks={scan.checks} />}
     </>
   )

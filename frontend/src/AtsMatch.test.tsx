@@ -18,8 +18,8 @@ const VERSIONS: Version[] = [
   { hash: OLDER, label: 'Backend v1', fileName: 'v1.pdf', sizeBytes: 1000, uploadedAt: '2026-11-10T10:00:00+05:30' },
 ]
 
-function unscored(state: Match['state'], resumeHash: string | null = LATEST): Match {
-  return { state, resumeHash, score: null, passMark: 80, pass: null, keywords: [] }
+function unscored(state: Match['state'], resumeHash: string | null = LATEST, skillGaps: string[] = []): Match {
+  return { state, resumeHash, score: null, passMark: 80, pass: null, keywords: [], skillGaps }
 }
 
 /** Java 3, Kafka 2, Redis 2 mentioned; the latest version has Java and Redis, the older one all three. */
@@ -36,6 +36,7 @@ function scanned(resumeHash: string): Match {
       { term: 'Apache Kafka', weight: 2, found: all },
       { term: 'Redis', weight: 2, found: true },
     ],
+    skillGaps: [],
   }
 }
 
@@ -104,6 +105,49 @@ describe('AtsMatch', () => {
     expect(new URL(last!).searchParams.get('resume')).toBe(OLDER)
   })
 
+  it('lists other skills the job names under the keyword breakdown, with a note that they leave the score alone', async () => {
+    stubAts(() => ({ ...scanned(LATEST), skillGaps: ['Terraform', 'Golang'] }))
+    render(<AtsMatch postingId={uuid()} />)
+
+    expect(await screen.findByTestId('ats-score')).toHaveTextContent('71%')
+    const gaps = screen.getByRole('list', { name: 'Other skills this job names' })
+    expect(within(gaps).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Terraform', 'Golang'])
+    expect(within(section()).getAllByRole('heading', { level: 4 }).map((h) => h.textContent)).toEqual([
+      'Missing',
+      'Found',
+      'Other skills this job names',
+    ])
+    const note = screen.getByTestId('ats-skill-gaps-note')
+    expect(note).toHaveTextContent('do not affect the score')
+    expect(note).toHaveTextContent('If you have the skill, add it to your resume; to score it, add it to ats.keywords')
+    expect(note).toHaveTextContent('if it is already there under another spelling, add this spelling as an alias')
+    expect(note).toHaveTextContent("Never add a skill you don't have.")
+    expect(
+      screen.getByText('Add a keyword only where the skill is real.').compareDocumentPosition(gaps) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
+  it('hides the other skills when there are none', async () => {
+    stubAts(() => scanned(LATEST))
+    render(<AtsMatch postingId={uuid()} />)
+
+    await screen.findByTestId('ats-score')
+    expect(screen.queryByRole('list', { name: 'Other skills this job names' })).not.toBeInTheDocument()
+    expect(screen.queryByTestId('ats-skill-gaps-note')).not.toBeInTheDocument()
+  })
+
+  it('lists other skills under the no-known-keywords message', async () => {
+    stubAts(() => unscored('NO_KNOWN_KEYWORDS', LATEST, ['Golang', 'Rust']))
+    render(<AtsMatch postingId={uuid()} />)
+
+    expect(await screen.findByTestId('ats-no-keywords')).toHaveTextContent('No known keywords')
+    const gaps = screen.getByRole('list', { name: 'Other skills this job names' })
+    expect(within(gaps).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Golang', 'Rust'])
+    expect(screen.getByTestId('ats-skill-gaps-note')).toHaveTextContent('do not affect the score')
+    expect(screen.queryByTestId('ats-score')).not.toBeInTheDocument()
+  })
+
   it('shows no known keywords, and no percentage, when the description names none', async () => {
     stubAts(() => unscored('NO_KNOWN_KEYWORDS'))
     render(<AtsMatch postingId={uuid()} />)
@@ -122,22 +166,24 @@ describe('AtsMatch', () => {
   })
 
   it('asks for a resume when none is uploaded, with no version picker', async () => {
-    stubAts(() => unscored('NO_RESUME', null), [])
+    stubAts(() => unscored('NO_RESUME', null, ['Golang']), [])
     render(<AtsMatch postingId={uuid()} />)
 
     expect(await within(section()).findByText(/Upload a resume to scan/)).toBeInTheDocument()
     expect(within(section()).getByRole('link', { name: 'Go to Resumes' })).toHaveAttribute('href', '#/resumes')
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Other skills this job names' })).not.toBeInTheDocument()
   })
 
   it('says an ATS would read nothing from a PDF without text', async () => {
-    stubAts(() => unscored('NO_RESUME_TEXT'))
+    stubAts(() => unscored('NO_RESUME_TEXT', LATEST, ['Golang']))
     render(<AtsMatch postingId={uuid()} />)
 
     const message = await screen.findByTestId('ats-no-text')
     expect(message).toHaveTextContent('An ATS would read nothing from this file')
     expect(message).toHaveTextContent('a scan, an image, or an encrypted or damaged file')
     expect(screen.queryByTestId('ats-score')).not.toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Other skills this job names' })).not.toBeInTheDocument()
   })
 
   it('says when the scan fails', async () => {

@@ -38,6 +38,8 @@ public class AtsVocabulary {
 
 	private final List<Entry> entries;
 
+	private final List<NamedPattern> namedPatterns;
+
 	@Autowired
 	AtsVocabulary(CandidateProfile profile) {
 		this(profile.ats().keywords());
@@ -49,12 +51,32 @@ public class AtsVocabulary {
 				.map(AtsVocabulary::termPattern)
 				.toList()))
 			.toList();
+		this.namedPatterns = keywords.stream()
+			.flatMap(keyword -> Stream.concat(Stream.of(keyword.term()), keyword.aliases().stream()))
+			.map(name -> new NamedPattern(name, termPattern(name)))
+			.toList();
 	}
 
 	/** {@code lens.py}'s {@code term_regex}. */
 	static Pattern termPattern(String term) {
+		return termPattern(term, false);
+	}
+
+	/**
+	 * {@code lens.py}'s {@code term_regex}, or with {@code caseSensitive} the same whole-term rule matching only the
+	 * exact spelling.
+	 */
+	static Pattern termPattern(String term, boolean caseSensitive) {
 		return Pattern.compile("(?<![A-Za-z0-9])" + Pattern.quote(term) + "(?![A-Za-z0-9])",
-				Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+				caseSensitive ? 0 : Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+	}
+
+	/**
+	 * Every keyword's term and aliases, each with its pattern, in a fixed order: the skill dictionary weighs its matches
+	 * against these (CAP-20). Scoring does not use it.
+	 */
+	List<NamedPattern> namedPatterns() {
+		return namedPatterns;
 	}
 
 	/** The keywords {@code description} mentions, most important first. */
@@ -99,6 +121,10 @@ public class AtsVocabulary {
 	}
 
 	public record KeywordResult(AtsKeyword keyword, boolean found) {
+	}
+
+	/** A keyword's term or alias and its {@link #termPattern}. */
+	record NamedPattern(String name, Pattern pattern) {
 	}
 
 	private record Entry(AtsKeyword keyword, List<Pattern> patterns) {

@@ -794,6 +794,30 @@ A keyword is *mentioned* when its term or an alias appears in the description as
 found ÷ the weight mentioned, in percent; **80%** passes. A description naming no known keyword shows "No known
 keywords", never 0%. Missing keywords come first: add one only where the skill is real.
 
+**Other skills this job names** (CAP-20). Your vocabulary only knows the terms you listed, so a job asking for something
+you never added (Terraform, Golang, RabbitMQ…) would show no gap at all. Beside the keyword match, both the ATS match
+and the scanner list the skills from a built-in dictionary of about 170 common tech skills and job-ad terms (languages,
+frameworks, databases, messaging, cloud, DevOps, testing, frontend, REST, CI/CD, Agile…) that the description names and
+the resume's text lacks, most mentioned first. They are shown even when the description names no known keyword, and
+hidden when there are none. They **do not affect the score**, the pass mark, the verdict or the keyword list. If you
+have the skill, add it to your resume; to score it, add it to `ats.keywords`, or, if it is already there under another
+spelling, add this spelling as an alias. Never add a skill you don't have. The dictionary ships in the code
+(`SkillDictionary.java`), is the same for everyone, and learns nothing. The rules:
+
+- In the description: the same whole-term match as the vocabulary, ignoring case, except for skills that are also
+  English words (Swift, Rust, Spring, React, Angular, Maven, REST, Agile…), which match only in that exact spelling,
+  so "a swift hire" or "react quickly" names nothing. Go, R and C are not matched as bare words: the dictionary finds
+  them only through spellings such as Golang, "Go language", "R language" and "C language".
+- The longer name wins across both lists: where a vocabulary match and a dictionary match overlap, the longer one
+  counts (equal length: your vocabulary's) and hides the shorter. So "React Native" is listed here even when your
+  vocabulary has React, and "Spring Boot" is not also counted as "Spring".
+- A skill is left out when your vocabulary matched one of its names in this description: it is then in Missing or
+  Found keywords, never both. A spelling your vocabulary lacks still shows: with "PostgreSQL" listed but no
+  "Postgres" alias, a description saying "Postgres" lists PostgreSQL here.
+- The resume check is lenient: a skill is in the resume when any of its names appears, in any case, also with a
+  version right after it ("bash", "K8s", "C++17", "Python3", "Vue3"); Golang also counts when the resume says "Go",
+  but not in "Go-live" or "Go/No-Go".
+
 **Format checks** (scanner only), on the resume's extracted text, where the header is its first 6 lines:
 a heading for each of summary, skills, experience and education (see below); a `search_terms` title in the header;
 an email; a phone number; a `locations.onsite_hybrid` place in the header (an entry such as "Kochi / Ernakulam,
@@ -828,8 +852,9 @@ The API (errors are `application/problem+json`):
   characters, or a body that is not that JSON; 404 for an unknown version; 415 for a body that is not
   `application/json`.
 
-Both are read-only. **A pasted description is never stored, logged or sent anywhere**: it is scored in memory and
-dropped, and no error message quotes it.
+Both answers carry `skillGaps`, the other skills this job names (an empty list when there are none, no description,
+no resume or no readable text). Both are read-only. **A pasted description is never stored, logged or sent
+anywhere**: it is scored in memory and dropped, and no error message quotes it.
 
 ## Candidate profile
 

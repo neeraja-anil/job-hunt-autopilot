@@ -49,12 +49,18 @@ function scanned(resumeHash: string, all: boolean, failing: Check['check'][] = [
       { term: 'Apache Kafka', weight: 2, found: all },
       { term: 'Redis', weight: 2, found: true },
     ],
+    skillGaps: [],
     checks: checks(...failing),
     verdict: pass && failing.length === 0 ? 'PASS' : 'NEEDS_WORK',
   }
 }
 
-function unscored(state: Scan['state'], withChecks: boolean, resumeHash: string | null = LATEST): Scan {
+function unscored(
+  state: Scan['state'],
+  withChecks: boolean,
+  resumeHash: string | null = LATEST,
+  skillGaps: string[] = [],
+): Scan {
   return {
     state,
     resumeHash,
@@ -62,6 +68,7 @@ function unscored(state: Scan['state'], withChecks: boolean, resumeHash: string 
     passMark: 80,
     pass: null,
     keywords: [],
+    skillGaps,
     checks: withChecks ? checks() : [],
     verdict: null,
   }
@@ -189,6 +196,43 @@ describe('AtsScanner', () => {
     expect(results()).not.toHaveTextContent('Missing:')
   })
 
+  it('lists other skills the description names between the keywords and the format checks', async () => {
+    stubScanner(() => ({ ...scanned(LATEST, false), skillGaps: ['Terraform', 'Golang'] }))
+    render(<AtsScanner />)
+
+    const user = await paste('Java, Kafka, Redis, Terraform and Golang.')
+    await user.click(screen.getByRole('button', { name: 'Scan' }))
+
+    expect(await screen.findByTestId('ats-score')).toHaveTextContent('71%')
+    const gaps = screen.getByRole('list', { name: 'Other skills this job names' })
+    expect(within(gaps).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Terraform', 'Golang'])
+    expect(within(results()).getAllByRole('heading', { level: 4 }).map((h) => h.textContent)).toEqual([
+      'Missing',
+      'Found',
+      'Other skills this job names',
+      'Format checks',
+    ])
+    expect(screen.getByTestId('ats-skill-gaps-note')).toHaveTextContent('do not affect the score')
+    expect(
+      screen.getByText('Add a keyword only where the skill is real.').compareDocumentPosition(gaps) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
+  it('lists other skills under the no-known-keywords message', async () => {
+    stubScanner(() => unscored('NO_KNOWN_KEYWORDS', true, LATEST, ['Golang', 'Rust']))
+    render(<AtsScanner />)
+
+    const user = await paste('Golang and Rust.')
+    await user.click(screen.getByRole('button', { name: 'Scan' }))
+
+    expect(await screen.findByTestId('ats-no-keywords')).toHaveTextContent('No known keywords')
+    expect(within(screen.getByRole('list', { name: 'Other skills this job names' })).getAllByRole('listitem').map(
+      (item) => item.textContent,
+    )).toEqual(['Golang', 'Rust'])
+    expect(checkRows()).toHaveLength(5)
+  })
+
   it('shows the format checks but no score or verdict when the description names no known keyword', async () => {
     stubScanner(() => unscored('NO_KNOWN_KEYWORDS', true))
     render(<AtsScanner />)
@@ -201,6 +245,7 @@ describe('AtsScanner', () => {
     expect(screen.queryByTestId('ats-score')).not.toBeInTheDocument()
     expect(screen.queryByTestId('ats-verdict')).not.toBeInTheDocument()
     expect(results()).not.toHaveTextContent('%')
+    expect(screen.queryByRole('list', { name: 'Other skills this job names' })).not.toBeInTheDocument()
   })
 
   it('says an ATS would read nothing from a PDF without text, with no checks', async () => {

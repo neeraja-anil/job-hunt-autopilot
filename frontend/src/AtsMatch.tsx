@@ -63,7 +63,8 @@ export function Unscored({ state }: { state: AtsState }) {
 /**
  * The ATS match on a posting's detail page (CAP-18): how a resume version reads to an applicant tracking system for
  * this posting. The latest version is scanned first; picking another rescans against it. Missing keywords come first,
- * then the ones found, each with its weight. Read-only: nothing changes the resume.
+ * then the ones found, each with its weight, then other skills the job names beyond the vocabulary. Read-only: nothing
+ * changes the resume.
  */
 export function AtsMatch({ postingId }: { postingId: string }) {
   const { state: versions } = useResumeVersions()
@@ -108,7 +109,10 @@ export function AtsMatch({ postingId }: { postingId: string }) {
         (state.match.state === 'SCANNED' && state.match.score !== null ? (
           <Scanned match={state.match} />
         ) : (
-          <Unscored state={state.match.state} />
+          <>
+            <Unscored state={state.match.state} />
+            {state.match.state === 'NO_KNOWN_KEYWORDS' && <SkillGaps skills={state.match.skillGaps} />}
+          </>
         ))}
     </section>
   )
@@ -164,6 +168,29 @@ export function KeywordBreakdown({ keywords }: { keywords: Keyword[] }) {
   )
 }
 
+/**
+ * The skills the description names, from the built-in skill dictionary, that the resume lacks and the ATS vocabulary
+ * did not match in it (CAP-20): most mentioned first. They never change the score. Nothing when there are none.
+ */
+export function SkillGaps({ skills }: { skills: string[] }) {
+  if (skills.length === 0) return null
+  return (
+    <>
+      <h4>Other skills this job names</h4>
+      <ul className="ats-keywords" aria-label="Other skills this job names">
+        {skills.map((skill) => (
+          <li key={skill}>{skill}</li>
+        ))}
+      </ul>
+      <p className="muted" data-testid="ats-skill-gaps-note">
+        These do not affect the score. If you have the skill, add it to your resume; to score it, add it to{' '}
+        <code>ats.keywords</code>, or, if it is already there under another spelling, add this spelling as an alias.
+        Never add a skill you don&apos;t have.
+      </p>
+    </>
+  )
+}
+
 function Scanned({ match }: { match: Match }) {
   return (
     <>
@@ -178,6 +205,7 @@ function Scanned({ match }: { match: Match }) {
       </p>
       <KeywordBreakdown keywords={match.keywords} />
       <p className="muted">{KEYWORD_NOTE}</p>
+      <SkillGaps skills={match.skillGaps} />
     </>
   )
 }

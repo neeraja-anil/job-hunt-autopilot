@@ -8,22 +8,28 @@ import java.util.regex.Pattern;
 
 import com.jobhunt.ats.scan.AtsVocabulary.Coverage;
 import com.jobhunt.profile.CandidateProfile.AtsKeyword;
+import com.jobhunt.resumes.ResumeTextUnavailableException;
 import com.jobhunt.resumes.ResumeTexts;
 import com.jobhunt.resumes.ResumeVersion;
 import com.jobhunt.resumes.ResumeVersions;
 import com.jobhunt.sourcing.PostingDetail;
 import com.jobhunt.sourcing.PostingIntake;
 import com.jobhunt.sourcing.PostingQueries;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import org.springframework.stereotype.Service;
 
 /**
- * Scans a description, a posting's or one the user pasted, against one resume version's extracted text (CAP-18).
- * Read-only: nothing is stored, and the same description, resume and profile always give the same result. A pasted
- * description is never stored, logged or put in an exception message.
+ * Scans a description, a posting's or one the user pasted, against one resume version's extracted text (CAP-18), and
+ * lists the dictionary skills it names that the resume lacks beyond the ATS vocabulary (CAP-20,
+ * {@link SkillDictionary}). Read-only: nothing is stored, and the same description, resume and profile always give the
+ * same result. A pasted description is never stored, logged or put in an exception message.
  */
 @Service
 class AtsScanService {
+
+	private static final Logger log = LoggerFactory.getLogger(AtsScanService.class);
 
 	/** A resume version's name: its SHA-256, in lower-case hex. */
 	private static final Pattern HASH = Pattern.compile("[0-9a-f]{64}");
@@ -64,7 +70,7 @@ class AtsScanService {
 		}
 		List<AtsKeyword> mentioned = vocabulary.mentionedIn(description);
 		if (mentioned.isEmpty()) {
-			return AtsPostingMatch.unscored(AtsMatchState.NO_KNOWN_KEYWORDS, hash);
+			return AtsPostingMatch.unscored(AtsMatchState.NO_KNOWN_KEYWORDS, hash, gapsIfReadable(description, hash));
 		}
 		String text = text(hash);
 		if (!readable(text)) {
@@ -72,7 +78,7 @@ class AtsScanService {
 		}
 		Coverage coverage = vocabulary.coverage(mentioned, text);
 		return new AtsPostingMatch(AtsMatchState.SCANNED, hash, coverage.score(), AtsVocabulary.PASS_MARK,
-				coverage.pass(), views(coverage));
+				coverage.pass(), views(coverage), SkillDictionary.gaps(description, text, vocabulary));
 	}
 
 	/**
@@ -104,15 +110,16 @@ class AtsScanService {
 			return AtsDescriptionScan.unscored(AtsMatchState.NO_RESUME_TEXT, hash, List.of());
 		}
 		List<AtsFormatCheckView> checks = formatChecks.check(text);
+		List<String> gaps = SkillDictionary.gaps(description, text, vocabulary);
 		List<AtsKeyword> mentioned = vocabulary.mentionedIn(description);
 		if (mentioned.isEmpty()) {
-			return AtsDescriptionScan.unscored(AtsMatchState.NO_KNOWN_KEYWORDS, hash, checks);
+			return AtsDescriptionScan.unscored(AtsMatchState.NO_KNOWN_KEYWORDS, hash, gaps, checks);
 		}
 		Coverage coverage = vocabulary.coverage(mentioned, text);
 		AtsVerdict verdict = coverage.pass() && checks.stream().allMatch(AtsFormatCheckView::pass) ? AtsVerdict.PASS
 				: AtsVerdict.NEEDS_WORK;
 		return new AtsDescriptionScan(AtsMatchState.SCANNED, hash, coverage.score(), AtsVocabulary.PASS_MARK,
-				coverage.pass(), views(coverage), checks, verdict);
+				coverage.pass(), views(coverage), gaps, checks, verdict);
 	}
 
 	/** The version asked for, or the latest when none is; empty only when none is uploaded. */
@@ -120,6 +127,23 @@ class AtsScanService {
 		return resumeHash == null || resumeHash.isBlank() ? versions.latest()
 				: Optional.of(versions.find(resumeHash)
 					.orElseThrow(() -> new NotFoundException("No resume version " + resumeHash + ".")));
+	}
+
+	/**
+	 * The skill gaps for a description that names no known keyword. The state then comes before the resume's text, as
+	 * it did before CAP-20: a version whose text is missing, unavailable or unreadable only leaves the gaps out.
+	 */
+	private List<String> gapsIfReadable(String description, String hash) {
+		try {
+			return texts.text(hash)
+				.filter(AtsScanService::readable)
+				.map(text -> SkillDictionary.gaps(description, text, vocabulary))
+				.orElse(List.of());
+		}
+		catch (ResumeTextUnavailableException ex) {
+			log.warn("Resume version {} has no readable stored file; skill gaps left out.", hash);
+			return List.of();
+		}
 	}
 
 	private String text(String hash) {

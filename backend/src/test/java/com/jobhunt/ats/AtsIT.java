@@ -104,6 +104,7 @@ class AtsIT {
 		assertThat(match.get("keywords").toString()).isEqualTo("""
 				[{"term":"Java","weight":3,"found":true},{"term":"Apache Kafka","weight":2,"found":false},\
 				{"term":"AWS","weight":2,"found":false},{"term":"Redis","weight":2,"found":true}]""");
+		assertThat(match.get("skillGaps").size()).as("every skill named is in the vocabulary").isZero();
 
 		JsonNode picked = json(get("/api/ats/postings/" + posting + "?resume=" + older), 200);
 		assertThat(picked.get("resumeHash").asString()).isEqualTo(older);
@@ -266,6 +267,41 @@ class AtsIT {
 				HttpResponse.BodyHandlers.ofString());
 
 		assertThat(response.statusCode()).as(response.body()).isEqualTo(415);
+	}
+
+	@Test
+	void skillsOutsideTheVocabularyAreListedOnThePostingAndTheScannerAlike() throws Exception {
+		String description = "Java services on Terraform and Golang; Terraform modules; Docker.";
+		UUID posting = posting(description);
+		upload(wellFormedResume("Java, Docker"), "Full");
+
+		JsonNode match = json(get("/api/ats/postings/" + posting), 200);
+		JsonNode scan = json(scan("{\"description\":\"" + description + "\"}"), 200);
+
+		assertThat(match.get("state").asString()).isEqualTo("SCANNED");
+		assertThat(match.get("score").asInt()).as("Java and Docker found; the gaps leave the score alone").isEqualTo(100);
+		assertThat(match.get("keywords").toString()).doesNotContain("Terraform").doesNotContain("Golang");
+		assertThat(match.get("skillGaps").toString()).isEqualTo("[\"Terraform\",\"Golang\"]");
+		assertThat(scan.get("skillGaps")).isEqualTo(match.get("skillGaps"));
+		assertThat(scan.get("score").asInt()).isEqualTo(100);
+	}
+
+	@Test
+	void skillGapsAreGivenWithNoKnownKeywordsAndNotWithoutADescription() throws Exception {
+		UUID posting = posting("Golang and Rust on Terraform. Rust first.");
+		UUID preliminary = posting(null);
+		upload(wellFormedResume("Java"), "Full");
+
+		JsonNode match = json(get("/api/ats/postings/" + posting), 200);
+		assertThat(match.get("state").asString()).isEqualTo("NO_KNOWN_KEYWORDS");
+		assertThat(match.get("score").isNull()).isTrue();
+		assertThat(match.get("skillGaps").toString()).isEqualTo("[\"Rust\",\"Golang\",\"Terraform\"]");
+
+		JsonNode scan = json(scan("{\"description\":\"Golang and Rust on Terraform. Rust first.\"}"), 200);
+		assertThat(scan.get("state").asString()).isEqualTo("NO_KNOWN_KEYWORDS");
+		assertThat(scan.get("skillGaps")).isEqualTo(match.get("skillGaps"));
+
+		assertThat(json(get("/api/ats/postings/" + preliminary), 200).get("skillGaps").size()).isZero();
 	}
 
 	/** A resume that passes all five format checks for the test profile, with these skills. */

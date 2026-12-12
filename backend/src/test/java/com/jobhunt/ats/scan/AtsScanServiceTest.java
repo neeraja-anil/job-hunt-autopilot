@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +15,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
+import com.jobhunt.resumes.ResumeTextUnavailableException;
 import com.jobhunt.resumes.ResumeTexts;
 import com.jobhunt.resumes.ResumeVersion;
 import com.jobhunt.resumes.ResumeVersions;
@@ -91,7 +93,7 @@ class AtsScanServiceTest {
 		String hash = resumes.add("Java");
 
 		assertThat(service.scan(posting, null))
-			.isEqualTo(new AtsPostingMatch(AtsMatchState.NO_KNOWN_KEYWORDS, hash, null, 80, null, List.of()));
+			.isEqualTo(new AtsPostingMatch(AtsMatchState.NO_KNOWN_KEYWORDS, hash, null, 80, null, List.of(), List.of()));
 	}
 
 	@Test
@@ -101,7 +103,7 @@ class AtsScanServiceTest {
 		String hash = resumes.add("Java");
 
 		assertThat(service.scan(posting, null))
-			.isEqualTo(new AtsPostingMatch(AtsMatchState.NO_DESCRIPTION, hash, null, 80, null, List.of()));
+			.isEqualTo(new AtsPostingMatch(AtsMatchState.NO_DESCRIPTION, hash, null, 80, null, List.of(), List.of()));
 		assertThat(service.scan(blank, null).state()).isEqualTo(AtsMatchState.NO_DESCRIPTION);
 	}
 
@@ -110,7 +112,7 @@ class AtsScanServiceTest {
 		UUID posting = postings.add("Java");
 
 		assertThat(service.scan(posting, null))
-			.isEqualTo(new AtsPostingMatch(AtsMatchState.NO_RESUME, null, null, 80, null, List.of()));
+			.isEqualTo(new AtsPostingMatch(AtsMatchState.NO_RESUME, null, null, 80, null, List.of(), List.of()));
 	}
 
 	@Test
@@ -119,7 +121,7 @@ class AtsScanServiceTest {
 		String hash = resumes.add(" \n\f 12 ");
 
 		assertThat(service.scan(posting, null))
-			.isEqualTo(new AtsPostingMatch(AtsMatchState.NO_RESUME_TEXT, hash, null, 80, null, List.of()));
+			.isEqualTo(new AtsPostingMatch(AtsMatchState.NO_RESUME_TEXT, hash, null, 80, null, List.of(), List.of()));
 	}
 
 	@Test
@@ -275,7 +277,7 @@ class AtsScanServiceTest {
 
 		assertThat(service.scanDescription("Java", null))
 			.isEqualTo(new AtsDescriptionScan(AtsMatchState.NO_RESUME_TEXT, hash, null, 80, null, List.of(), List.of(),
-					null));
+					List.of(), null));
 		assertThat(service.scanDescription("a pastry chef", null).state()).as("before the keyword check")
 			.isEqualTo(AtsMatchState.NO_RESUME_TEXT);
 	}
@@ -283,7 +285,8 @@ class AtsScanServiceTest {
 	@Test
 	void scannerNoResume() {
 		assertThat(service.scanDescription("Java", null))
-			.isEqualTo(new AtsDescriptionScan(AtsMatchState.NO_RESUME, null, null, 80, null, List.of(), List.of(), null));
+			.isEqualTo(new AtsDescriptionScan(AtsMatchState.NO_RESUME, null, null, 80, null, List.of(), List.of(), List.of(),
+					null));
 	}
 
 	@Test
@@ -339,6 +342,7 @@ class AtsScanServiceTest {
 		assertThat(scan.score()).isEqualTo(match.score());
 		assertThat(scan.pass()).isEqualTo(match.pass());
 		assertThat(scan.keywords()).isEqualTo(match.keywords());
+		assertThat(scan.skillGaps()).isEqualTo(match.skillGaps());
 		assertThat(service.scanDescription(description, null)).as("deterministic").isEqualTo(scan);
 	}
 
@@ -349,6 +353,99 @@ class AtsScanServiceTest {
 
 		assertThatThrownBy(() -> service.scanDescription(secret, null)).message().doesNotContain("CONFIDENTIAL");
 		assertThat(new AtsScanRequest(secret, null).toString()).doesNotContain("CONFIDENTIAL").contains("50016");
+	}
+
+	// Story 24: skill gaps beyond the ATS vocabulary.
+
+	@Test
+	void skillGapsSitBesideTheMatchWithoutChangingTheScore() {
+		UUID posting = postings.add("Java and Kafka on Terraform; Golang, Terraform modules; Docker.");
+		resumes.add("Java 17, Docker");
+
+		AtsPostingMatch match = service.scan(posting, null);
+
+		assertThat(match.state()).isEqualTo(AtsMatchState.SCANNED);
+		assertThat(match.score()).as("Java 3 found, Kafka 2 missing, as before").isEqualTo(60);
+		assertThat(match.keywords()).extracting(AtsKeywordView::term).containsExactly("Java", "Apache Kafka");
+		assertThat(match.skillGaps()).as("most mentions first; Docker is in the resume; Kafka is in the vocabulary")
+			.containsExactly("Terraform", "Golang");
+	}
+
+	@Test
+	void skillGapsAreGivenWhenNoKnownKeywordIsMentioned() {
+		UUID posting = postings.add("Golang and Rust services on Terraform. Golang first.");
+		String hash = resumes.add("Python");
+
+		assertThat(service.scan(posting, null)).isEqualTo(new AtsPostingMatch(AtsMatchState.NO_KNOWN_KEYWORDS, hash,
+				null, 80, null, List.of(), List.of("Golang", "Rust", "Terraform")));
+	}
+
+	@Test
+	void noSkillGapsWithoutADescriptionAResumeOrReadableText() {
+		UUID preliminary = postings.add(null);
+		UUID posting = postings.add("Golang and Terraform.");
+		UUID withKeywords = postings.add("Java, Golang and Terraform.");
+
+		assertThat(service.scan(posting, null).skillGaps()).as("no resume").isEmpty();
+		resumes.add(" \n\f 12 ");
+		assertThat(service.scan(posting, null)).as("no readable text: state as before")
+			.isEqualTo(new AtsPostingMatch(AtsMatchState.NO_KNOWN_KEYWORDS, resumes.latestHash(), null, 80, null,
+					List.of(), List.of()));
+		assertThat(service.scan(withKeywords, null).state()).isEqualTo(AtsMatchState.NO_RESUME_TEXT);
+		assertThat(service.scan(withKeywords, null).skillGaps()).isEmpty();
+		resumes.add("Java");
+		assertThat(service.scan(preliminary, null).skillGaps()).as("no description").isEmpty();
+	}
+
+	@Test
+	void anUnavailableResumeTextGivesNoSkillGapsAndTheSameAnswerAsBefore() {
+		UUID posting = postings.add("Golang and Terraform.");
+		String hash = resumes.addUnavailable();
+
+		assertThat(service.scan(posting, null)).isEqualTo(new AtsPostingMatch(AtsMatchState.NO_KNOWN_KEYWORDS, hash,
+				null, 80, null, List.of(), List.of()));
+	}
+
+	@Test
+	void theLongerNameAndOtherSpellingsShowOnThePostingScan() {
+		UUID posting = postings.add("Java with React Native and Postgres.");
+		resumes.add("Java");
+
+		AtsPostingMatch match = service.scan(posting, null);
+
+		assertThat(match.keywords()).extracting(AtsKeywordView::term).containsExactly("Java", "React");
+		assertThat(match.skillGaps()).containsExactly("PostgreSQL", "React Native");
+	}
+
+	@Test
+	void theScannerGivesTheSameSkillGapsAsThePostingScan() {
+		String description = "Java and Kafka on Terraform; Golang, Terraform modules.";
+		UUID posting = postings.add(description);
+		resumes.add(resume("Java"));
+
+		AtsDescriptionScan scan = service.scanDescription(description, null);
+
+		assertThat(scan.skillGaps()).containsExactly("Terraform", "Golang").isEqualTo(service.scan(posting, null).skillGaps());
+		assertThat(scan.score()).isEqualTo(60);
+	}
+
+	@Test
+	void theScannerGivesSkillGapsWithNoKnownKeywords() {
+		resumes.add(resume("Java"));
+
+		AtsDescriptionScan scan = service.scanDescription("A Golang role with Terraform.", null);
+
+		assertThat(scan.state()).isEqualTo(AtsMatchState.NO_KNOWN_KEYWORDS);
+		assertThat(scan.score()).isNull();
+		assertThat(scan.skillGaps()).containsExactly("Golang", "Terraform");
+		assertThat(scan.checks()).hasSize(5);
+	}
+
+	@Test
+	void theScannerGivesNoSkillGapsWithoutReadableText() {
+		resumes.add(" \n\f 12 ");
+
+		assertThat(service.scanDescription("A Golang role with Terraform.", null).skillGaps()).isEmpty();
 	}
 
 	private static Map<AtsFormatCheck, Boolean> checks(AtsDescriptionScan scan) {
@@ -426,6 +523,9 @@ class AtsScanServiceTest {
 
 		private final Map<String, String> textByHash = new LinkedHashMap<>();
 
+		/** Versions whose stored file is missing or altered. */
+		private final Set<String> unavailable = new HashSet<>();
+
 		String add(String text) {
 			String hash = String.format("%064x", textByHash.size() + 1);
 			textByHash.put(hash, text);
@@ -436,6 +536,17 @@ class AtsScanServiceTest {
 		public Optional<ResumeVersion> find(String hash) {
 			return textByHash.containsKey(hash)
 					? Optional.of(new ResumeVersion(hash, "v", "resume.pdf", 1, Instant.EPOCH)) : Optional.empty();
+		}
+
+		/** A version whose stored file has gone missing. */
+		String addUnavailable() {
+			String hash = add("never read");
+			unavailable.add(hash);
+			return hash;
+		}
+
+		String latestHash() {
+			return latest().orElseThrow().hash();
 		}
 
 		@Override
@@ -450,6 +561,9 @@ class AtsScanServiceTest {
 
 		@Override
 		public Optional<String> text(String hash) {
+			if (unavailable.contains(hash)) {
+				throw new ResumeTextUnavailableException("missing", null);
+			}
 			return Optional.ofNullable(textByHash.get(hash));
 		}
 

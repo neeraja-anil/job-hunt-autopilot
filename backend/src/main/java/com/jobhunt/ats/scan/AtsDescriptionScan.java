@@ -6,8 +6,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
  * A pasted description scanned against one resume version (CAP-18, the ATS scanner): story 18's keyword match plus
- * the lens's five format checks and its overall verdict. Holds nothing of the pasted text but the vocabulary terms it
- * mentions.
+ * the lens's five format checks and its overall verdict. Holds nothing of the pasted text but the vocabulary terms and
+ * dictionary skills it names.
+ * @param skillGaps given for {@link AtsMatchState#SCANNED} and {@link AtsMatchState#NO_KNOWN_KEYWORDS} (CAP-20)
  * @param checks empty for {@link AtsMatchState#NO_RESUME} and {@link AtsMatchState#NO_RESUME_TEXT}
  */
 record AtsDescriptionScan(@Schema(requiredMode = Schema.RequiredMode.REQUIRED,
@@ -23,17 +24,26 @@ record AtsDescriptionScan(@Schema(requiredMode = Schema.RequiredMode.REQUIRED,
 		@Schema(requiredMode = Schema.RequiredMode.REQUIRED,
 				description = "The keywords the description mentions, by weight (highest first) then term; empty unless SCANNED") List<AtsKeywordView> keywords,
 		@Schema(requiredMode = Schema.RequiredMode.REQUIRED,
+				description = "Skills from the built-in skill dictionary that the description names and the resume lacks, leaving out skills the ATS vocabulary matched in the description; most mentions first, then term. They do not affect the score. Empty when there is no description, no resume or no readable resume text") List<String> skillGaps,
+		@Schema(requiredMode = Schema.RequiredMode.REQUIRED,
 				description = "The five format checks on the resume's text, in order; empty when there is no resume or no readable text") List<AtsFormatCheckView> checks,
 		@Schema(requiredMode = Schema.RequiredMode.REQUIRED, types = { "string", "null" },
 				description = "PASS when the score reaches passMark and every check passes, else NEEDS_WORK; null unless SCANNED") AtsVerdict verdict) {
 
 	AtsDescriptionScan {
 		keywords = List.copyOf(keywords);
+		skillGaps = List.copyOf(skillGaps);
 		checks = List.copyOf(checks);
 	}
 
 	static AtsDescriptionScan unscored(AtsMatchState state, String resumeHash, List<AtsFormatCheckView> checks) {
-		return new AtsDescriptionScan(state, resumeHash, null, AtsVocabulary.PASS_MARK, null, List.of(), checks, null);
+		return unscored(state, resumeHash, List.of(), checks);
+	}
+
+	static AtsDescriptionScan unscored(AtsMatchState state, String resumeHash, List<String> skillGaps,
+			List<AtsFormatCheckView> checks) {
+		return new AtsDescriptionScan(state, resumeHash, null, AtsVocabulary.PASS_MARK, null, List.of(), skillGaps,
+				checks, null);
 	}
 
 }
