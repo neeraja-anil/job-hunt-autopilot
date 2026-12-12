@@ -48,6 +48,15 @@ function chip(name: string) {
   return within(screen.getByRole('group', { name: 'Status' })).getByRole('button', { name })
 }
 
+/** The collapsed More filters section, and its summary (which counts the folded filters set). */
+function moreFilters() {
+  return moreSummary().closest('details')
+}
+
+function moreSummary() {
+  return screen.getByText(/^More filters/)
+}
+
 afterEach(() => {
   vi.useRealTimers()
 })
@@ -147,30 +156,42 @@ describe('All jobs', () => {
     await waitFor(() => expect(window.location.hash).toBe('#/all?q=kochi'))
   })
 
-  it('filters by a source from the collapsed More filters', async () => {
+  it('filters by a source from the collapsed More filters, counting it in the summary', async () => {
     const queries = stubAllJobs(() => ({ postings: [posting()], sources: ['himalayas', 'naukri'] }))
     window.location.hash = '#/all'
     const user = userEvent.setup()
     render(<App />)
 
     await screen.findByRole('list', { name: 'Postings' })
-    const more = screen.getByText('More filters').closest('details')
-    expect(more).not.toHaveAttribute('open')
+    expect(moreFilters()).not.toHaveAttribute('open')
+    expect(moreSummary()).toHaveTextContent(/^More filters$/)
     const select = screen.getByRole('combobox', { name: 'Source' })
     expect(within(select).getAllByRole('option').map((option) => option.textContent)).toEqual([
       'Any source',
       'Himalayas',
       'Naukri alert',
     ])
-    await user.click(screen.getByText('More filters'))
+    await user.click(moreSummary())
     await user.selectOptions(select, 'naukri')
     await waitFor(() => expect(window.location.hash).toBe('#/all?source=naukri'))
     await waitFor(() => expect(queries).toContain('source=naukri'))
-    expect(screen.getByText('More filters').closest('details')).toHaveAttribute('open')
+    expect(moreFilters()).toHaveAttribute('open')
+    expect(moreSummary()).toHaveTextContent(/^More filters \(1\)$/)
 
     await user.selectOptions(screen.getByRole('combobox', { name: 'Source' }), '')
     await waitFor(() => expect(window.location.hash).toBe('#/all'))
-    expect(screen.getByText('More filters').closest('details')).toHaveAttribute('open')
+    expect(moreFilters()).toHaveAttribute('open')
+    expect(moreSummary()).toHaveTextContent(/^More filters$/)
+  })
+
+  it('counts a source set by the link in the More filters summary', async () => {
+    stubAllJobs(() => ({ postings: [posting()], sources: ['himalayas', 'naukri'] }))
+    window.location.hash = '#/all?source=himalayas'
+    render(<App />)
+
+    await screen.findByRole('list', { name: 'Postings' })
+    expect(moreSummary()).toHaveTextContent(/^More filters \(1\)$/)
+    expect(screen.getByRole('combobox', { name: 'Source' })).toHaveValue('himalayas')
   })
 
   it('says how many it cut when over 200', async () => {

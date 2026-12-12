@@ -290,7 +290,7 @@ After a saved Track, Dismiss or Restore the list reloads, and so do the sidebar 
 most 200 ("Showing 200 of 1,832; narrow the search" when there are more). A search box matches the title, company or
 location (case-insensitive); status chips pick **All**, **Qualified** (a qualifying stage, or restored and waiting to
 be scored), **Below threshold**, **Too old** (`DROPPED(STALE)`), **Excluded**, **Dismissed**, **Applied** or
-**Processing** (`NEW` or `NEEDS_ATTENTION`); **More filters** holds the source. Each row shows its status, the
+**Processing** (`NEW` or `NEEDS_ATTENTION`); **More filters** holds the source ("More filters (1)" when one is set). Each row shows its status, the
 usual summary (its title opening the posting) and the quick actions above. The filters live in the hash (`#/all?q=kochi&status=qualified`), so
 Back and reload keep them. Opened from a Run health source row (`#/all?source=alerts&run=<id>`), a banner names the
 source and the Run's IST start; **Remove filter** clears the Run and the source, keeping the search and the status.
@@ -531,7 +531,12 @@ its status: **Applied**, **Referral requested**, **Referred**, **Replied**, **In
   final is left as it is and the application is still added.
 
 The list shows at most the 500 newest-applied applications that match. It searches company, role, location and
-contact name (case-insensitive) and filters by status (several at once), company, work mode and "has contact email". Each row opens the application's page: every field, the **status
+contact name (case-insensitive) and filters by status (several at once), company, work mode, referral state, "has
+contact email" and "Got reply". The search box and the status chips (**All**, pressed when no status is, then one per
+status; press several) stay shown, so the list starts near the top; the other filters sit under a collapsed **More
+filters**, whose summary reads "More filters (N)" when N of them are set. **Clear filters** resets every filter, Got
+reply included (it returns to `#/tracker`; see [Replies and No response](#replies-and-no-response)), and leaves More
+filters open or closed as it was. Each row opens the application's page: every field, the **status
 history** newest first (who changed it and when), a status changer (any status other than the current one, so No
 response can be moved on), **Edit** for the other fields, and **Remove** after a confirmation. Remove is a soft delete:
 the application is hidden from every view and frees its posting's slot, and its contact name, role, email and phone
@@ -550,8 +555,8 @@ page then says "Contact details removed after 90 days" when it had a contact. Ev
 automatic No response is not activity: it never extends how long contact details are kept. Removing an application
 clears its reply along with its contact.
 
-The API: `GET /api/tracking/applications?q=&status=&company=&workMode=&hasContactEmail=&reply=` (repeat `status` for
-several; `reply=true` is Got reply, see [Replies and No response](#replies-and-no-response)),
+The API: `GET /api/tracking/applications?q=&status=&company=&workMode=&hasContactEmail=&reply=&referral=` (repeat
+`status` for several; `reply=true` is Got reply, see [Replies and No response](#replies-and-no-response)),
 `POST /api/tracking/applications` (201), `POST /api/tracking/postings/{postingId}/applications` (Track, 201;
 404 for an unknown posting, 409 for one that is not qualifying), `GET` / `PUT /api/tracking/applications/{id}` (the detail; an edit of the fields other
 than the status), `PUT /api/tracking/applications/{id}/status` with `{"status": "INTERVIEWING"}`, and `DELETE
@@ -576,7 +581,8 @@ carries `application` (`id`, `appliedAt`, `status`) when the posting has one.
 - **Got reply** in the nav (`#/tracker?reply=1`), or the tracker's "Got reply" filter, lists only applications with a
   reply recorded or in status Replied, newest reply first (Replied ones with no reply recorded last). Every list row with
   a reply carries a "Replied <date>" badge ("Replied" when none is recorded). An application opened from Got reply leads
-  back there; "Clear filters" there keeps Got reply, and the nav link opens it with no other filter.
+  back there; "Clear filters" there turns Got reply off too (back to the Tracker), and the nav link opens it with no
+  other filter.
 - **No response**: under `local`, a job (2 minutes after startup, then hourly) moves every application not removed
   whose latest history row is Applied, Referral requested or Referred, and at least 21 days old, to No response, with a
   history row by the app noted "No progress for 21 days". The 21 days count from the latest status change as it was

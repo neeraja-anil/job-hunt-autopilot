@@ -41,11 +41,12 @@ function navigate(filters: AllJobsFilters, replace = false) {
 
 /**
  * Every stored posting, whatever its stage (`#/all`, CAP-19): a search box over title, company and location, status
- * chips, and a source filter (collapsed with the other filters), newest first seen first, at most 200. The filters
- * live in the hash, so Back and reload keep them. Opened from a Run health source row (`run` and `source`), a
- * removable banner names the source and the Run, and the list is that source's new postings of that Run. Each title
- * opens the posting; each row has the quick actions (Open job, Track, Dismiss or Restore), after which the list reloads
- * at the same filters. A Track still waiting out its Undo window is posted at once when the filters change.
+ * chips, and a source filter (collapsed under "More filters", whose summary counts it when set), newest first seen
+ * first, at most 200. The filters live in the hash, so Back and reload keep them. Opened from a Run health source row
+ * (`run` and `source`), a removable banner names the source and the Run, and the list is that source's new postings of
+ * that Run. Each title opens the posting; each row has the quick actions (Open job, Track, Dismiss or Restore), after
+ * which the list reloads at the same filters. A Track still waiting out its Undo window is posted at once when the
+ * filters change.
  */
 export function AllJobs({ filters }: { filters: AllJobsFilters }) {
   const [answer, setAnswer] = useState<State>({ kind: 'loading' })
@@ -168,7 +169,7 @@ export function AllJobs({ filters }: { filters: AllJobsFilters }) {
             open={moreOpen}
             onToggle={(event) => setMoreOpen(event.currentTarget.open)}
           >
-            <summary>More filters</summary>
+            <summary>{filters.source !== '' ? 'More filters (1)' : 'More filters'}</summary>
             <label>
               Source{' '}
               <select value={filters.source} onChange={(event) => navigate({ ...filters, source: event.target.value })}>

@@ -47,12 +47,15 @@ type State = { kind: 'loading' } | { kind: 'ready'; list: Applications } | { kin
 const SEARCH_DELAY_MS = 250
 
 /**
- * The application tracker (`#/tracker`, CAP-7, CAP-15): every application, newest applied first, with text search,
- * filters (including the referral state: requested or referred) and a form to add one by hand. Each row shows a small
- * referral badge when the linked posting has referral candidates. Each row opens the application's page. With `reply` (`#/tracker?reply=1`,
- * Got reply, CAP-9) it lists only applications with a reply recorded or in status Replied, newest reply first; the
- * "Got reply" filter switches between the two through the hash, keeping the other filters, and "Clear filters"
- * clears the others only. Rows opened from Got reply carry `?reply=1`, so the application's page leads back there.
+ * The application tracker (`#/tracker`, CAP-7, CAP-15): every application, newest applied first, and a form to add one
+ * by hand. Text search and status chips (multi-select; "All", pressed when none is, clears them) stay shown, so the
+ * list starts near the top; company, work mode, referral state (requested or referred), has contact email and Got
+ * reply fold under "More filters", whose summary counts those set. Each row shows a small referral badge when the
+ * linked posting has referral candidates, and opens the application's page. With `reply` (`#/tracker?reply=1`, Got
+ * reply, CAP-9) it lists only applications with a reply recorded or in status Replied, newest reply first; the "Got
+ * reply" filter switches between the two through the hash, keeping the other filters. "Clear filters" resets every
+ * filter, Got reply included (back to `#/tracker`). Rows opened from Got reply carry `?reply=1`, so the application's
+ * page leads back there.
  */
 export function Tracker({ reply }: { reply: boolean }) {
   const [filters, setFilters] = useState<Filters>(NO_FILTERS)
@@ -60,6 +63,8 @@ export function Tracker({ reply }: { reply: boolean }) {
   const [state, setState] = useState<State>({ kind: 'loading' })
   const [notice, setNotice] = useState<Notice | null>(null)
   const [busy, setBusy] = useState(false)
+  // More filters starts closed and stays as the user left it while filters change and the list reloads.
+  const [moreOpen, setMoreOpen] = useState(false)
   const requested = useRef(0)
 
   useEffect(() => {
@@ -130,13 +135,15 @@ export function Tracker({ reply }: { reply: boolean }) {
     }
   }
 
-  const otherFilters =
-    filters.q.trim() !== '' ||
-    filters.statuses.length > 0 ||
-    filters.company !== '' ||
-    filters.workMode !== '' ||
-    filters.hasContactEmail ||
-    filters.referral !== ''
+  // The filters folded under More filters that are set, other than Got reply; the summary adds Got reply as one.
+  const foldedOthers = [
+    filters.company !== '',
+    filters.workMode !== '',
+    filters.referral !== '',
+    filters.hasContactEmail,
+  ].filter(Boolean).length
+  const folded = foldedOthers + (reply ? 1 : 0)
+  const otherFilters = filters.q.trim() !== '' || filters.statuses.length > 0 || foldedOthers > 0
   const companies = state.kind === 'ready' ? state.list.companies : []
 
   return (
@@ -164,90 +171,103 @@ export function Tracker({ reply }: { reply: boolean }) {
             placeholder="Company, role, location or contact"
           />
         </label>
-        <fieldset>
-          <legend>Status</legend>
+        <div className="chips" role="group" aria-label="Status">
+          <button
+            type="button"
+            className="chip"
+            aria-pressed={filters.statuses.length === 0}
+            onClick={() => setFilters((current) => ({ ...current, statuses: [] }))}
+          >
+            All
+          </button>
           {APPLICATION_STATUSES.map((status) => (
-            <label key={status} className="checkbox">
-              <input
-                type="checkbox"
-                checked={filters.statuses.includes(status)}
-                onChange={() => toggleStatus(status)}
-              />{' '}
+            <button
+              key={status}
+              type="button"
+              className="chip"
+              aria-pressed={filters.statuses.includes(status)}
+              onClick={() => toggleStatus(status)}
+            >
               {APPLICATION_STATUS_LABELS[status]}
-            </label>
+            </button>
           ))}
-        </fieldset>
-        <label>
-          Company{' '}
-          <select
-            value={filters.company}
-            onChange={(event) => setFilters((current) => ({ ...current, company: event.target.value }))}
-          >
-            <option value="">Any</option>
-            {filters.company !== '' && !companies.includes(filters.company) && (
-              <option value={filters.company}>{filters.company}</option>
-            )}
-            {companies.map((company) => (
-              <option key={company} value={company}>
-                {company}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Work mode{' '}
-          <select
-            value={filters.workMode}
-            onChange={(event) =>
-              setFilters((current) => ({ ...current, workMode: event.target.value as WorkMode | '' }))
-            }
-          >
-            <option value="">Any</option>
-            {WORK_MODES.map((mode) => (
-              <option key={mode} value={mode}>
-                {WORK_MODE_LABELS[mode]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Referral state{' '}
-          <select
-            value={filters.referral}
-            onChange={(event) =>
-              setFilters((current) => ({ ...current, referral: event.target.value as ReferralFilter }))
-            }
-          >
-            <option value="">Any</option>
-            <option value="requested">Requested (note or message sent, or connected)</option>
-            <option value="referred">Referred</option>
-          </select>
-        </label>
-        <label className="checkbox">
-          <input
-            type="checkbox"
-            checked={filters.hasContactEmail}
-            onChange={(event) => setFilters((current) => ({ ...current, hasContactEmail: event.target.checked }))}
-          />{' '}
-          Has contact email
-        </label>
-        <label className="checkbox">
-          <input
-            type="checkbox"
-            checked={reply}
-            onChange={(event) => {
-              window.location.hash = trackerHash(event.target.checked)
-            }}
-          />{' '}
-          Got reply
-        </label>
-        {otherFilters && (
+        </div>
+        <details className="more-filters" open={moreOpen} onToggle={(event) => setMoreOpen(event.currentTarget.open)}>
+          <summary>{folded > 0 ? `More filters (${folded})` : 'More filters'}</summary>
+          <label>
+            Company{' '}
+            <select
+              value={filters.company}
+              onChange={(event) => setFilters((current) => ({ ...current, company: event.target.value }))}
+            >
+              <option value="">Any</option>
+              {filters.company !== '' && !companies.includes(filters.company) && (
+                <option value={filters.company}>{filters.company}</option>
+              )}
+              {companies.map((company) => (
+                <option key={company} value={company}>
+                  {company}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Work mode{' '}
+            <select
+              value={filters.workMode}
+              onChange={(event) =>
+                setFilters((current) => ({ ...current, workMode: event.target.value as WorkMode | '' }))
+              }
+            >
+              <option value="">Any</option>
+              {WORK_MODES.map((mode) => (
+                <option key={mode} value={mode}>
+                  {WORK_MODE_LABELS[mode]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Referral state{' '}
+            <select
+              value={filters.referral}
+              onChange={(event) =>
+                setFilters((current) => ({ ...current, referral: event.target.value as ReferralFilter }))
+              }
+            >
+              <option value="">Any</option>
+              <option value="requested">Requested (note or message sent, or connected)</option>
+              <option value="referred">Referred</option>
+            </select>
+          </label>
+          <label className="checkbox">
+            <input
+              type="checkbox"
+              checked={filters.hasContactEmail}
+              onChange={(event) => setFilters((current) => ({ ...current, hasContactEmail: event.target.checked }))}
+            />{' '}
+            Has contact email
+          </label>
+          <label className="checkbox">
+            <input
+              type="checkbox"
+              checked={reply}
+              onChange={(event) => {
+                window.location.hash = trackerHash(event.target.checked)
+              }}
+            />{' '}
+            Got reply
+          </label>
+        </details>
+        {(otherFilters || reply) && (
           <div className="posting-actions">
             <button
               type="button"
               onClick={() => {
                 setQuery('')
                 setFilters(NO_FILTERS)
+                // Got reply is a folded filter too; More filters keeps its open state across the hash change.
+                if (reply) window.location.hash = trackerHash(false)
               }}
             >
               Clear filters

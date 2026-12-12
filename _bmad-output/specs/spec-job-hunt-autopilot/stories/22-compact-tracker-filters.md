@@ -3,7 +3,7 @@ title: 'Compact Tracker filters'
 type: 'feature'
 created: '2026-12-12'
 baseline_commit: '428e46e65bdb72b44f5348f6a71ff6b0402bfd1a'
-status: 'in-progress'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
@@ -55,11 +55,11 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `frontend/src/Tracker.tsx` -- chips for statuses; folded section with count; Clear filters covering both.
-- [ ] `frontend/src/AllJobs.tsx` -- count on its More filters summary.
-- [ ] `frontend/src/index.css` -- any layout touch-ups (chips wrap on narrow screens).
-- [ ] `frontend/src/Tracker.test.tsx` (new) + `AllJobs.test.tsx` -- every matrix row.
-- [ ] `README.md` -- Tracker filter layout.
+- [x] `frontend/src/Tracker.tsx` -- chips for statuses; folded section with count; Clear filters covering both.
+- [x] `frontend/src/AllJobs.tsx` -- count on its More filters summary.
+- [x] `frontend/src/index.css` -- any layout touch-ups (chips wrap on narrow screens).
+- [x] `frontend/src/Tracker.test.tsx` (new) + `AllJobs.test.tsx` -- every matrix row.
+- [x] `README.md` -- Tracker filter layout.
 
 **Acceptance Criteria:**
 - Given a filtered Tracker, when the page is reloaded through the sidebar, then filters reset as today (existing behaviour kept).
@@ -70,6 +70,20 @@ context:
 ## Spec Change Log
 
 ## Review Triage Log
+
+| # | Layer | Finding | Verdict | Evidence | Route |
+|---|-------|---------|---------|----------|-------|
+| 1 | blind + edge + verify | Clear filters ignores Got reply: hidden when only Got reply is set, and "(1)" stays after Clear | medium | `otherFilters` omits `reply`; Clear only resets local state; frozen spec says Clear resets every filter | patch (Clear also returns to the plain Tracker route, an existing route; shown when Got reply is on) |
+| 2 | blind | Spec notes and change log empty | false | the orchestrator fills them at review | reject |
+| 3 | blind | All jobs opens More filters when a link sets the source; Tracker always starts closed | low | spec says closed by default; All jobs behaviour predates this story | reject |
+| 4 | blind + verify | 375 px criterion has no check | false | checked by headless-Chrome screenshots at 375 px during implementation (first row visible) | reject |
+| 5 | blind | Full-width checkbox labels: a stray click far right toggles Got reply (a route change) | low | `.more-filters label.checkbox { display: flex }`; direct CSS correction | patch |
+| 6 | blind | No All chip, so "none pressed = every status" is invisible | low | All jobs has an All chip; adding one is a direct addition | patch |
+| 7 | blind | Folded-filter conditions written twice (`otherFilters`, `folded`) | low | a filter added to one list drifts from the other; direct correction | patch |
+| 8 | blind | Summary label built differently on each screen | low | cosmetic | reject |
+| 9 | blind | Tests miss: open state after Clear, Clear on Got reply, search reset | low | not asserted | patch (with #1) |
+| 10 | blind | Test helpers cast away nulls | low | test-only clarity | reject |
+| 11 | blind | README Tracker paragraph omits referral and Got reply; API line omits `referral=`; two long lines | low | text as quoted | patch |
 
 ## Verification
 
