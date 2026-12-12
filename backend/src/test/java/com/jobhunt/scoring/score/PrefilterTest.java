@@ -28,7 +28,7 @@ class PrefilterTest {
 	private static CandidateProfile withPayFloor(int lpa) {
 		return new CandidateProfile(PROFILE.version(), PROFILE.facts(), PROFILE.searchTerms(), PROFILE.exclude(),
 				PROFILE.experienceYears(), BigDecimal.valueOf(lpa), PROFILE.locations(), PROFILE.thresholds(),
-				PROFILE.keywordScoring());
+				PROFILE.keywordScoring(), PROFILE.availability());
 	}
 
 	@Test
@@ -158,8 +158,8 @@ class PrefilterTest {
 	void dropsAnotherKeralaCityWhenOnlyKochiIsAccepted() {
 		CandidateProfile kochiOnly = new CandidateProfile(PROFILE.version(), PROFILE.facts(), PROFILE.searchTerms(),
 				PROFILE.exclude(), PROFILE.experienceYears(), PROFILE.payFloorLpa(),
-				new CandidateProfile.Locations(PROFILE.locations().remote(), List.of("Kochi")), PROFILE.thresholds(),
-				PROFILE.keywordScoring());
+				new CandidateProfile.Locations(PROFILE.locations().remote(), List.of("Kochi"), "Kochi"),
+				PROFILE.thresholds(), PROFILE.keywordScoring(), PROFILE.availability());
 
 		assertThat(Prefilter.exclusion(posting().at(WorkMode.ONSITE, "Thrissur, Kerala").build(), kochiOnly))
 			.contains("locations.onsite_hybrid: Thrissur, Kerala is not in Kochi");

@@ -26,19 +26,19 @@ for f in config/templates/*.example.txt; do cp "$f" "${f%.example.txt}.txt"; don
 Then edit these four files:
 
 - `config/candidate-profile.yaml` (see [Candidate profile](#candidate-profile)): rewrite `facts` (true statements from
-  your resume), `exclude.company` (your current employer), `locations` and `locations.linkedin_geo_ids` (the places
-  you would work in), `search_terms`, `ats.keywords` and `pay_floor_lpa`.
+  your resume), `exclude.company` (your current employer), `locations.base_city` (the city you live in),
+  `locations.onsite_hybrid` and `locations.linkedin_geo_ids` (the places you would work in), `availability` (when
+  you can join, such as "can join in 30 days"), `search_terms`, `ats.keywords` and `pay_floor_lpa`.
 - `config/templates/application-email.txt` (see [Email drafts](#email-drafts-and-open-in-gmail)): your words and name.
-  It must keep its `{…}` placeholders, must say "can join immediately", and must not mention pay (salary, CTC, LPA,
-  ₹); a draft that breaks these rules fails its checks.
+  It must keep its `{…}` placeholders, must contain your profile's `availability` phrase word for word (the example
+  says "can join immediately"; the app refuses to start when the body does not), and must not mention pay (salary,
+  CTC, LPA, ₹); a draft that breaks these rules fails its checks. The example's fixed text is Asha's: also change
+  "based in Kochi" to your city and the subject line's "can join immediately" to your `availability`.
 - `config/templates/referral-note.txt` and `referral-message.txt` (see
   [Referrals](#referrals-linkedin-note-and-message)): keep their placeholders and no pay wording; the note must stay
   within 199 characters once filled.
 
 The app refuses to start while any of these four files is missing, naming the file and the example to copy.
-
-Known limitation: drafting assumes a Kochi base (an on-site Kochi role gets "happy to work from the Kochi office") and
-immediate availability ("can join immediately" is required in every application email).
 
 ## Run it (daily `local` instance)
 
@@ -617,8 +617,10 @@ nothing else in it is ever changed by code or by Claude. It is read once, at sta
 - `{posted_on_source}`: " (posted on Himalayas)" for the posting's first source, or nothing.
 - `{match_point_1}`, `{match_point_2}`: each a bridge sentence, then one profile fact's text exactly as `facts` has it.
 - `{location_line}`: "open to remote work" (remote), "happy to work hybrid from Bangalore" (hybrid in one of
-  `locations.onsite_hybrid`), "happy to work from the Kochi office" (on-site in Kochi), "open to relocating to Pune"
-  (on-site elsewhere), "open to remote, hybrid or on-site work" (work mode unknown).
+  `locations.onsite_hybrid` or in your `locations.base_city`), "happy to work from the Kochi office" (on-site in your
+  `locations.base_city`, here Kochi, named as the profile spells it and matched with the usual aliases, so Kochi also
+  covers "Infopark, Kakkanad" and "Cochin", and Bengaluru covers "Bangalore"), "open to relocating to Pune" (on-site
+  elsewhere), "open to remote, hybrid or on-site work" (work mode unknown).
 - `{signature}`: the profile's optional `signature` lines (see [Candidate profile](#candidate-profile)); without
   them the email ends at the name in your template. The signature is inserted by code only and never sent to Claude.
 
@@ -634,9 +636,10 @@ name, or the location line is not an allowed one. Its calls count toward the per
 refusal fallbacks (`fallbacks: "default"`).
 
 **Checks on every draft**, from either engine, on the template and the engine's values (not on the posting's own title,
-company or source): the body says "can join immediately"; nothing mentions salary, CTC, LPA or ₹; no `{…}` is left
-unfilled. A failed check or a rejected answer is a failed attempt; the third moves the posting
-to Needs attention (Retry starts it over). A posting that comes back to `CONTACTS_READY` keeps its draft.
+company or source): the body contains the profile's `availability` phrase, ignoring case and how it is spaced or
+wrapped (a failure quotes it: the body does not say "can join in 30 days"); nothing mentions salary, CTC, LPA or ₹;
+no `{…}` is left unfilled. A failed check or a rejected answer is a failed attempt; the third moves the posting to
+Needs attention (Retry starts it over). A posting that comes back to `CONTACTS_READY` keeps its draft.
 
 **On the posting page** the Draft section has the subject and body to edit (**Save** keeps the generated text,
 which never changes, beside your edit; **Reset** goes back to it), the resume to attach (the latest by default, with
@@ -693,8 +696,8 @@ searches, pick the person, and paste the texts into LinkedIn yourself.
     the fact it cites, under the same grounding checks as the email (otherwise, or when Claude fails, the free engine's
     point is used). Claude never sees the person's name.
 
-  The template and engine text are checked: no salary, CTC, LPA or ₹, and no unfilled `{…}` ("can join immediately"
-  is not required: these templates do not have it). Edit the note and message and **Save** (the generated text is
+  The template and engine text are checked: no salary, CTC, LPA or ₹, and no unfilled `{…}` (the `availability`
+  phrase is not required: these templates do not have it). Edit the note and message and **Save** (the generated text is
   kept beside your edit), or **Reset** to it; a saved note over 199 characters is refused (400).
 - **Tracker:** a **Referral state** filter (`requested`: the posting has someone in Note sent, Connected or Message
   sent; `referred`: someone in Referred) and a small referral badge on each row whose posting has people picked.
@@ -843,12 +846,27 @@ docker compose logs app | grep -i "candidate profile"   # "Loaded candidate prof
 
 Startup fails on an invalid file, with a message naming the key: unknown or missing keys, empty `search_terms`,
 thresholds outside 0–100, `experience_years.min` above `max`, "senior" in `exclude.title_terms`, or pay/CTC
-figures in `facts` (facts are quoted in drafts). The optional `signature` (at most 5 non-blank lines, such as a phone
-number and a LinkedIn URL, with no pay wording) ends every application email after your name (the `{signature}` placeholder in the template); it is commented out in
-the file until you fill it in. Compose mounts `./config` read-only at `/app/config`; on the
-host the app reads `../config/candidate-profile.yaml` and `../config/templates/` from `backend/` (override with
-`JOBHUNT_PROFILE_PATH` and `JOBHUNT_TEMPLATES_DIR`). Tests read their own copies in `backend/src/test/resources/`,
-never yours.
+figures in `facts` (facts are quoted in drafts). The optional `signature` (at most 5 non-blank lines, such as a
+phone number and a LinkedIn URL, with no pay wording) ends every application email after your name (the
+`{signature}` placeholder in the template); it is commented out in the file until you fill it in. Compose mounts
+`./config` read-only at `/app/config`; on the host the app reads `../config/candidate-profile.yaml` and
+`../config/templates/` from `backend/` (override with `JOBHUNT_PROFILE_PATH` and `JOBHUNT_TEMPLATES_DIR`). Tests read
+their own copies in `backend/src/test/resources/`, never yours.
+
+Two required keys shape the application email drafts (see [Email drafts](#email-drafts-and-open-in-gmail)):
+
+- `locations.base_city`: the city you live in, such as `Kochi`. An on-site posting there gets "happy to work from
+  the Kochi office", a hybrid one "happy to work hybrid from Kochi"; one elsewhere gets "open to relocating to
+  <city>". It is compared as whole words with the usual aliases (Kochi = Cochin, Ernakulam, Infopark, Kakkanad;
+  Bengaluru = Bangalore) and named as you spell it. It must be one city: a country, region or state ("Kerala",
+  "India"), several parts ("Kochi, Kerala", "India / Remote") or a work-mode word (remote, hybrid, on-site) fails
+  startup. Also list it (or a place that covers it) in `locations.onsite_hybrid`, or on-site and hybrid postings
+  there are dropped before drafting.
+- `availability`: when you can join, such as `can join immediately` or `can join in 30 days`. Every application
+  email must contain it (ignoring case and how it is spaced or wrapped), so keep
+  `config/templates/application-email.txt` saying it word for word: the app refuses to start when the template's
+  body does not, naming both files. Non-blank, one line, at most 80 characters, with no pay wording (salary, CTC,
+  LPA, ₹) and no `{` or `}`.
 
 Both published ports (8080 app, 5432 Postgres) are bound to `127.0.0.1` only.
 

@@ -7,9 +7,10 @@ import java.util.Objects;
  * The trusted application-email template, {@code application-email.txt} in the templates directory
  * ({@code jobhunt.templates.dir}; the repository ships {@code config/templates/application-email.example.txt} to copy,
  * following message-templates.md §1): its first line is {@code Subject: <subject>}, then a blank line, then the body.
- * Only the placeholders in {@link Placeholders#ALL} are ever filled; no code and no Claude answer changes the rest. The
- * file is not checked here: the checks on every draft ({@link DraftChecks}) run on the filled text, so a wrong edit
- * of the template fails each draft instead of reaching Gmail.
+ * Only the placeholders in {@link Placeholders#ALL} are ever filled; no code and no Claude answer changes the rest. At
+ * startup the body must say the profile's {@code availability} ({@link #load(Path, String)}); everything else is
+ * checked on the filled text of every draft ({@link DraftChecks}), so a wrong edit of the template fails each draft
+ * instead of reaching Gmail.
  */
 public record ApplicationEmailTemplate(String subject, String body) {
 
@@ -26,6 +27,22 @@ public record ApplicationEmailTemplate(String subject, String body) {
 	/** The template in {@code dir}; a missing file fails with a message naming it and the example to copy. */
 	public static ApplicationEmailTemplate load(Path dir) {
 		return parse(TemplateFiles.read(dir, FILE, "application-email"));
+	}
+
+	/**
+	 * The template in {@code dir}, whose body must {@linkplain DraftChecks#says say} {@code availability}; otherwise
+	 * every draft would fail its checks, so startup fails instead, naming both files.
+	 */
+	public static ApplicationEmailTemplate load(Path dir, String availability) {
+		ApplicationEmailTemplate template = load(dir);
+		if (!DraftChecks.says(template.body(), availability)) {
+			throw new IllegalStateException("The application-email template "
+					+ dir.resolve(FILE).toAbsolutePath().normalize() + " does not say the candidate profile's availability \""
+					+ availability + "\", which every application email must contain: make"
+					+ " config/templates/application-email.txt say it word for word, or change 'availability' in"
+					+ " config/candidate-profile.yaml");
+		}
+		return template;
 	}
 
 	/** A template from its text: the {@code Subject:} line, a blank line, then the body. */

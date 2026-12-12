@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import com.jobhunt.profile.internal.TestProfiles;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -48,6 +49,31 @@ class TemplateFilesTest {
 
 		assertThat(ApplicationEmailTemplate.load(dir)).isEqualTo(new ApplicationEmailTemplate("S {company}", "Body\n"));
 		assertThat(ReferralTemplates.load(dir)).isEqualTo(new ReferralTemplates("Note", "Message"));
+	}
+
+	@Test
+	void aTemplateThatDoesNotSayTheAvailabilityFailsNamingBothFiles() throws IOException {
+		Files.writeString(dir.resolve("application-email.txt"),
+				"Subject: S\n\nI'm based in Pune and can join\nimmediately.\n");
+
+		assertThat(ApplicationEmailTemplate.load(dir, "Can join  immediately").body()).as("wrapped, other case")
+			.contains("can join\nimmediately");
+		assertThatThrownBy(() -> ApplicationEmailTemplate.load(dir, "can join in 30 days"))
+			.isInstanceOf(IllegalStateException.class)
+			.hasMessageContaining(dir.resolve("application-email.txt").toAbsolutePath().normalize().toString())
+			.hasMessageContaining("availability \"can join in 30 days\"")
+			.hasMessageContaining("'availability' in config/candidate-profile.yaml")
+			.hasMessageContaining("config/templates/application-email.txt");
+	}
+
+	@Test
+	void theExampleProfileAndTemplateAgreeOnTheAvailability() throws IOException {
+		ApplicationEmailTemplate example = ApplicationEmailTemplate
+			.parse(Files.readString(EXAMPLES.resolve(TemplateFiles.example("application-email.txt"))));
+
+		assertThat(DraftChecks.says(example.body(), TestProfiles.loadShipped().availability())).isTrue();
+		assertThat(ApplicationEmailTemplate.load(DraftTemplateTest.TEMPLATES, TestProfiles.load().availability()))
+			.as("the tests' profile and template").isNotNull();
 	}
 
 	@ParameterizedTest

@@ -100,7 +100,8 @@ public final class ClaudeEngine {
 	 */
 	public DraftChoice choose(DraftInput input) {
 		List<String> cities = profile.locations().onsiteHybrid();
-		Set<String> allowed = LocationLines.allowed(input.posting().workMode(), input.posting().location(), cities);
+		Set<String> allowed = LocationLines.allowed(input.posting().workMode(), input.posting().location(),
+				profile.locations().baseCity(), cities);
 		LlmResponse<DraftOutput> response = llm.complete(new LlmRequest<>(LlmUse.DRAFTING, system,
 				DraftPrompts.prompt(input, allowed), DraftOutput.class));
 		return check(response, input, allowed);

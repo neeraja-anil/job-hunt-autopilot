@@ -25,28 +25,33 @@ import java.util.Objects;
  * @param signature the lines (phone, LinkedIn URL…) that end an application email after the name, in file order;
  * empty when the file has none. Inserted by code only, never sent to Claude
  * @param ats the ATS keyword vocabulary (CAP-18); {@link Ats#EMPTY} when the file has no {@code ats} section
+ * @param availability when the candidate can join, as every application email must say it (such as "can join in 30
+ * days"); a draft whose body does not contain it, ignoring case, fails its checks
  */
 public record CandidateProfile(String version, List<Fact> facts, List<String> searchTerms, Exclusions exclude,
 		ExperienceRange experienceYears, BigDecimal payFloorLpa, Locations locations, Thresholds thresholds,
-		KeywordScoring keywordScoring, List<String> signature, Ats ats) {
+		KeywordScoring keywordScoring, List<String> signature, Ats ats, String availability) {
 
 	/** At most this many signature lines. */
 	public static final int MAX_SIGNATURE_LINES = 5;
 
+	/** At most this many characters in {@code availability}. */
+	public static final int MAX_AVAILABILITY_LENGTH = 80;
+
 	/** A profile with no ATS vocabulary. */
 	public CandidateProfile(String version, List<Fact> facts, List<String> searchTerms, Exclusions exclude,
 			ExperienceRange experienceYears, BigDecimal payFloorLpa, Locations locations, Thresholds thresholds,
-			KeywordScoring keywordScoring, List<String> signature) {
+			KeywordScoring keywordScoring, List<String> signature, String availability) {
 		this(version, facts, searchTerms, exclude, experienceYears, payFloorLpa, locations, thresholds, keywordScoring,
-				signature, Ats.EMPTY);
+				signature, Ats.EMPTY, availability);
 	}
 
 	/** A profile with no signature and no ATS vocabulary. */
 	public CandidateProfile(String version, List<Fact> facts, List<String> searchTerms, Exclusions exclude,
 			ExperienceRange experienceYears, BigDecimal payFloorLpa, Locations locations, Thresholds thresholds,
-			KeywordScoring keywordScoring) {
+			KeywordScoring keywordScoring, String availability) {
 		this(version, facts, searchTerms, exclude, experienceYears, payFloorLpa, locations, thresholds, keywordScoring,
-				List.of(), Ats.EMPTY);
+				List.of(), Ats.EMPTY, availability);
 	}
 
 	public CandidateProfile {
@@ -61,6 +66,7 @@ public record CandidateProfile(String version, List<Fact> facts, List<String> se
 		Objects.requireNonNull(keywordScoring, "keywordScoring");
 		signature = signature == null ? List.of() : List.copyOf(signature);
 		ats = ats == null ? Ats.EMPTY : ats;
+		Objects.requireNonNull(availability, "availability");
 	}
 
 	/** The fact with that id; {@code null} when there is none. */
@@ -102,16 +108,20 @@ public record CandidateProfile(String version, List<Fact> facts, List<String> se
 	 * @param onsiteHybrid places where on-site or hybrid roles are accepted, in file order
 	 * @param linkedinGeoIds LinkedIn's numeric {@code geoId} for some {@code onsiteHybrid} places, keyed by the place
 	 * exactly as listed there, in file order; empty when the file has no {@code linkedin_geo_ids} map
+	 * @param baseCity the city the candidate lives in, as the profile spells it (never a country, region or state): an
+	 * on-site posting there gets "happy to work from the &lt;base city&gt; office"
 	 */
-	public record Locations(RemoteScope remote, List<String> onsiteHybrid, Map<String, String> linkedinGeoIds) {
+	public record Locations(RemoteScope remote, List<String> onsiteHybrid, Map<String, String> linkedinGeoIds,
+			String baseCity) {
 
 		/** Places with no LinkedIn geoIds. */
-		public Locations(RemoteScope remote, List<String> onsiteHybrid) {
-			this(remote, onsiteHybrid, Map.of());
+		public Locations(RemoteScope remote, List<String> onsiteHybrid, String baseCity) {
+			this(remote, onsiteHybrid, Map.of(), baseCity);
 		}
 
 		public Locations {
 			Objects.requireNonNull(remote, "remote");
+			Objects.requireNonNull(baseCity, "baseCity");
 			onsiteHybrid = List.copyOf(onsiteHybrid);
 			Map<String, String> geoIds = new LinkedHashMap<>();
 			if (linkedinGeoIds != null) {

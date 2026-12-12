@@ -24,7 +24,7 @@ class ClaudeEngineTest {
 	private static final CandidateProfile PROFILE = TestProfiles.load();
 
 	private static final Set<String> ALLOWED = LocationLines.allowed(WorkMode.HYBRID, "Kochi, Kerala",
-			PROFILE.locations().onsiteHybrid());
+			PROFILE.locations().baseCity(), PROFILE.locations().onsiteHybrid());
 
 	private final FakeLlmPort llm = new FakeLlmPort();
 
@@ -133,11 +133,32 @@ class ClaudeEngineTest {
 				"- happy to work hybrid from Kochi").doesNotContain("@");
 	}
 
+	/** Story 23: the office line Claude may give is the profile's base city's. */
+	@Test
+	void theAllowedOfficeLineIsTheBaseCitys() {
+		llm.enqueue(LlmUse.DRAFTING, output(point("messaging", "Kafka:"), point("java-spring", "Spring Boot:"),
+				"Hiring Team", "open to relocating to Kochi"));
+		llm.enqueue(LlmUse.DRAFTING, output(point("messaging", "Kafka:"), point("java-spring", "Spring Boot:"),
+				"Hiring Team", "happy to work from the Kochi office"));
+		ClaudeEngine pune = new ClaudeEngine(llm, FreeEngineTest.basedIn("Pune"));
+
+		assertThat(pune.choose(FreeEngineTest.onsite("Kochi, Kerala")).locationLine())
+			.isEqualTo("open to relocating to Kochi");
+		assertThat(llm.requests().getFirst().prompt()).contains("- open to relocating to Kochi")
+			.doesNotContain("happy to work from the Kochi office");
+		assertThatThrownBy(() -> pune.choose(FreeEngineTest.onsite("Kochi, Kerala")))
+			.isInstanceOf(DraftRejectedException.class)
+			.hasMessageContaining("happy to work from the Kochi office");
+		assertThat(LocationLines.allowed(WorkMode.ONSITE, "Infopark, Kakkanad", PROFILE.locations().baseCity(),
+				PROFILE.locations().onsiteHybrid())).containsExactly("happy to work from the Kochi office");
+	}
+
 	@Test
 	void theSignatureIsNeverSentToClaude() {
 		CandidateProfile signed = new CandidateProfile(PROFILE.version(), PROFILE.facts(), PROFILE.searchTerms(),
 				PROFILE.exclude(), PROFILE.experienceYears(), PROFILE.payFloorLpa(), PROFILE.locations(),
-				PROFILE.thresholds(), PROFILE.keywordScoring(), List.of("+91 98470 12345", "linkedin.com/in/asha-menon"));
+				PROFILE.thresholds(), PROFILE.keywordScoring(), List.of("+91 98470 12345", "linkedin.com/in/asha-menon"),
+				PROFILE.availability());
 		llm.enqueue(LlmUse.DRAFTING, output(point("messaging", "Kafka:"), point("java-spring", "Spring Boot:"),
 				"Hiring Team", "happy to work hybrid from Kochi"));
 

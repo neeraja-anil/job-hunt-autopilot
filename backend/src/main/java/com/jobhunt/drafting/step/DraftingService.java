@@ -205,7 +205,7 @@ class DraftingService implements Drafts {
 		checked.put(Placeholders.COMPANY, "");
 		checked.put(Placeholders.POSTED_ON_SOURCE, "");
 		List<String> problems = DraftChecks.problems(Placeholders.fill(template.subject(), checked),
-				Placeholders.fill(template.body(), checked).stripTrailing());
+				Placeholders.fill(template.body(), checked).stripTrailing(), profile.availability());
 		if (!problems.isEmpty()) {
 			return Optional.of(failed(posting, engine, "The draft failed its checks: " + String.join("; ", problems),
 					call, started));

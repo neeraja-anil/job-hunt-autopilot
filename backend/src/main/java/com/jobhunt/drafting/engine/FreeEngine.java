@@ -74,7 +74,7 @@ public final class FreeEngine {
 		}
 		return new DraftChoice(DraftEngine.FREE, points, input.firstName(),
 				LocationLines.line(input.posting().workMode(), input.posting().location(),
-						profile.locations().onsiteHybrid()),
+						profile.locations().baseCity(), profile.locations().onsiteHybrid()),
 				0, 0);
 	}
 

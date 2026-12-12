@@ -48,9 +48,16 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-generic-public-repo.md`
   summary: Drafting assumes the candidate is based in Kochi and can join immediately (`LocationLines.KOCHI_OFFICE`, `DraftChecks.AVAILABILITY`); make both come from the profile so the app suits candidates elsewhere.
   evidence: Generic-repo review finding 9; pre-existing product logic, now documented as a known limitation in README First-time setup.
+  status: resolved by `_bmad-output/specs/spec-job-hunt-autopilot/stories/23-drafting-outside-kochi.md` (2026-12-12): the profile's required `locations.base_city` and `availability` replace both constants; the README's known-limitation lines are gone.
 - source_spec: `_bmad-output/implementation-artifacts/spec-generic-public-repo.md`
   summary: No automated check that Compose's `JOBHUNT_TEMPLATES_DIR` and the `./config` mount reach the templates directory.
   evidence: Generic-repo review finding 16; every Spring test overrides `jobhunt.templates.dir`, so only a manual `docker compose up` exercises the wiring (it fails loudly at startup).
 - source_spec: `_bmad-output/specs/spec-job-hunt-autopilot/stories/21-posting-cards-score-badges-quick-actions.md`
   summary: Add a service-level test that score bands follow a non-default profile threshold (e.g. full 70 makes 85 borderline) through `InboxPostingsService`, not only `ScoreBand.of`.
   evidence: Story 21 review finding 11; `MorningViewIT` runs on the 60/40 test profile, so a hard-coded `Thresholds(40, 60)` in the service would pass every test.
+- source_spec: `_bmad-output/specs/spec-job-hunt-autopilot/stories/23-drafting-outside-kochi.md`
+  summary: Keep Kerala-centred assumptions out of drafting for other users — one shared, wider place-alias table (now split between `LocationLines.ALIASES` and `Prefilter.PLACE_ALIASES`, which differ), and `{base_city}`/`{availability}` template placeholders so the example template need not say "Kochi" and "can join immediately".
+  evidence: Story 23 review findings 2 and 6.
+- source_spec: `_bmad-output/specs/spec-job-hunt-autopilot/stories/23-drafting-outside-kochi.md`
+  summary: Add a service-level test that drafting checks a non-default `availability` phrase (second Spring context with another test profile).
+  evidence: Story 23 review finding 12; every drafting IT uses "can join immediately", which the test template already contains.

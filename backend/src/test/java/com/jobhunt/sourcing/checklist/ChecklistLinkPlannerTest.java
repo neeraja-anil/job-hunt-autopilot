@@ -21,13 +21,13 @@ import org.junit.jupiter.api.Test;
 class ChecklistLinkPlannerTest {
 
 	static CandidateProfile profile(List<String> searchTerms, List<String> onsiteHybrid) {
-		return profile(searchTerms, new Locations(RemoteScope.ANY, onsiteHybrid));
+		return profile(searchTerms, new Locations(RemoteScope.ANY, onsiteHybrid, "Kochi"));
 	}
 
 	static CandidateProfile profile(List<String> searchTerms, Locations locations) {
 		return new CandidateProfile("v1", List.of(new Fact("java", "Java 17.")), searchTerms,
 				new Exclusions(List.of(), List.of(), List.of()), new ExperienceRange(2, 6), BigDecimal.valueOf(7),
-				locations, new Thresholds(40, 60), CandidateProfile.KeywordScoring.DEFAULTS);
+				locations, new Thresholds(40, 60), CandidateProfile.KeywordScoring.DEFAULTS, "can join immediately");
 	}
 
 	@Test
@@ -36,7 +36,7 @@ class ChecklistLinkPlannerTest {
 		List<String> places = List.of("Kochi", "Bangalore", "Kerala");
 		List<PlannedLink> without = ChecklistLinkPlanner.plan(profile(terms, places));
 		List<PlannedLink> with = ChecklistLinkPlanner.plan(profile(terms,
-				new Locations(RemoteScope.ANY, places, Map.of("Kochi", "100100512", "Bangalore", "105214831"))));
+				new Locations(RemoteScope.ANY, places, Map.of("Kochi", "100100512", "Bangalore", "105214831"), "Kochi")));
 
 		assertThat(with).hasSameSizeAs(without);
 		for (int i = 0; i < with.size(); i++) {

@@ -57,9 +57,11 @@ class CandidateProfileLoaderTest {
 			pay_floor_lpa: 7
 			locations:
 			  remote: any
+			  base_city: Kochi
 			  onsite_hybrid:
 			    - Kochi
 			    - Bangalore
+			availability: can join immediately
 			thresholds:
 			  prelim: 40
 			  full: 60
@@ -231,9 +233,9 @@ class CandidateProfileLoaderTest {
 		Map<String, String> nullPlace = new HashMap<>();
 		nullPlace.put(null, "100100512");
 
-		assertThatThrownBy(() -> new Locations(RemoteScope.ANY, List.of("Kochi"), nullValue))
+		assertThatThrownBy(() -> new Locations(RemoteScope.ANY, List.of("Kochi"), nullValue, "Kochi"))
 			.isInstanceOf(NullPointerException.class);
-		assertThatThrownBy(() -> new Locations(RemoteScope.ANY, List.of("Kochi"), nullPlace))
+		assertThatThrownBy(() -> new Locations(RemoteScope.ANY, List.of("Kochi"), nullPlace, "Kochi"))
 			.isInstanceOf(NullPointerException.class);
 	}
 
@@ -289,6 +291,62 @@ class CandidateProfileLoaderTest {
 		assertThat(profile.exclude().titleTerms()).containsExactly("intern", "lead");
 		assertThat(profile.exclude().semantic()).containsExactly("Python-only role");
 		assertThat(profile.locations().onsiteHybrid()).containsExactly("Kochi", "Bangalore");
+		assertThat(profile.locations().baseCity()).isEqualTo("Kochi");
+		assertThat(profile.availability()).isEqualTo("can join immediately");
+	}
+
+	@Test
+	void readsTheBaseCityAndAvailabilityAsSpelledStripped() throws IOException {
+		CandidateProfile profile = CandidateProfileLoader.load(write(VALID.replace("base_city: Kochi", "base_city: \" Bengaluru \"")
+			.replace("availability: can join immediately", "availability: \" Can join in 30 days \"")));
+
+		assertThat(profile.locations().baseCity()).isEqualTo("Bengaluru");
+		assertThat(profile.availability()).isEqualTo("Can join in 30 days");
+		assertThat(CandidateProfileLoader.load(write(VALID.replace("availability: can join immediately",
+				"availability: " + "a".repeat(CandidateProfile.MAX_AVAILABILITY_LENGTH))))
+			.availability()).as("80 characters, the most allowed").hasSize(80);
+	}
+
+	@Test
+	void bothProfileFilesKeepTheOriginalBaseCityAndAvailability() {
+		for (CandidateProfile profile : List.of(CandidateProfileLoader.load(SHIPPED), TestProfiles.load())) {
+			assertThat(profile.locations().baseCity()).isEqualTo("Kochi");
+			assertThat(profile.availability()).isEqualTo("can join immediately");
+		}
+	}
+
+	@Test
+	void aBaseCityWithSeveralPartsIsRefusedAskingForOneCity() throws IOException {
+		Path invalid = write(VALID.replace("base_city: Kochi", "base_city: Kochi, Kerala"));
+
+		assertThatThrownBy(() -> CandidateProfileLoader.load(invalid))
+			.hasMessageContaining("'locations.base_city' must be one city, e.g. Kochi")
+			.hasMessageContaining("('Kochi, Kerala')");
+	}
+
+	@Test
+	void theBaseCitysInnerSpacesAreCollapsed() throws IOException {
+		CandidateProfile profile = CandidateProfileLoader
+			.load(write(VALID.replace("base_city: Kochi", "base_city: \"  New   Delhi \"")));
+
+		assertThat(profile.locations().baseCity()).isEqualTo("New Delhi");
+		assertThat(CandidateProfileLoader.load(write(VALID.replace("base_city: Kochi", "base_city: Navi-Mumbai")))
+			.locations()
+			.baseCity()).as("an unspaced hyphen is part of a name").isEqualTo("Navi-Mumbai");
+	}
+
+	@Test
+	void aStateAsTheBaseCityFailsStartupNamingTheKey() throws IOException {
+		Path invalid = write(VALID.replace("base_city: Kochi", "base_city: Kerala"));
+
+		new ApplicationContextRunner().withUserConfiguration(ProfileConfiguration.class)
+			.withPropertyValues("jobhunt.profile.path=" + invalid)
+			.run(context -> {
+				assertThat(context).hasFailed();
+				assertThat(context.getStartupFailure()).rootCause()
+					.isInstanceOf(InvalidCandidateProfileException.class)
+					.hasMessageContaining("'locations.base_city' must be a city, not a country, region or state ('Kerala')");
+			});
 	}
 
 	@Test
@@ -359,6 +417,43 @@ class CandidateProfileLoaderTest {
 				invalid("negative experience min", "  min: 2\n", "  min: -1\n", "experience_years.min"),
 				invalid("negative pay floor", "pay_floor_lpa: 7", "pay_floor_lpa: -1", "pay_floor_lpa"),
 				invalid("remote scope other than any", "remote: any", "remote: india", "locations.remote"),
+				invalid("missing base city", "  base_city: Kochi\n", "", "locations.base_city"),
+				invalid("blank base city", "base_city: Kochi", "base_city: \" \"", "locations.base_city"),
+				invalid("a state as the base city", "base_city: Kochi", "base_city: Kerala", "locations.base_city"),
+				invalid("a country as the base city", "base_city: Kochi", "base_city: India", "locations.base_city"),
+				invalid("a region as the base city", "base_city: Kochi", "base_city: Delhi NCR", "locations.base_city"),
+				invalid("punctuation as the base city", "base_city: Kochi", "base_city: \"--\"", "locations.base_city"),
+				invalid("city and state as the base city", "base_city: Kochi", "base_city: Kochi, Kerala",
+						"locations.base_city"),
+				invalid("state and country as the base city", "base_city: Kochi", "base_city: Kerala, India",
+						"locations.base_city"),
+				invalid("a slash in the base city", "base_city: Kochi", "base_city: India / Remote",
+						"locations.base_city"),
+				invalid("a bar in the base city", "base_city: Kochi", "base_city: Kochi | Pune", "locations.base_city"),
+				invalid("a semicolon in the base city", "base_city: Kochi", "base_city: Kochi; Pune", "locations.base_city"),
+				invalid("brackets in the base city", "base_city: Kochi", "base_city: Kochi (Kerala)", "locations.base_city"),
+				invalid("a spaced dash in the base city", "base_city: Kochi", "base_city: Kochi - Kerala",
+						"locations.base_city"),
+				invalid("remote in the base city", "base_city: Kochi", "base_city: Remote Kochi", "locations.base_city"),
+				invalid("hybrid in the base city", "base_city: Kochi", "base_city: Hybrid Pune", "locations.base_city"),
+				invalid("on-site in the base city", "base_city: Kochi", "base_city: Pune on-site", "locations.base_city"),
+				invalid("missing availability", "availability: can join immediately\n", "", "availability"),
+				invalid("blank availability", "availability: can join immediately", "availability: \"  \"",
+						"availability"),
+				invalid("CTC in availability", "availability: can join immediately",
+						"availability: can join immediately, CTC negotiable", "availability"),
+				invalid("salary in availability", "availability: can join immediately",
+						"availability: can join after salary talks", "availability"),
+				invalid("LPA in availability", "availability: can join immediately", "availability: can join at 12 LPA",
+						"availability"),
+				invalid("rupee in availability", "availability: can join immediately",
+						"availability: can join for \u20b912,00,000", "availability"),
+				invalid("braces in availability", "availability: can join immediately",
+						"availability: can join {notice}", "availability"),
+				invalid("availability over 80 characters", "availability: can join immediately",
+						"availability: " + "a".repeat(81), "availability"),
+				invalid("availability on two lines", "availability: can join immediately",
+						"availability: \"can join\\nimmediately\"", "availability"),
 				invalid("pay figure in a fact", "Can join immediately.", "Current CTC 9.5 LPA.", "facts[1].text"),
 				invalid("rupee figure in a fact", "Can join immediately.", "Earns \u20b99,50,000.", "facts[1].text"),
 				invalid("lakh figure in a fact", "Can join immediately.", "Earns 9.5 lakh.", "facts[1].text"),

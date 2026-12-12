@@ -69,6 +69,33 @@ class FreeEngineTest {
 		assertThat(engine.choose(input("Spring Boot.", "  ")).firstName()).isEqualTo("Hiring Team");
 	}
 
+	/** Story 23: the location line uses the profile's base city. */
+	@Test
+	void theLocationLineUsesTheProfilesBaseCity() {
+		assertThat(new FreeEngine(PROFILE).choose(onsite("Infopark, Kakkanad")).locationLine())
+			.isEqualTo("happy to work from the Kochi office");
+		FreeEngine pune = new FreeEngine(basedIn("Pune"));
+		assertThat(pune.choose(onsite("Pune, Maharashtra")).locationLine()).isEqualTo("happy to work from the Pune office");
+		assertThat(pune.choose(onsite("Kochi, Kerala")).locationLine()).isEqualTo("open to relocating to Kochi");
+	}
+
+	/** The test profile with another {@code locations.base_city}. */
+	static CandidateProfile basedIn(String city) {
+		CandidateProfile.Locations locations = PROFILE.locations();
+		return new CandidateProfile(PROFILE.version(), PROFILE.facts(), PROFILE.searchTerms(), PROFILE.exclude(),
+				PROFILE.experienceYears(), PROFILE.payFloorLpa(),
+				new CandidateProfile.Locations(locations.remote(), locations.onsiteHybrid(), locations.linkedinGeoIds(),
+						city),
+				PROFILE.thresholds(), PROFILE.keywordScoring(), PROFILE.signature(), PROFILE.ats(),
+				PROFILE.availability());
+	}
+
+	/** An on-site posting at {@code location}. */
+	static DraftInput onsite(String location) {
+		return new DraftInput(new PostingForDrafting(UUID.randomUUID(), "Java Developer", "Acme", location,
+				WorkMode.ONSITE, "Spring Boot.", 0), null);
+	}
+
 	@Test
 	void namesSkillsInAList() {
 		assertThat(FreeEngine.list(List.of("A"))).isEqualTo("A");

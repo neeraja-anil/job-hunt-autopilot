@@ -28,6 +28,7 @@ import com.jobhunt.profile.CandidateProfile.KeywordScoring;
 import com.jobhunt.profile.CandidateProfile.Locations;
 import com.jobhunt.profile.CandidateProfile.RemoteScope;
 import com.jobhunt.profile.CandidateProfile.Thresholds;
+import com.jobhunt.profile.Places;
 import com.jobhunt.profile.internal.ProfileYaml.AtsKeywordYaml;
 import com.jobhunt.profile.internal.ProfileYaml.AtsYaml;
 import com.jobhunt.profile.internal.ProfileYaml.ExcludeYaml;
@@ -196,11 +197,38 @@ final class CandidateProfileLoader {
 			KeywordScoring keywordScoring = keywordScoring(document.keywordScoring());
 			List<String> signature = signature(document.signature());
 			Ats ats = ats(document.ats());
+			String availability = availability(document.availability());
 			if (!problems.isEmpty()) {
 				return null;
 			}
 			return new CandidateProfile(version, facts, searchTerms, exclude, experience, payFloor, locations,
-					thresholds, keywordScoring, signature, ats);
+					thresholds, keywordScoring, signature, ats, availability);
+		}
+
+		/**
+		 * The required availability phrase, stripped: one line of at most
+		 * {@value CandidateProfile#MAX_AVAILABILITY_LENGTH} characters, with no pay or CTC wording and no braces (every
+		 * application email must contain it, and its checks refuse both).
+		 */
+		private String availability(String value) {
+			String phrase = text(value, "availability");
+			if (phrase == null) {
+				return null;
+			}
+			if (phrase.length() > CandidateProfile.MAX_AVAILABILITY_LENGTH) {
+				problems.add("key 'availability' has " + phrase.length() + " characters; at most "
+						+ CandidateProfile.MAX_AVAILABILITY_LENGTH + " are allowed");
+			}
+			if (phrase.contains("\n") || phrase.contains("\r")) {
+				problems.add("key 'availability' must be one line");
+			}
+			if (PAY_FIGURE.matcher(phrase).find()) {
+				problems.add("key 'availability' must not contain pay or CTC wording (every email says it)");
+			}
+			if (phrase.contains("{") || phrase.contains("}")) {
+				problems.add("key 'availability' must not contain { or } (they mark the email's placeholders)");
+			}
+			return phrase;
 		}
 
 		/**
@@ -377,9 +405,21 @@ final class CandidateProfileLoader {
 					problems.add("key 'locations.remote' must be 'any', not '" + locations.remote() + "'");
 				}
 			}
+			String baseCity = text(locations.baseCity(), "locations.base_city");
+			if (baseCity != null) {
+				baseCity = baseCity.replaceAll("\\s+", " ");
+				if (Places.notACity(baseCity)) {
+					problems.add("key 'locations.base_city' must be a city, not a country, region or state ('" + baseCity
+							+ "')");
+				}
+				else if (!Places.isOneCity(baseCity)) {
+					problems.add("key 'locations.base_city' must be one city, e.g. Kochi, with no commas, slashes, bars,"
+							+ " semicolons, brackets or work-mode words such as remote or hybrid ('" + baseCity + "')");
+				}
+			}
 			List<String> onsiteHybrid = strings(locations.onsiteHybrid(), "locations.onsite_hybrid");
 			Map<String, String> geoIds = linkedinGeoIds(locations.linkedinGeoIds(), onsiteHybrid);
-			return remote == null ? null : new Locations(remote, onsiteHybrid, geoIds);
+			return remote == null || baseCity == null ? null : new Locations(remote, onsiteHybrid, geoIds, baseCity);
 		}
 
 		/**

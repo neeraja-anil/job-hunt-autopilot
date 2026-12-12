@@ -36,6 +36,9 @@ class DraftTemplateTest {
 		assertThat(template.body()).isEqualTo(body.group(1));
 	}
 
+	/** The test profile's {@code availability}. */
+	private static final String AVAILABILITY = "can join immediately";
+
 	@Test
 	void fillsOnlyTheKnownPlaceholdersInOnePass() {
 		Map<String, String> values = new HashMap<>(Map.of("company", "Acme {first_name}", "first_name", "Anu",
@@ -53,7 +56,7 @@ class DraftTemplateTest {
 		String subject = Placeholders.fill(template.subject(), values);
 		String body = Placeholders.fill(template.body(), values).stripTrailing();
 
-		assertThat(DraftChecks.problems(subject, body)).isEmpty();
+		assertThat(DraftChecks.problems(subject, body, AVAILABILITY)).isEmpty();
 		assertThat(subject).isEqualTo("Java Developer at Acme: Java/Spring Boot engineer, 3+ yrs, can join immediately");
 		assertThat(body).startsWith("Hi Anu,\n\nI came across the Java Developer opening at Acme (posted on Himalayas)")
 			.contains("- You're looking for Kafka: Apache Kafka and MQTT messaging.\n")
@@ -76,14 +79,37 @@ class DraftTemplateTest {
 		ApplicationEmailTemplate broken = ApplicationEmailTemplate.parse("Subject: {role_title}\n\nHi {first_name}, bye.");
 
 		assertThat(DraftChecks.problems(Placeholders.fill(broken.subject(), values()),
-				Placeholders.fill(broken.body(), values()))).containsExactly("the body does not say \"can join immediately\"");
+				Placeholders.fill(broken.body(), values()), AVAILABILITY))
+			.containsExactly("the body does not say \"can join immediately\"");
+	}
+
+	/** Story 23's "Availability" rows: the phrase is the profile's, matched ignoring case and quoted when missing. */
+	@Test
+	void theAvailabilityPhraseIsTheProfiles() {
+		String phrase = "can join in 30 days";
+
+		assertThat(DraftChecks.problems("Role", "Hi, I am based in Pune and Can Join in 30 Days.", phrase)).isEmpty();
+		assertThat(DraftChecks.problems("Role", "Hi, I am based in Pune and can join immediately.", phrase))
+			.containsExactly("the body does not say \"can join in 30 days\"");
+		assertThat(DraftChecks.problems("Role", null, phrase))
+			.containsExactly("the body does not say \"can join in 30 days\"");
+	}
+
+	@Test
+	void theAvailabilityPhraseMayBeWrappedOrDoubleSpaced() {
+		assertThat(DraftChecks.problems("Role", "I'm based in Pune and can join\nin  30\r\n days.", "can join in 30 days"))
+			.isEmpty();
+		assertThat(DraftChecks.problems("Role", "I can join in 30 days.", "can  join\tin 30 days")).isEmpty();
+		assertThat(DraftChecks.says("I can join in 3 0 days.", "can join in 30 days")).isFalse();
 	}
 
 	@Test
 	void payWordsAndUnfilledPlaceholdersFail() {
-		assertThat(DraftChecks.problems("Role at Salary Labs", "I can join immediately. CTC 9 LPA, ₹, {match_point_2}"))
+		assertThat(DraftChecks.problems("Role at Salary Labs", "I can join immediately. CTC 9 LPA, ₹, {match_point_2}",
+				AVAILABILITY))
 			.containsExactly("it mentions pay (Salary, CTC, LPA, ₹)", "placeholders left unfilled: {match_point_2}");
-		assertThat(DraftChecks.problems("Hi", "Hi Kalpana, I can join immediately.")).as("whole words only").isEmpty();
+		assertThat(DraftChecks.problems("Hi", "Hi Kalpana, I can join immediately.", AVAILABILITY)).as("whole words only")
+			.isEmpty();
 	}
 
 	@Test

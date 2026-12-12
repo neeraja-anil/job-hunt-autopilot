@@ -104,6 +104,13 @@ pay_floor_lpa: 7
 locations:
   # Remote roles in any country; restrictions that exclude India are rejected.
   remote: any
+  # Required. The city you live in: one city, not a state or country, with no commas or work-mode words. An on-site
+  # posting there gets "happy to work from the <base city> office" in its email draft, a hybrid one "happy to work
+  # hybrid from <base city>"; an on-site posting elsewhere gets "open to relocating to <city>". Matched with the usual
+  # aliases (Kochi also matches Cochin, Ernakulam, Infopark and Kakkanad; Bengaluru matches Bangalore) and named as
+  # you spell it here. Also list it (or a place that covers it) in onsite_hybrid below, or on-site and hybrid postings
+  # there are dropped before drafting.
+  base_city: Kochi
   # On-site or hybrid roles only in these places.
   onsite_hybrid:
     - Kochi
@@ -113,6 +120,11 @@ locations:
   linkedin_geo_ids:
     Kochi: 100100512
     Bangalore: 105214831
+
+# Required. When you can join, as every application email says it: a draft whose body does not contain this phrase
+# (ignoring case) fails its checks, so keep config/templates/application-email.txt saying it word for word (the app
+# refuses to start when it does not). One line, at most 80 characters, no pay wording (salary, CTC, LPA, ₹), no { or }.
+availability: can join immediately
 
 # Scores run 0-100. prelim: title, company and location only. full: from a full description.
 thresholds:

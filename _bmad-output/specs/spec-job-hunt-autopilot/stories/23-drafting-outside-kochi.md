@@ -3,7 +3,7 @@ title: 'Drafting outside Kochi'
 type: 'feature'
 created: '2026-12-12'
 baseline_commit: 'b69b6edad674730b32586d0e119a9ae8e48bc78f'
-status: 'in-progress'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
@@ -57,12 +57,12 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] profile record, YAML shape, loader -- add and validate `locations.base_city` and `availability`.
-- [ ] `LocationLines`, `FreeEngine`, `ClaudeEngine` -- base city from the profile.
-- [ ] `DraftChecks`, `DraftingService` -- availability phrase from the profile.
-- [ ] tests -- every matrix row; loader rejections.
-- [ ] example profile, test profile, owner's profile -- add the keys.
-- [ ] `README.md`, `deferred-work.md` -- document; drop the limitation; mark the entry resolved.
+- [x] profile record, YAML shape, loader -- add and validate `locations.base_city` and `availability`.
+- [x] `LocationLines`, `FreeEngine`, `ClaudeEngine` -- base city from the profile.
+- [x] `DraftChecks`, `DraftingService` -- availability phrase from the profile.
+- [x] tests -- every matrix row; loader rejections.
+- [x] example profile, test profile, owner's profile -- add the keys.
+- [x] `README.md`, `deferred-work.md` -- document; drop the limitation; mark the entry resolved.
 
 **Acceptance Criteria:**
 - Given the owner's profile with the two keys added, when the app is rebuilt, then it starts and drafts as before.
@@ -70,9 +70,36 @@ context:
 
 ## Implementation Notes
 
+- **No module cycle:** the not-a-city list (countries, regions, states) and the place normalization moved from `LocationLines` into a new public `profile.Places` (`notACity`, `words`), which the loader's `locations.base_city` check and `LocationLines` both use, so the two cannot disagree. `drafting` already depends on `profile`.
+- **Schema:** `CandidateProfile` gains `availability` (last component; the shorter convenience constructors take it too) and `Locations` gains `baseCity` (last component; the no-geoId constructor is now `(remote, onsiteHybrid, baseCity)`). Both are validated by the loader: `locations.base_city` non-blank and not `Places.notACity`; `availability` non-blank, one line, at most 80 characters, no pay wording (the loader's existing `PAY_FIGURE` pattern, as for `signature`, a superset of salary/CTC/LPA/₹) and no braces. Values are stripped.
+- **Lines:** `LocationLines.office(city)` builds "happy to work from the <city> office"; `line`/`allowed` take the base city, matched as a whole phrase through the same alias canonicalization as before. Every other rule is unchanged.
+- **Checks:** `DraftChecks.problems(subject, body, availability)`; case-insensitive contains, failure message quotes the profile's spelling. Referral checks untouched.
+- **Tests:** matrix rows in `LocationLinesTest` (same as today, other base, other base with a Kochi job, alias), `FreeEngineTest`/`ClaudeEngineTest` (both engines use the base city; Claude's office line is rejected for a Pune-based profile), `DraftTemplateTest` (availability passes/fails quoting the phrase), `CandidateProfileLoaderTest` (Kerala, India, Delhi NCR, punctuation, blank or missing base city; blank, missing, CTC, salary, LPA, ₹, braces, 81 characters, two-line availability; a Kerala base fails a Spring context start naming the key). No IT runs drafting with a non-Kochi profile: the service only forwards `profile.availability()` and the engines' base city, covered by the unit tests.
+
+- **Review fixes (pass 1):** startup fails when the application-email template's body does not say `availability` (`ApplicationEmailTemplate.load(dir, availability)` from `TemplateConfig`, naming both files; `TemplateConfigTest`, plus a test that the example profile and template agree); the availability comparison (`DraftChecks.says`) ignores case and collapses whitespace runs on both sides, so a wrapped phrase passes; `locations.base_city` must be one city (no commas, slashes, bars, semicolons, brackets, spaced dashes or work-mode words; `Places.isOneCity`, the patterns moved from `LocationLines`) and its inner spaces are collapsed; a hybrid posting in the base city reads "happy to work hybrid from <base city>" even when only a state covers it in `onsite_hybrid` (also allowed for Claude); README rewrapped and says to edit "based in Kochi" and the subject's phrase, and to cover the base city in `onsite_hybrid`.
+
 ## Spec Change Log
 
 ## Review Triage Log
+
+| # | Layer | Finding | Verdict | Evidence | Route |
+|---|-------|---------|---------|----------|-------|
+| 1 | blind + edge | Profile `availability` and the email template can disagree; the app starts and every draft fails 3 times into Needs attention | medium | no startup check; the template is fixed between attempts | patch (fail startup naming both files) |
+| 2 | blind | Example template still says "based in Kochi" and "can join immediately" in the subject | medium | `application-email.example.txt` lines 1 and 11 | patch (README setup step says to edit both); placeholders deferred |
+| 3 | blind + edge | `base_city` accepts several parts ("Kochi, Kerala", "Kerala, India") and runs of spaces | medium | `Places.notACity` checks the whole string; "kochi kerala" never matches "Infopark, Kakkanad" | patch (reject separators and work-mode words; collapse spaces) |
+| 4 | blind + edge | A hybrid posting in the base city says "open to relocating to" it when the base is not a listed hybrid city | medium | only the ONSITE branch checks `baseCity` | patch (hybrid from the base city before relocating) |
+| 5 | blind | Base city not covered by `onsite_hybrid` drops its on-site postings before drafting | low | prefilter rule; one doc sentence | patch (README + YAML comment) |
+| 6 | blind | Alias tables duplicated between `LocationLines` and `Prefilter` and already differ | medium | pre-existing duplication, not caused by this story | defer |
+| 7 | blind + edge | Availability check does not normalize whitespace (a wrapped phrase fails) | medium | plain `contains` | patch (collapse whitespace both sides) |
+| 8 | blind + edge | One-line check misses U+2028/U+2029/U+0085 | low | unlikely in YAML; fix adds a guard | reject |
+| 9 | blind | README formatting: stray space nests the signature paragraph in a bullet; a long line | low | text as quoted | patch |
+| 10 | blind | `ClaudeEngineTest` asserts `doesNotContain("office")` (fragile) | low | breaks on "in-office" text | patch (assert the exact line) |
+| 11 | blind | Test helpers borrowed across test classes; `LocationLines` asserted in `ClaudeEngineTest` | low | test organisation only | reject |
+| 12 | blind + verify | No service-level test drafts with a non-default availability | medium | filed disposition defer; needs a second Spring context | defer |
+| 13 | blind + edge | Records only null-check the new fields; blank availability would skip the check | low | the loader rejects blank; only direct construction (tests) could pass "" | reject |
+| 14 | blind | Deferred entry marked resolved though Kochi assumptions remain (template, aliases) | low | true | patch (new deferred entry) |
+| 15 | edge | `base_city` with braces or pay words | low | unlikely; covered in part by #3 | reject |
+| 16 | edge | Pay word after an underscore passes the loader but fails the draft check | low | unlikely | reject |
 
 ## Verification
 

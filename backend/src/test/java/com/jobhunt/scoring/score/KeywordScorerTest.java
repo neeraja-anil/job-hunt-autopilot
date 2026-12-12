@@ -277,7 +277,7 @@ class KeywordScorerTest {
 	private static CandidateProfile withKeywordScoring(KeywordScoring keywordScoring) {
 		return new CandidateProfile(PROFILE.version(), PROFILE.facts(), PROFILE.searchTerms(), PROFILE.exclude(),
 				PROFILE.experienceYears(), PROFILE.payFloorLpa(), PROFILE.locations(), PROFILE.thresholds(),
-				keywordScoring);
+				keywordScoring, PROFILE.availability());
 	}
 
 }
