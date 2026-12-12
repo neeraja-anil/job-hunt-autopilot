@@ -51,3 +51,6 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-generic-public-repo.md`
   summary: No automated check that Compose's `JOBHUNT_TEMPLATES_DIR` and the `./config` mount reach the templates directory.
   evidence: Generic-repo review finding 16; every Spring test overrides `jobhunt.templates.dir`, so only a manual `docker compose up` exercises the wiring (it fails loudly at startup).
+- source_spec: `_bmad-output/specs/spec-job-hunt-autopilot/stories/21-posting-cards-score-badges-quick-actions.md`
+  summary: Add a service-level test that score bands follow a non-default profile threshold (e.g. full 70 makes 85 borderline) through `InboxPostingsService`, not only `ScoreBand.of`.
+  evidence: Story 21 review finding 11; `MorningViewIT` runs on the 60/40 test profile, so a hard-coded `Thresholds(40, 60)` in the service would pass every test.

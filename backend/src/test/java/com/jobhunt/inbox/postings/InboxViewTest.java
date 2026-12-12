@@ -57,7 +57,7 @@ class InboxViewTest {
 		InboxPosting ist = posting(70, 3);
 		InboxPosting utcNewer = new InboxPosting(UUID.randomUUID(), "t", "c", "l", WorkMode.REMOTE, null, null,
 				NOW.minus(Duration.ofHours(1)).atOffset(ZoneOffset.UTC), Stage.SCORED, null, 70, ScoreKind.FULL,
-				ScoringEngine.CLAUDE, "s", false, false, null, null, List.of(), 0, false);
+				ScoringEngine.CLAUDE, ScoreBand.BORDERLINE, "s", false, false, null, null, List.of(), 0, false);
 
 		assertThat(List.of(ist, utcNewer).stream().sorted(InboxView.ORDER).toList()).containsExactly(utcNewer, ist);
 	}
@@ -66,7 +66,7 @@ class InboxViewTest {
 		OffsetDateTime firstSeen = NOW.minus(Duration.ofHours(hoursAgo)).atOffset(ZoneOffset.ofHoursMinutes(5, 30));
 		return new InboxPosting(UUID.randomUUID(), "Java Developer", "Nuvento", "Kochi", WorkMode.HYBRID, null, null,
 				firstSeen, Stage.SCORED, null, score, score == null ? null : ScoreKind.FULL,
-				score == null ? null : ScoringEngine.KEYWORD, null, false, false, null, null, List.of(), 0, false);
+				score == null ? null : ScoringEngine.KEYWORD, null, null, false, false, null, null, List.of(), 0, false);
 	}
 
 }

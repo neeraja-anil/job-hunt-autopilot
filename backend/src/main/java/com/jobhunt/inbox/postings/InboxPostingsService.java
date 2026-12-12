@@ -26,6 +26,8 @@ import com.jobhunt.drafting.ReferralDraftQueries;
 import com.jobhunt.pipeline.RunHistory;
 import com.jobhunt.pipeline.RunSummary;
 import com.jobhunt.platform.Ist;
+import com.jobhunt.profile.CandidateProfile;
+import com.jobhunt.profile.CandidateProfile.Thresholds;
 import com.jobhunt.scoring.PostingScore;
 import com.jobhunt.scoring.ScoreQueries;
 import com.jobhunt.sourcing.DropReason;
@@ -44,7 +46,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Composes the morning view from {@link PostingQueries}, {@link ScoreQueries}, {@link ContactQueries},
- * {@link DraftQueries}, {@link ReferralDraftQueries}, {@link Applications} and {@link RunHistory} (AD-18).
+ * {@link DraftQueries}, {@link ReferralDraftQueries}, {@link Applications} and {@link RunHistory} (AD-18), with each
+ * score's band from the {@link CandidateProfile}'s thresholds.
  * Query-only: every read of one request comes from one snapshot, so a posting's stage, score and credits agree.
  */
 @Service
@@ -71,11 +74,13 @@ class InboxPostingsService {
 
 	private final RunHistory runs;
 
+	private final Thresholds thresholds;
+
 	private final Clock clock;
 
 	InboxPostingsService(PostingQueries postings, ScoreQueries scores, ContactQueries contacts,
 			Applications applications, DraftQueries drafts, ReferralDraftQueries referralDrafts, RunHistory runs,
-			Clock clock) {
+			CandidateProfile profile, Clock clock) {
 		this.postings = postings;
 		this.scores = scores;
 		this.contacts = contacts;
@@ -83,6 +88,7 @@ class InboxPostingsService {
 		this.drafts = drafts;
 		this.referralDrafts = referralDrafts;
 		this.runs = runs;
+		this.thresholds = profile.thresholds();
 		this.clock = clock;
 	}
 
@@ -102,7 +108,7 @@ class InboxPostingsService {
 		Map<UUID, ContactSummary> contacted = contacts.summaries(ids);
 		List<InboxPosting> listed = found.stream()
 			.map(posting -> posting(posting, scored.get(posting.id()), credits.getOrDefault(posting.id(), List.of()),
-					contacted.getOrDefault(posting.id(), ContactSummary.NONE)))
+					contacted.getOrDefault(posting.id(), ContactSummary.NONE), thresholds))
 			.sorted(InboxView.ORDER)
 			.limit(MAX_RESULTS)
 			.toList();
@@ -146,7 +152,7 @@ class InboxPostingsService {
 		List<InboxPosting> listed = page.postings()
 			.stream()
 			.map(posting -> posting(posting, scored.get(posting.id()), credits.getOrDefault(posting.id(), List.of()),
-					contacted.getOrDefault(posting.id(), ContactSummary.NONE)))
+					contacted.getOrDefault(posting.id(), ContactSummary.NONE), thresholds))
 			.toList();
 		return Optional.of(new AllPostings(listed, page.total(), postings.creditedSourceNames(), runStartedAt));
 	}
@@ -167,7 +173,7 @@ class InboxPostingsService {
 			.stream()
 			.map(link -> new InboxPeopleSearchLink(link.label(), link.url()))
 			.toList() : List.of();
-		return new InboxPostingDetail(posting(posting, score, credits, summary),
+		return new InboxPostingDetail(posting(posting, score, credits, summary, thresholds),
 				score == null ? List.of() : score.insights(), score == null ? null : score.experienceFit(),
 				found.description(), posting.applyUrl(), ist(posting.restoredAt()),
 				contacted.contacts().stream().map(InboxPostingsService::contact).toList(), links,
@@ -214,12 +220,14 @@ class InboxPostingsService {
 	}
 
 	static InboxPosting posting(PostingView posting, PostingScore score, List<PostingCredit> credits,
-			ContactSummary contacts) {
+			ContactSummary contacts, Thresholds thresholds) {
 		boolean scored = score != null && score.score() != null;
 		return new InboxPosting(posting.id(), posting.title(), posting.company(), posting.location(),
 				posting.workMode(), posting.salaryText(), ist(posting.postedAt()), ist(posting.firstSeenAt()),
 				posting.stage(), posting.dropReason(), scored ? score.score() : null, scored ? score.kind() : null,
-				scored ? score.engine() : null, score == null ? null : score.summary(),
+				scored ? score.engine() : null,
+				scored ? ScoreBand.of(score.kind(), score.score(), score.disqualifier() != null, thresholds) : null,
+				score == null ? null : score.summary(),
 				posting.stage() == Stage.NEW && posting.restoredAt() != null, score != null && score.userRestored(),
 				score == null ? null : score.disqualifier(), score == null ? null : score.prefilterRule(),
 				credits.stream().map(credit -> new InboxCredit(credit.sourceName(), credit.sourceUrl(), credit.site())).toList(),

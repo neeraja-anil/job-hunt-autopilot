@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { AddPosting } from './AddPosting'
 import { AllJobs } from './AllJobs'
 import { type AllJobsFilters, parseJobFilters } from './allJobsFilters'
@@ -13,7 +13,7 @@ import { SearchChecklist } from './SearchChecklist'
 import { type NavItem, Sidebar } from './Sidebar'
 import { SummaryStrip } from './SummaryStrip'
 import { Tracker } from './Tracker'
-import { useCounts } from './useCounts'
+import { RefreshCountsContext, useCounts } from './useCounts'
 import { WatchList } from './WatchList'
 import type { components } from './api/schema'
 
@@ -93,8 +93,11 @@ function App() {
   // Bumped by every nav click, so a nav link always opens its view afresh (the Tracker's filters reset), even when
   // it is the view already shown.
   const [navSeq, setNavSeq] = useState(0)
-  // The sidebar counts reload on every route change.
-  const counts = useCounts(JSON.stringify(route))
+  // Bumped by a saved posting action (Track, Dismiss, Restore), which changes the counts without a route change.
+  const [countsSeq, setCountsSeq] = useState(0)
+  const refreshCounts = useCallback(() => setCountsSeq((seq) => seq + 1), [])
+  // The sidebar counts reload on every route change and after every saved posting action.
+  const counts = useCounts(JSON.stringify([route, countsSeq]))
 
   useEffect(() => {
     let cancelled = false
@@ -131,48 +134,50 @@ function App() {
           ? route.page
           : null
   return (
-    <div className="shell">
-      <Sidebar current={current} counts={counts} onNavigate={() => setNavSeq((seq) => seq + 1)} />
-      <main>
-        {state.kind === 'error' && (
-          <p role="alert" className="down">
-            Backend unreachable: {state.message}
-          </p>
-        )}
-        {route.page === 'list' && route.view === 'today' && <SummaryStrip key={navSeq} counts={counts} />}
-        {route.page === 'list' && <PostingList key={route.view} view={route.view} />}
-        {route.page === 'all' && <AllJobs key={navSeq} filters={route.filters} />}
-        {route.page === 'links' && <SearchChecklist />}
-        {route.page === 'posting' && <PostingDetail key={route.id} id={route.id} />}
-        {route.page === 'add' && <AddPosting />}
-        {route.page === 'tracker' && <Tracker key={navSeq} reply={route.reply} />}
-        {route.page === 'application' && <ApplicationDetail key={route.id} id={route.id} fromReply={route.reply} />}
-        {route.page === 'resumes' && <Resumes />}
-        {route.page === 'ats' && <AtsScanner />}
-        {route.page === 'watchlist' && <WatchList />}
-        {route.page === 'unknown' && (
-          <p role="alert" className="down">
-            Page not found. <a href="#/">Back to Today</a>
-          </p>
-        )}
-        {route.page === 'runs' && (
-          <>
-            <RunHealth />
-            {state.kind === 'loading' && <p>Checking status…</p>}
-            {state.kind === 'ready' && (
-              <dl aria-label="Platform status" className="platform-status">
-                <dt>Database</dt>
-                <dd className={state.status.database === 'UP' ? 'up' : 'down'} data-testid="database-status">
-                  {state.status.database}
-                </dd>
-                <dt>Profile</dt>
-                <dd data-testid="profile">{state.status.profile}</dd>
-              </dl>
-            )}
-          </>
-        )}
-      </main>
-    </div>
+    <RefreshCountsContext value={refreshCounts}>
+      <div className="shell">
+        <Sidebar current={current} counts={counts} onNavigate={() => setNavSeq((seq) => seq + 1)} />
+        <main>
+          {state.kind === 'error' && (
+            <p role="alert" className="down">
+              Backend unreachable: {state.message}
+            </p>
+          )}
+          {route.page === 'list' && route.view === 'today' && <SummaryStrip key={navSeq} counts={counts} />}
+          {route.page === 'list' && <PostingList key={route.view} view={route.view} />}
+          {route.page === 'all' && <AllJobs key={navSeq} filters={route.filters} />}
+          {route.page === 'links' && <SearchChecklist />}
+          {route.page === 'posting' && <PostingDetail key={route.id} id={route.id} />}
+          {route.page === 'add' && <AddPosting />}
+          {route.page === 'tracker' && <Tracker key={navSeq} reply={route.reply} />}
+          {route.page === 'application' && <ApplicationDetail key={route.id} id={route.id} fromReply={route.reply} />}
+          {route.page === 'resumes' && <Resumes />}
+          {route.page === 'ats' && <AtsScanner />}
+          {route.page === 'watchlist' && <WatchList />}
+          {route.page === 'unknown' && (
+            <p role="alert" className="down">
+              Page not found. <a href="#/">Back to Today</a>
+            </p>
+          )}
+          {route.page === 'runs' && (
+            <>
+              <RunHealth />
+              {state.kind === 'loading' && <p>Checking status…</p>}
+              {state.kind === 'ready' && (
+                <dl aria-label="Platform status" className="platform-status">
+                  <dt>Database</dt>
+                  <dd className={state.status.database === 'UP' ? 'up' : 'down'} data-testid="database-status">
+                    {state.status.database}
+                  </dd>
+                  <dt>Profile</dt>
+                  <dd data-testid="profile">{state.status.profile}</dd>
+                </dl>
+              )}
+            </>
+          )}
+        </main>
+      </div>
+    </RefreshCountsContext>
   )
 }
 

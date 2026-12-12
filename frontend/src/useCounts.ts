@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import { api } from './api/client'
 import { terminalStatus } from './format'
 
@@ -21,7 +21,8 @@ async function applications(reply: boolean): Promise<number | undefined> {
 
 /**
  * Loads the sidebar counts (CAP-16): Today and Last 7 days count the inbox's qualifying postings, Tracker the open
- * applications, Got reply the replied ones. Reloads whenever `reloadKey` changes (every route change and nav click),
+ * applications, Got reply the replied ones. Reloads whenever `reloadKey` changes (every route change and nav click,
+ * and every saved posting action through {@link RefreshCountsContext}),
  * keeping the previous counts until the new ones arrive; each count loads on its own, so one failing hides only
  * itself.
  */
@@ -47,4 +48,15 @@ export function useCounts(reloadKey: unknown): Counts {
   }, [reloadKey])
 
   return counts
+}
+
+/**
+ * Reloads the sidebar counts after an in-page change (a Track, Dismiss or Restore saved), which no route change
+ * follows. Provided by the shell; outside it (a component rendered alone) it does nothing.
+ */
+export const RefreshCountsContext = createContext<() => void>(() => {})
+
+/** The shell's counts reload, for actions that change what the counts count. */
+export function useRefreshCounts(): () => void {
+  return useContext(RefreshCountsContext)
 }

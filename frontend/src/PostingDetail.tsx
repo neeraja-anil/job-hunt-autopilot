@@ -11,7 +11,6 @@ import {
   formatDate,
   formatIst,
   problemText,
-  qualifying,
   safeHref,
   STAGE_LABELS,
 } from './format'
@@ -106,9 +105,9 @@ type State =
 /**
  * A posting's detail page: the list fields plus insights, experience fit, the ATS match of a resume version, hiring
  * contacts, the application email draft with Open in Gmail, referrals (LinkedIn searches, the people picked, their
- * notes and messages), description, Apply, stage and drop reason. A qualifying posting offers "Mark as applied" (recording the latest resume version, which the
- * tracker can change); once it has an application, the page says
- * "Applied <date> · <status>" with a link to it in the tracker.
+ * notes and messages), description, Apply, stage and drop reason, with the list's quick actions (Open job, Track with
+ * Undo, Dismiss or Restore). Track records the latest resume version, which the tracker can change; once the posting
+ * has an application, the page says "Applied <date> · <status>" with a link to it in the tracker.
  */
 export function PostingDetail({ id }: { id: string }) {
   const [state, setState] = useState<State>({ kind: 'loading' })
@@ -146,29 +145,7 @@ export function PostingDetail({ id }: { id: string }) {
     return () => window.clearInterval(timer)
   }, [polling, load])
 
-  const [applyNotice, setApplyNotice] = useState<Notice | null>(null)
-  const [marking, setMarking] = useState(false)
-
-  async function markApplied(postingId: string) {
-    setMarking(true)
-    try {
-      const result = await api.POST('/api/tracking/postings/{postingId}/applications', {
-        params: { path: { postingId } },
-      })
-      const status = result.response.status
-      if (result.data) {
-        const resume = result.data.resume ? ` with resume “${result.data.resume.label}”` : ' with no resume recorded'
-        setApplyNotice({ tone: 'ok', text: `Marked as applied${resume}; it is in the tracker.` })
-      } else setApplyNotice({ tone: status === 409 ? 'warn' : 'error', text: problemText(result.error, status) })
-    } catch (err: unknown) {
-      setApplyNotice({ tone: 'error', text: `Could not mark as applied: ${String(err)}` })
-    } finally {
-      setMarking(false)
-      load()
-    }
-  }
-
-  const { notice, busy, dismiss, restore } = usePostingActions(
+  const actions = usePostingActions(
     useCallback(() => {
       setNow(Date.now())
       load()
@@ -197,8 +174,7 @@ export function PostingDetail({ id }: { id: string }) {
   return (
     <article className="posting-detail" aria-label={posting.title}>
       <PostingSummary posting={posting} linkTitle={false} />
-      <NoticeLine notice={notice} />
-      <NoticeLine notice={applyNotice} />
+      <NoticeLine notice={actions.notice} />
       {detail.application && (
         <p className="applied" data-testid="applied">
           Applied {formatDate(detail.application.appliedAt)} ·{' '}
@@ -212,17 +188,7 @@ export function PostingDetail({ id }: { id: string }) {
             Apply
           </a>
         )}
-        {qualifying(posting.stage) && !detail.application && (
-          <button type="button" onClick={() => void markApplied(posting.id)} disabled={marking}>
-            Mark as applied
-          </button>
-        )}
-        <PostingActions
-          posting={posting}
-          busy={busy.has(posting.id)}
-          onDismiss={() => void dismiss(posting)}
-          onRestore={() => void restore(posting)}
-        />
+        <PostingActions posting={posting} actions={actions} trackable={!detail.application} />
       </div>
       <dl aria-label="Pipeline">
         <dt>Stage</dt>

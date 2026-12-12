@@ -26,8 +26,8 @@ import org.springframework.modulith.core.Violations;
 class ModularityTests {
 
 	/**
-	 * The spine's module graph plus {@code ats} (story 18): module → allowed dependencies (platform is shared and
-	 * implicitly allowed).
+	 * The spine's module graph plus {@code ats} (story 18) and {@code inbox} → {@code profile} (story 21: score bands
+	 * read the profile's thresholds): module → allowed dependencies (platform is shared and implicitly allowed).
 	 */
 	private static final Map<String, Set<String>> SPINE_GRAPH = Map.ofEntries( //
 			Map.entry("platform", Set.<String>of()), //
@@ -39,7 +39,7 @@ class ModularityTests {
 			Map.entry("drafting", Set.of("sourcing", "contacts", "profile")), //
 			Map.entry("tracking", Set.of("sourcing", "drafting", "contacts", "resumes")), //
 			Map.entry("pipeline", Set.of("sourcing", "scoring", "contacts", "drafting")), //
-			Map.entry("inbox", Set.of("sourcing", "scoring", "contacts", "drafting", "tracking", "pipeline")), //
+			Map.entry("inbox", Set.of("sourcing", "scoring", "contacts", "drafting", "tracking", "pipeline", "profile")), //
 			Map.entry("ats", Set.of("sourcing", "profile", "resumes")));
 
 	private static final ApplicationModules MODULES = ApplicationModules.of(JobHuntApplication.class);

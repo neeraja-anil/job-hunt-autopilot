@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from './api/client'
 import type { components, paths } from './api/schema'
 import { formatIst, qualifying } from './format'
-import { type Notice, usePostingActions } from './postingActions'
+import { jobHref, type Notice, usePostingActions } from './postingActions'
 import { PostingSummary } from './PostingSummary'
 
 type Postings = components['schemas']['InboxPostings']
@@ -44,7 +44,10 @@ export function NoticeLine({ notice }: { notice: Notice | null }) {
   )
 }
 
-/** One morning-view list: Today, Last 7 days, Below threshold or Dismissed, with Dismiss or Restore per posting. */
+/**
+ * One morning-view list: Today, Last 7 days, Below threshold or Dismissed, with each posting's quick actions (Open job,
+ * Track and Dismiss, or Restore).
+ */
 export function PostingList({ view }: { view: View }) {
   const [state, setState] = useState<State>({ kind: 'loading' })
   const requested = useRef(0)
@@ -74,7 +77,8 @@ export function PostingList({ view }: { view: View }) {
     return () => document.removeEventListener('visibilitychange', onVisibilityChange)
   }, [load])
 
-  const { notice, busy, dismiss, restore } = usePostingActions(load)
+  const actions = usePostingActions(load)
+  const { notice } = actions
   const { heading, intro, empty } = VIEWS[view]
 
   return (
@@ -107,12 +111,7 @@ export function PostingList({ view }: { view: View }) {
           {state.postings.postings.map((posting) => (
             <li key={posting.id}>
               <PostingSummary posting={posting} linkTitle />
-              <PostingActions
-                posting={posting}
-                busy={busy.has(posting.id)}
-                onDismiss={() => void dismiss(posting)}
-                onRestore={() => void restore(posting)}
-              />
+              <PostingActions posting={posting} actions={actions} />
             </li>
           ))}
         </ul>
@@ -121,45 +120,95 @@ export function PostingList({ view }: { view: View }) {
   )
 }
 
-/** Dismiss for a qualifying posting, Restore for a dropped one, nothing otherwise. */
+export type PostingActionsState = ReturnType<typeof usePostingActions>
+
+/**
+ * A posting's quick actions (CAP-17): Open job (its first http(s) source URL, in a new tab) when it has one; Track and
+ * Dismiss for a qualifying posting, Track only when `trackable` (not on one with an application); Restore for a
+ * dropped one. While a Track waits out its Undo window, it reads "Marking as applied… Undo" and Dismiss is disabled.
+ * Focus follows the swap: clicking Track moves it to Undo, and Undo moves it back to Track, so it never falls to the
+ * page.
+ */
 export function PostingActions({
   posting,
-  busy,
-  onDismiss,
-  onRestore,
+  actions,
+  trackable = true,
 }: {
   posting: Posting
-  busy: boolean
-  onDismiss: () => void
-  onRestore: () => void
+  actions: PostingActionsState
+  trackable?: boolean
 }) {
-  if (qualifying(posting.stage)) {
-    return (
-      <div className="posting-actions">
+  const href = jobHref(posting)
+  const busy = actions.busy.has(posting.id)
+  const waiting = actions.tracking.has(posting.id)
+  const job = `${posting.title} at ${posting.company}`
+  const trackButton = useRef<HTMLButtonElement>(null)
+  const undoButton = useRef<HTMLButtonElement>(null)
+  // The button to focus once the swap the user just made has rendered.
+  const focusNext = useRef<'undo' | 'track' | null>(null)
+  useEffect(() => {
+    const target =
+      focusNext.current === 'undo' && waiting ? undoButton : focusNext.current === 'track' && !waiting ? trackButton : null
+    if (!target) return
+    focusNext.current = null
+    target.current?.focus()
+  }, [waiting])
+  const open = qualifying(posting.stage)
+  const dropped = posting.stage === 'DROPPED'
+  if (!href && !open && !dropped) return null
+  return (
+    <div className="posting-actions">
+      {href && (
+        <a className="open-job" href={href} target="_blank" rel="noopener noreferrer" aria-label={`Open job ${job}`}>
+          Open job
+        </a>
+      )}
+      {open &&
+        trackable &&
+        (waiting ? (
+          <span className="tracking" data-testid="tracking">
+            <span role="status">Marking as applied…</span>{' '}
+            <button
+              ref={undoButton}
+              type="button"
+              onClick={() => {
+                focusNext.current = 'track'
+                actions.undoTrack(posting)
+              }}
+              aria-label={`Undo tracking ${job}`}
+            >
+              Undo
+            </button>
+          </span>
+        ) : (
+          <button
+            ref={trackButton}
+            type="button"
+            onClick={() => {
+              focusNext.current = 'undo'
+              actions.track(posting)
+            }}
+            disabled={busy}
+            aria-label={`Track ${job}`}
+          >
+            Track
+          </button>
+        ))}
+      {open && (
         <button
           type="button"
-          onClick={onDismiss}
-          disabled={busy}
-          aria-label={`Dismiss ${posting.title} at ${posting.company}`}
+          onClick={() => void actions.dismiss(posting)}
+          disabled={busy || waiting}
+          aria-label={`Dismiss ${job}`}
         >
           Dismiss
         </button>
-      </div>
-    )
-  }
-  if (posting.stage === 'DROPPED') {
-    return (
-      <div className="posting-actions">
-        <button
-          type="button"
-          onClick={onRestore}
-          disabled={busy}
-          aria-label={`Restore ${posting.title} at ${posting.company}`}
-        >
+      )}
+      {dropped && (
+        <button type="button" onClick={() => void actions.restore(posting)} disabled={busy} aria-label={`Restore ${job}`}>
           Restore
         </button>
-      </div>
-    )
-  }
-  return null
+      )}
+    </div>
+  )
 }

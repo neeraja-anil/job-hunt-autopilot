@@ -244,16 +244,34 @@ The app's pages are hash routes, so any of them can be bookmarked:
 Qualifying means `SCORED`, `PRELIM_SCORED`, `CONTACTS_READY` or `DRAFTED`; Today and Last 7 days also list restored
 postings still waiting to be scored ("Restored — waiting to be scored"). Every list is sorted by score (highest
 first), then newest first seen, and shows the first 200 of that order. Each posting shows its title, company, location, work
-mode, stated pay, posted date and first-seen time (IST), its score (a **preliminary** score, from title, company and
-location only, is labelled as such), the one-line summary and one credit link per source that listed it. The detail
-page adds the insights, experience fit, the description as plain text, the **Apply** link, the stage and the drop
-reason, the posting's [hiring contacts](#hiring-contacts) and, on a qualifying posting, **Mark as applied** (see
-[Application tracker](#application-tracker)). Links open in a new tab. When Today is empty it says when the last Run
-started.
+mode (a location that only repeats the work mode, such as "Remote" on a remote role, is shown once), stated pay,
+posted date and first-seen time (IST), its score badge, the one-line summary and one credit link per source that
+listed it. The detail page adds the insights, experience fit, the description as plain text, the **Apply** link, the
+stage and the drop reason and the posting's [hiring contacts](#hiring-contacts). Links open in a new tab. When Today is
+empty it says when the last Run started.
+
+**Score badge.** The score is a coloured badge, "82 · full score": green **strong** at the threshold + 20 or more,
+amber **borderline** from the threshold to + 19, red **below** under it. The threshold is the profile's
+`thresholds.full` for a full score and `thresholds.prelim` for a **preliminary** one (from title, company and location
+only, labelled so, with a dashed border); with the default 60 / 40, a full 80 is strong, 79 and 60 borderline, 59
+below. Scores top out at 100, so with either threshold (`full` or `prelim`) above 80, no score of that kind can be
+strong. A score with a disqualifier is always below, since the posting is excluded. The server computes the band
+(`scoreBand` on every posting), so every view agrees with the profile. The badge's tooltip names the band. A score
+from the free engine keeps "· keyword score"; a posting with none says "No score".
+
+**Quick actions.** Every card (Today, Last 7 days, Below threshold, Dismissed, All jobs) and the posting's page offer:
+
+- **Open job** opens the posting's first http(s) source link in a new tab (absent when it has none, such as a paste of
+  text only).
+- **Track** (on a qualifying posting) marks it as applied in one click, with the latest resume version (see
+  [Application tracker](#application-tracker)). For 5 seconds the card reads "Marking as applied… Undo": **Undo**
+  cancels it and nothing is written. After that it is recorded, the card leaves Today and the Tracker count rises.
+  A Track still waiting is recorded at once when you leave the view or close the page. Track is not offered once the
+  posting has an application.
 
 - **Dismiss** (on a qualifying posting) drops it as `DROPPED(USER_DISMISSED)`. It only applies if the posting is still
   in the stage you saw; if a Run moved it on meanwhile, you get a notice and the list refreshes.
-- **Restore** (on any dropped posting, from Below threshold, Dismissed or its detail page) moves it back to `NEW`, marks
+- **Restore** (on any dropped posting, from Below threshold, Dismissed, All jobs or its detail page) moves it back to `NEW`, marks
   it restored and starts a targeted Run for it. In that Run the posting qualifies **whatever its score**: no prefilter
   and no threshold. If it already has a score of the kind it would get now, that score is reused, whichever engine made
   it (full → `SCORED`, preliminary → `PRELIM_SCORED`); otherwise the engine in force scores it first (keyword without a
@@ -264,14 +282,16 @@ started.
   exempt from the 24h rule. If the targeted Run cannot be queued, Restore still answers 202 (with no Run id) and the
   next full Run scores the posting.
 
+After a saved Track, Dismiss or Restore the list reloads, and so do the sidebar counts, without leaving the page.
+
 ### All jobs
 
 **All jobs** (`#/all`, under Jobs) lists every stored posting, whatever its stage or age, newest first seen first, at
 most 200 ("Showing 200 of 1,832; narrow the search" when there are more). A search box matches the title, company or
 location (case-insensitive); status chips pick **All**, **Qualified** (a qualifying stage, or restored and waiting to
 be scored), **Below threshold**, **Too old** (`DROPPED(STALE)`), **Excluded**, **Dismissed**, **Applied** or
-**Processing** (`NEW` or `NEEDS_ATTENTION`); **More filters** holds the source. Each row shows its status and the
-usual summary, its title opening the posting. The filters live in the hash (`#/all?q=kochi&status=qualified`), so
+**Processing** (`NEW` or `NEEDS_ATTENTION`); **More filters** holds the source. Each row shows its status, the
+usual summary (its title opening the posting) and the quick actions above. The filters live in the hash (`#/all?q=kochi&status=qualified`), so
 Back and reload keep them. Opened from a Run health source row (`#/all?source=alerts&run=<id>`), a banner names the
 source and the Run's IST start; **Remove filter** clears the Run and the source, keeping the search and the status.
 
@@ -493,7 +513,8 @@ or both), the hiring contact (name, role, email, phone, or "not found"), the res
 its status: **Applied**, **Referral requested**, **Referred**, **Replied**, **Interviewing**, **Offer**, and the final
 **Rejected**, **Withdrawn** and **No response**.
 
-- **Mark as applied** on a qualifying posting's page adds an Applied application dated today, by portal, with the
+- **Track** on a qualifying posting's card or page (after its 5-second Undo window; see
+  [Morning view](#morning-view)) adds an Applied application dated today, by portal, with the
   latest resume version (none if none is stored), the posting's company, title, apply link, work mode and location, and its first contact (or its "not found" mark), each
   kept to the tracker's field limits (a link too long to keep whole, or an email or phone the tracker would refuse, is
   left out). The posting moves to `APPLIED`, so it leaves Today, and its page then says "Applied 4 Nov 2026 · Applied"
@@ -531,7 +552,7 @@ clears its reply along with its contact.
 
 The API: `GET /api/tracking/applications?q=&status=&company=&workMode=&hasContactEmail=&reply=` (repeat `status` for
 several; `reply=true` is Got reply, see [Replies and No response](#replies-and-no-response)),
-`POST /api/tracking/applications` (201), `POST /api/tracking/postings/{postingId}/applications` (Mark as applied, 201;
+`POST /api/tracking/applications` (201), `POST /api/tracking/postings/{postingId}/applications` (Track, 201;
 404 for an unknown posting, 409 for one that is not qualifying), `GET` / `PUT /api/tracking/applications/{id}` (the detail; an edit of the fields other
 than the status), `PUT /api/tracking/applications/{id}/status` with `{"status": "INTERVIEWING"}`, and `DELETE
 /api/tracking/applications/{id}` (204). Errors are `application/problem+json`: 400 for a missing company, role or
@@ -707,7 +728,7 @@ name, size and upload time (IST); the label and **Open** show the PDF in a new t
 - Opening a version recomputes the SHA-256 as the file is read and checks it before any byte is sent: a file changed on
   disk, or anything other than a regular file under its name (a symlink is never followed), is refused (500); a missing
   one gives 404; both are logged as errors. A file that went missing can be restored by uploading the same PDF again.
-- On an application (see [Application tracker](#application-tracker)), **Mark as applied** records the latest
+- On an application (see [Application tracker](#application-tracker)), **Track** on a posting records the latest
   version; adding or editing one offers every version or "None". Its page shows "Resume: Java v3 (4 Nov 2026) · Open".
 - Only PDFs are stored (the file must start with `%PDF-`); their text is read only for the
   [ATS match and scanner](#ats-match-and-scanner), and the app never sends a resume anywhere: you attach it yourself.

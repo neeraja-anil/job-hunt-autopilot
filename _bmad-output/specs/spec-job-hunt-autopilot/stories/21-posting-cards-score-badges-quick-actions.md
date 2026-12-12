@@ -3,7 +3,7 @@ title: 'Posting cards with score badges and quick actions'
 type: 'feature'
 created: '2026-12-12'
 baseline_commit: '874b70cda0c9ecdc5831a725274f6fd6036a53cd'
-status: 'in-progress'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
@@ -61,13 +61,13 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] backend inbox posting + service + tests -- add `scoreBand` from profile thresholds; unit-test the band edges; refresh the OpenAPI snapshot.
-- [ ] `frontend/src/PostingSummary.tsx` -- badge by band; location-once.
-- [ ] `frontend/src/postingActions.ts`, `PostingList.tsx`, `AllJobs.tsx`, `PostingDetail.tsx` -- Open job, deferred Track with Undo, actions on All jobs cards.
-- [ ] `frontend/src/App.tsx`, `useCounts.ts` -- counts reload after in-page actions.
-- [ ] `frontend/src/index.css` -- band colours (light + dark), action row layout on narrow screens.
-- [ ] frontend tests (Vitest) -- every matrix row (fake timers for Undo), counts reload, Open job link.
-- [ ] `README.md` -- document the cards.
+- [x] backend inbox posting + service + tests -- add `scoreBand` from profile thresholds; unit-test the band edges; refresh the OpenAPI snapshot.
+- [x] `frontend/src/PostingSummary.tsx` -- badge by band; location-once.
+- [x] `frontend/src/postingActions.ts`, `PostingList.tsx`, `AllJobs.tsx`, `PostingDetail.tsx` -- Open job, deferred Track with Undo, actions on All jobs cards.
+- [x] `frontend/src/App.tsx`, `useCounts.ts` -- counts reload after in-page actions.
+- [x] `frontend/src/index.css` -- band colours (light + dark), action row layout on narrow screens.
+- [x] frontend tests (Vitest) -- every matrix row (fake timers for Undo), counts reload, Open job link.
+- [x] `README.md` -- document the cards.
 
 **Acceptance Criteria:**
 - Given a profile with `thresholds.full: 70`, when a full score of 85 is shown, then its badge is borderline (70–89 band), proving bands follow the profile.
@@ -78,6 +78,29 @@ context:
 ## Spec Change Log
 
 ## Review Triage Log
+
+| # | Layer | Finding | Verdict | Evidence | Route |
+|---|-------|---------|---------|----------|-------|
+| 1 | blind + edge | A disqualified (Excluded) posting with a high score gets a green strong badge | medium | `InboxPostingsService:229` bands by score only; `Decision.of` excludes any disqualified score | patch (disqualified → BELOW) |
+| 2 | blind | Stale (Too old) posting with a high score shows green | low | true, but the score is a real match and the status says Too old | reject |
+| 3 | blind | Restored posting under the threshold shows red in Today with no explanation | false | the card already shows the "Restored by you" badge (`PostingSummary`) | reject |
+| 4 | blind | Next view can be stale after a flush on navigation | low | a second Track gets a 409 warning and a reload; graceful | reject |
+| 5 | blind | Focus falls to body when Track and Undo swap, inside a 5 s window | medium | the clicked button is removed from the DOM each time | patch (move focus to Undo, back to Track) |
+| 6 | blind | Band is colour-only for sighted colour-blind users | low | band name only in `.visually-hidden`; a `title` is a direct addition | patch |
+| 7 | blind + edge | Mobile tab discard fires no `pagehide` | false | the app listens on 127.0.0.1 only; no mobile use. Wording "never lost" overstates | patch (soften README/comment wording) |
+| 8 | blind | Cards offer Track for a posting that has an application | false | creating an application moves a non-terminal posting to APPLIED, so a qualifying posting has none | reject |
+| 9 | blind | `ScoreBand` repeats the qualify rule of `Decision.of` | low | divergence only if the rule changes; fix is a cross-module refactor | reject |
+| 10 | blind + verify | Restore's list and counts reload untested; All jobs reload after an action and flush on filter change untested | medium | no test clicks Restore or acts on an All jobs row (pre-verified gap) | patch (tests) |
+| 11 | verify | Bands following a non-default profile only unit-tested | medium | filed disposition defer; wiring is one constructor line | defer |
+| 12 | blind | Public record exposes a package-private enum | low | `InboxPosting.scoreBand()` returns package-private `ScoreBand`; making it public is a direct change | patch |
+| 13 | blind | `InboxViewTest` fixture pairs a score with a null band | low | fixture-only | reject |
+| 14 | blind | `thresholds.full` above 80 makes strong impossible, undocumented | low | true; one README sentence | patch |
+| 15 | blind | Location rule misses close spellings ("Onsite", "Remote (India)") | low | spec says exact label equality | reject |
+| 16 | blind | README omits the filter-change flush | false | README states a waiting Track is posted when the filters change | reject |
+| 17 | blind | 409 test assertion is loose | low | still fails if neither reload happens | reject |
+| 18 | blind | Spec in-review with empty notes | false | the orchestrator fills them at review | reject |
+| 19 | edge | A reload drops the card during the wait; Undo vanishes while the timer runs | low | needs another tab or actor to change the posting within 5 s | reject |
+| 20 | edge | Track/Dismiss briefly return before the reload answers | low | window is one request's latency; a second click gets a 409 warning | reject |
 
 ## Verification
 

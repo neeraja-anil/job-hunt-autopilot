@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   type AllJobsFilters,
   allJobsHash,
@@ -10,6 +10,8 @@ import {
 import { api } from './api/client'
 import type { components } from './api/schema'
 import { formatCount, formatIst, problemText, sourceName } from './format'
+import { usePostingActions } from './postingActions'
+import { NoticeLine, PostingActions } from './PostingList'
 import { PostingSummary } from './PostingSummary'
 
 type AllPostings = components['schemas']['AllPostings']
@@ -41,8 +43,9 @@ function navigate(filters: AllJobsFilters, replace = false) {
  * Every stored posting, whatever its stage (`#/all`, CAP-19): a search box over title, company and location, status
  * chips, and a source filter (collapsed with the other filters), newest first seen first, at most 200. The filters
  * live in the hash, so Back and reload keep them. Opened from a Run health source row (`run` and `source`), a
- * removable banner names the source and the Run, and the list is that source's new postings of that Run. Rows have no
- * actions; each title opens the posting.
+ * removable banner names the source and the Run, and the list is that source's new postings of that Run. Each title
+ * opens the posting; each row has the quick actions (Open job, Track, Dismiss or Restore), after which the list reloads
+ * at the same filters. A Track still waiting out its Undo window is posted at once when the filters change.
  */
 export function AllJobs({ filters }: { filters: AllJobsFilters }) {
   const [answer, setAnswer] = useState<State>({ kind: 'loading' })
@@ -72,6 +75,16 @@ export function AllJobs({ filters }: { filters: AllJobsFilters }) {
     return () => window.clearTimeout(timer)
   }, [query, q, source, status, run])
 
+  // Bumped after a posting action, to read the same filters again (the list stays shown until the answer arrives).
+  const [reloads, setReloads] = useState(0)
+  const actions = usePostingActions(useCallback(() => setReloads((count) => count + 1), []))
+  const { flushTracks } = actions
+
+  // A Track waiting on a row the new filters may hide is posted now rather than unseen.
+  useEffect(() => {
+    flushTracks()
+  }, [q, source, status, run, flushTracks])
+
   // Only the latest request's answer is applied, so a slow answer never replaces a newer filter's list.
   useEffect(() => {
     const seq = ++requested.current
@@ -95,7 +108,7 @@ export function AllJobs({ filters }: { filters: AllJobsFilters }) {
       .catch((err: unknown) => {
         if (seq === requested.current) setAnswer({ kind: 'error', key, message: String(err) })
       })
-  }, [q, source, status, run])
+  }, [q, source, status, run, reloads])
 
   // No list, total or banner time of the last filters stays shown under the new ones while they load.
   const state: State =
@@ -173,6 +186,7 @@ export function AllJobs({ filters }: { filters: AllJobsFilters }) {
           </details>
         )}
       </form>
+      <NoticeLine notice={actions.notice} />
       {state.kind === 'loading' && <p>Loading jobs…</p>}
       {state.kind === 'error' && (
         <p role="alert" className="down">
@@ -211,6 +225,7 @@ export function AllJobs({ filters }: { filters: AllJobsFilters }) {
                     </span>
                   </p>
                   <PostingSummary posting={posting} linkTitle />
+                  <PostingActions posting={posting} actions={actions} />
                 </li>
               )
             })}

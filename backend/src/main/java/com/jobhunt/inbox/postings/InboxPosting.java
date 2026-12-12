@@ -20,6 +20,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * @param score 0 to 100; {@code null} when it has none
  * @param scoreKind {@code FULL} or {@code PRELIM} (preliminary); {@code null} when it has no score
  * @param scoreEngine {@code CLAUDE} or {@code KEYWORD} (the free keyword score); {@code null} when it has no score
+ * @param scoreBand the score's band against the profile's threshold for its kind (CAP-17); {@code null} when it has
+ * no score
  * @param summary the engine's one-line summary; {@code null} when it has none
  * @param awaitingScore the user restored it and it is {@code NEW}, waiting for a Run to score it
  * @param userRestored its current decision was the user's Restore, not the threshold
@@ -52,6 +54,9 @@ public record InboxPosting(@Schema(requiredMode = Schema.RequiredMode.REQUIRED) 
 		@Schema(requiredMode = Schema.RequiredMode.REQUIRED, types = { "string", "null" },
 				allowableValues = { "CLAUDE", "KEYWORD" },
 				description = "The engine that scored it: CLAUDE, or KEYWORD for the free keyword score; null when the posting has no score") ScoringEngine scoreEngine,
+		@Schema(requiredMode = Schema.RequiredMode.REQUIRED, types = { "string", "null" },
+				allowableValues = { "STRONG", "BORDERLINE", "BELOW" },
+				description = "The score against the profile's threshold for its kind: STRONG at the threshold + 20 or more, BORDERLINE from the threshold to + 19, BELOW under it; null when the posting has no score") ScoreBand scoreBand,
 		@Schema(requiredMode = Schema.RequiredMode.REQUIRED, types = { "string", "null" },
 				description = "The scoring engine's one-line summary; null when the posting has none") String summary,
 		@Schema(requiredMode = Schema.RequiredMode.REQUIRED,

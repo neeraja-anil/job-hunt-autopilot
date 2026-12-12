@@ -132,6 +132,7 @@ class MorningViewIT {
 		assertThat(first.get("dropReason").isNull()).isTrue();
 		assertThat(first.get("score").asInt()).isEqualTo(82);
 		assertThat(first.get("scoreKind").asString()).isEqualTo("FULL");
+		assertThat(first.get("scoreBand").asString()).as("82 against the full threshold 60").isEqualTo("STRONG");
 		assertThat(first.get("summary").asString()).isEqualTo("A close Java fit.");
 		assertThat(first.get("awaitingScore").asBoolean()).isFalse();
 		assertThat(first.get("userRestored").asBoolean()).isFalse();
@@ -141,7 +142,12 @@ class MorningViewIT {
 		assertThat(restored.get("stage").asString()).isEqualTo("NEW");
 		assertThat(restored.get("awaitingScore").asBoolean()).as("restored, waiting to be scored").isTrue();
 		assertThat(restored.get("score").isNull()).isTrue();
+		assertThat(restored.get("scoreBand").isNull()).as("no band without a score").isTrue();
 		assertThat(today.get("postings").get(3).get("scoreKind").asString()).as("preliminary").isEqualTo("PRELIM");
+		assertThat(today.get("postings").get(3).get("scoreBand").asString()).as("55 against the prelim threshold 40")
+			.isEqualTo("BORDERLINE");
+		assertThat(today.get("postings").get(2).get("scoreBand").asString()).as("60, exactly the full threshold")
+			.isEqualTo("BORDERLINE");
 		assertThat(list("").get("postings").size()).as("today is the default view").isEqualTo(5);
 
 		assertThat(ids(list("week"))).containsExactly(drafted, top, older, contacts, prelim, waiting)
@@ -177,13 +183,22 @@ class MorningViewIT {
 		assertThat(posting.get("score").asInt()).isEqualTo(31);
 		assertThat(posting.get("stage").asString()).isEqualTo("DROPPED");
 		assertThat(posting.get("dropReason").asString()).isEqualTo("BELOW_THRESHOLD");
+		assertThat(posting.get("scoreBand").asString()).isEqualTo("BELOW");
 		assertThat(ids(list("today"))).isEmpty();
 		assertThat(ids(list("week"))).isEmpty();
+
+		UUID disqualified = posting("Java Developer (US citizens only)", "DROPPED", "EXCLUDED", hoursAgo(2), DESCRIPTION);
+		score(disqualified, "FULL", 90, "Strong skills, but excluded.");
+		jdbc.update("update scoring_score set disqualifier = 'US citizens only' where posting_id = ?", disqualified);
+		assertThat(detail(disqualified).get("posting").get("scoreBand").asString())
+			.as("a disqualified 90 is excluded, so below, not strong")
+			.isEqualTo("BELOW");
 
 		JsonNode excludedDetail = detail(excluded).get("posting");
 		assertThat(excludedDetail.get("prefilterRule").asString()).isEqualTo("exclude.title_terms: SAP");
 		assertThat(excludedDetail.get("score").isNull()).isTrue();
 		assertThat(excludedDetail.get("scoreKind").isNull()).as("no kind without a score").isTrue();
+		assertThat(excludedDetail.get("scoreBand").isNull()).as("no band without a score").isTrue();
 	}
 
 	@Test

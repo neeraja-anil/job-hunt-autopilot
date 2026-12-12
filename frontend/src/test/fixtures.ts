@@ -25,6 +25,7 @@ export function posting(overrides: Partial<Posting> = {}): Posting {
     score: 80,
     scoreKind: 'FULL',
     scoreEngine: 'KEYWORD',
+    scoreBand: 'STRONG',
     awaitingScore: false,
     contactCount: 0,
     contactsNotFound: false,

@@ -2988,6 +2988,11 @@
             "format" : "int32",
             "description" : "0 to 100; null when the posting has no score"
           },
+          "scoreBand" : {
+            "type" : [ "string", "null" ],
+            "description" : "The score against the profile's threshold for its kind: STRONG at the threshold + 20 or more, BORDERLINE from the threshold to + 19, BELOW under it; null when the posting has no score",
+            "enum" : [ "STRONG", "BORDERLINE", "BELOW" ]
+          },
           "scoreEngine" : {
             "type" : [ "string", "null" ],
             "description" : "The engine that scored it: CLAUDE, or KEYWORD for the free keyword score; null when the posting has no score",
@@ -3018,7 +3023,7 @@
             "enum" : [ "REMOTE", "HYBRID", "ONSITE", "UNKNOWN" ]
           }
         },
-        "required" : [ "awaitingScore", "company", "contactCount", "contactsNotFound", "credits", "disqualifier", "dropReason", "firstSeenAt", "id", "location", "postedAt", "prefilterRule", "salaryText", "score", "scoreEngine", "scoreKind", "stage", "summary", "title", "userRestored", "workMode" ]
+        "required" : [ "awaitingScore", "company", "contactCount", "contactsNotFound", "credits", "disqualifier", "dropReason", "firstSeenAt", "id", "location", "postedAt", "prefilterRule", "salaryText", "score", "scoreBand", "scoreEngine", "scoreKind", "stage", "summary", "title", "userRestored", "workMode" ]
       },
       "InboxPostingDetail" : {
         "type" : "object",

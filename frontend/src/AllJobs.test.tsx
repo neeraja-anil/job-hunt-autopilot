@@ -1,9 +1,10 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import type { components } from './api/schema'
-import { json, stubBackend } from './test/fakeBackend'
+import { TRACK_DELAY_MS } from './postingActions'
+import { json, type Route, stubBackend } from './test/fakeBackend'
 import { posting } from './test/fixtures'
 
 type Posting = components['schemas']['InboxPosting']
@@ -11,12 +12,15 @@ type Posting = components['schemas']['InboxPosting']
 type Answer = { postings?: Posting[]; total?: number; sources?: string[]; runStartedAt?: string | null }
 
 /**
- * The shell's count reads, and All jobs answering `answer` for every query, or a problem when it returns a Response.
- * Returns the All jobs queries made, as `URLSearchParams` strings.
+ * The shell's count reads, and All jobs answering `answer` for every query, or a problem when it returns a Response;
+ * `actions` answers anything else first (a posting action). Returns the All jobs queries made, as `URLSearchParams`
+ * strings.
  */
-function stubAllJobs(answer: (params: URLSearchParams) => Answer | Response) {
+function stubAllJobs(answer: (params: URLSearchParams) => Answer | Response, actions?: Route) {
   const queries: string[] = []
-  stubBackend((_request, url) => {
+  stubBackend(async (request, url) => {
+    const acted = await actions?.(request, url)
+    if (acted) return acted
     if (url.pathname === '/api/inbox/postings/all') {
       queries.push(url.searchParams.toString())
       const result = answer(url.searchParams)
@@ -44,8 +48,12 @@ function chip(name: string) {
   return within(screen.getByRole('group', { name: 'Status' })).getByRole('button', { name })
 }
 
+afterEach(() => {
+  vi.useRealTimers()
+})
+
 describe('All jobs', () => {
-  it('lists every posting with its status and summary, title linking to the posting, with no actions', async () => {
+  it('lists every posting with its status and summary, title linking to the posting, with its quick actions', async () => {
     const stale = posting({ title: 'Naukri Java Developer', stage: 'DROPPED', dropReason: 'STALE', score: 45 })
     const listed = [
       posting({ title: 'Qualified', stage: 'SCORED' }),
@@ -75,7 +83,22 @@ describe('All jobs', () => {
       'Too old',
     ])
     expect(screen.getByRole('link', { name: 'Naukri Java Developer' })).toHaveAttribute('href', `#/posting/${stale.id}`)
-    expect(within(jobs()).queryByRole('button')).toBeNull()
+    // Track and Dismiss on a qualifying posting, Restore on a dropped one, nothing on one processing or applied.
+    expect(
+      within(jobs())
+        .getAllByRole('listitem')
+        .map((item) => within(item).queryAllByRole('button').map((button) => button.textContent)),
+    ).toEqual([
+      ['Track', 'Dismiss'],
+      [],
+      [],
+      [],
+      ['Restore'],
+      ['Restore'],
+      ['Restore'],
+      [],
+      ['Restore'],
+    ])
     expect(screen.getByTestId('job-total')).toHaveTextContent('9 jobs.')
     expect(chip('All')).toHaveAttribute('aria-pressed', 'true')
     expect(queries).toEqual([''])
@@ -228,5 +251,60 @@ describe('All jobs', () => {
     expect(clear).toHaveAttribute('href', '#/all')
     await user.click(clear)
     await screen.findByRole('link', { name: 'Any job' })
+  })
+
+  it('reloads the list after a Dismiss, the row updating in place at the same filters', async () => {
+    let row = posting({ title: 'Kochi Java', stage: 'SCORED' })
+    const queries = stubAllJobs(
+      () => ({ postings: [row] }),
+      (request, url) => {
+        if (request.method !== 'POST' || url.pathname !== `/api/postings/${row.id}/dismiss`) return undefined
+        row = { ...row, stage: 'DROPPED', dropReason: 'USER_DISMISSED' }
+        return new Response(null, { status: 204 })
+      },
+    )
+    window.location.hash = '#/all?q=kochi'
+    const user = userEvent.setup()
+    render(<App />)
+
+    await waitFor(() => expect(screen.getByTestId('job-status')).toHaveTextContent('Qualified'))
+    await user.click(screen.getByRole('button', { name: 'Dismiss Kochi Java at Acme' }))
+
+    await screen.findByText('Dismissed “Kochi Java”.')
+    await waitFor(() => expect(screen.getByTestId('job-status')).toHaveTextContent('Dismissed'))
+    expect(screen.getByRole('button', { name: 'Restore Kochi Java at Acme' })).toBeInTheDocument()
+    expect(queries).toEqual(['q=kochi', 'q=kochi'])
+    expect(window.location.hash).toBe('#/all?q=kochi')
+  })
+
+  it('posts a waiting Track at once when the filters change', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const row = posting({ title: 'Kochi Java', stage: 'SCORED' })
+    const tracks: Request[] = []
+    stubAllJobs(
+      () => ({ postings: [row] }),
+      (request, url) => {
+        if (request.method !== 'POST' || url.pathname !== `/api/tracking/postings/${row.id}/applications`) {
+          return undefined
+        }
+        tracks.push(request)
+        return new Response(JSON.stringify({ status: 409, title: 'Conflict' }), {
+          status: 409,
+          headers: { 'Content-Type': 'application/problem+json' },
+        })
+      },
+    )
+    window.location.hash = '#/all'
+    render(<App />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Track Kochi Java at Acme' }))
+    act(() => vi.advanceTimersByTime(1000))
+    expect(tracks).toHaveLength(0)
+    fireEvent.click(chip('Too old'))
+
+    await waitFor(() => expect(tracks).toHaveLength(1))
+    expect(window.location.hash).toBe('#/all?status=too-old')
+    act(() => vi.advanceTimersByTime(TRACK_DELAY_MS * 2))
+    expect(tracks).toHaveLength(1)
   })
 })
