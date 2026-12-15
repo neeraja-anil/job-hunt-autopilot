@@ -543,6 +543,26 @@ h3.posting-title {
   margin: 0.75rem 0 0.25rem;
 }
 
+.ats-match h5 {
+  font-size: 0.85rem;
+  margin: 0.5rem 0 0.25rem;
+}
+
+.ats-tailoring-add {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ats-tailoring-add > li + li {
+  margin-top: 0.25rem;
+}
+
+.ats-score-marker {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
 .ats-checks {
   list-style: none;
   margin: 0;

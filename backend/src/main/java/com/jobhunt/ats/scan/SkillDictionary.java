@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -170,6 +171,11 @@ final class SkillDictionary {
 			.toList();
 	}
 
+	/** The skill whose term is exactly {@code term}, as {@link #gaps} names it; empty when there is none (CAP-21). */
+	static Optional<Skill> byTerm(String term) {
+		return SKILLS.stream().filter(skill -> skill.term().equals(term)).findFirst();
+	}
+
 	private static Skill skill(String term, String... aliases) {
 		return new Skill(term, List.of(aliases), false, List.of());
 	}
@@ -196,16 +202,24 @@ final class SkillDictionary {
 
 		private final List<Pattern> resumePatterns = new ArrayList<>();
 
+		private final List<Pattern> factPatterns = new ArrayList<>();
+
 		private Skill(String term, List<String> aliases, boolean caseSensitive, List<String> resumeForms) {
 			this.term = term;
 			this.caseSensitive = caseSensitive;
 			Stream.concat(Stream.of(term), aliases.stream()).forEach(name -> {
 				this.patterns.put(name, AtsVocabulary.termPattern(name, caseSensitive));
-				this.resumePatterns.add(Pattern.compile("(?<![A-Za-z0-9])" + Pattern.quote(name) + VERSION
-						+ "(?![A-Za-z0-9])", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE));
+				this.resumePatterns.add(versioned(name, false));
+				this.factPatterns.add(versioned(name, caseSensitive));
 			});
 			resumeForms.forEach(form -> this.resumePatterns
 				.add(Pattern.compile("(?<![A-Za-z0-9/-])" + Pattern.quote(form) + "(?![A-Za-z0-9/-])")));
+		}
+
+		/** {@code name} as a whole term, maybe with a version number right after it ("C++17", "Python3"). */
+		private static Pattern versioned(String name, boolean caseSensitive) {
+			return Pattern.compile("(?<![A-Za-z0-9])" + Pattern.quote(name) + VERSION + "(?![A-Za-z0-9])",
+					caseSensitive ? 0 : Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 		}
 
 		/**
@@ -238,6 +252,15 @@ final class SkillDictionary {
 		/** Whether a name (ignoring case, maybe versioned) or a resume-only short form matches {@code resumeText}. */
 		boolean inResume(String resumeText) {
 			return resumePatterns.stream().anyMatch(pattern -> pattern.matcher(resumeText).find());
+		}
+
+		/**
+		 * The patterns a profile fact names this skill by (CAP-21): each term and alias as a description is matched
+		 * (exact spelling when case-sensitive, else ignoring case), also with a version number right after it
+		 * ("Python3"); never the resume-only short forms.
+		 */
+		List<Pattern> factPatterns() {
+			return List.copyOf(factPatterns);
 		}
 
 		/** Whether a term or alias equals, ignoring case, one of {@code names} (lower-cased). */

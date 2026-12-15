@@ -296,12 +296,37 @@ class AtsIT {
 		assertThat(match.get("state").asString()).isEqualTo("NO_KNOWN_KEYWORDS");
 		assertThat(match.get("score").isNull()).isTrue();
 		assertThat(match.get("skillGaps").toString()).isEqualTo("[\"Rust\",\"Golang\",\"Terraform\"]");
+		assertThat(match.get("tailoring").toString()).as("no test fact mentions them; nothing matched to lead with")
+			.isEqualTo("""
+					{"add":[],"gaps":[{"term":"Rust","source":"SKILL"},{"term":"Golang","source":"SKILL"},\
+					{"term":"Terraform","source":"SKILL"}],"leadWith":[]}""");
 
 		JsonNode scan = json(scan("{\"description\":\"Golang and Rust on Terraform. Rust first.\"}"), 200);
 		assertThat(scan.get("state").asString()).isEqualTo("NO_KNOWN_KEYWORDS");
 		assertThat(scan.get("skillGaps")).isEqualTo(match.get("skillGaps"));
 
 		assertThat(json(get("/api/ats/postings/" + preliminary), 200).get("skillGaps").size()).isZero();
+	}
+
+	@Test
+	void tailoringIsSuggestedFromTheProfilesFactsOnThePostingAndTheScannerAlike() throws Exception {
+		String description = "Java and Apache Kafka services on Terraform.";
+		UUID posting = posting(description);
+		UUID preliminary = posting(null);
+		upload(wellFormedResume("Java"), "Full");
+
+		JsonNode match = json(get("/api/ats/postings/" + posting), 200);
+		JsonNode scan = json(scan("{\"description\":\"" + description + "\"}"), 200);
+
+		assertThat(match.get("score").asInt()).as("Java 3 found, Kafka 2 missing, as without tailoring").isEqualTo(60);
+		assertThat(match.get("skillGaps").toString()).isEqualTo("[\"Terraform\"]");
+		assertThat(match.get("tailoring").toString()).isEqualTo("""
+				{"add":[{"term":"Apache Kafka","source":"KEYWORD","factId":"messaging",\
+				"factText":"Apache Kafka and MQTT messaging.","matched":"Apache Kafka","where":"SKILLS"}],\
+				"gaps":[{"term":"Terraform","source":"SKILL"}],"leadWith":["Java"]}""");
+		assertThat(scan.get("tailoring")).isEqualTo(match.get("tailoring"));
+		assertThat(json(get("/api/ats/postings/" + preliminary), 200).get("tailoring").toString())
+			.isEqualTo("{\"add\":[],\"gaps\":[],\"leadWith\":[]}");
 	}
 
 	/** A resume that passes all five format checks for the test profile, with these skills. */

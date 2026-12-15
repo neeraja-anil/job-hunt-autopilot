@@ -2482,13 +2482,17 @@
             "description" : "SCANNED, NO_RESUME, NO_KNOWN_KEYWORDS or NO_RESUME_TEXT (never NO_DESCRIPTION: a blank description is a 400)",
             "enum" : [ "SCANNED", "NO_DESCRIPTION", "NO_RESUME", "NO_KNOWN_KEYWORDS", "NO_RESUME_TEXT" ]
           },
+          "tailoring" : {
+            "$ref" : "#/components/schemas/Tailoring",
+            "description" : "Suggestions for tailoring the resume from the profile's facts: filled for SCANNED and NO_KNOWN_KEYWORDS (nothing to lead with there), all lists empty otherwise. They never change the score, pass, keywords, skillGaps or verdict"
+          },
           "verdict" : {
             "type" : [ "string", "null" ],
             "description" : "PASS when the score reaches passMark and every check passes, else NEEDS_WORK; null unless SCANNED",
             "enum" : [ "PASS", "NEEDS_WORK" ]
           }
         },
-        "required" : [ "checks", "keywords", "pass", "passMark", "resumeHash", "score", "skillGaps", "state", "verdict" ]
+        "required" : [ "checks", "keywords", "pass", "passMark", "resumeHash", "score", "skillGaps", "state", "tailoring", "verdict" ]
       },
       "AtsFormatCheckView" : {
         "type" : "object",
@@ -2575,9 +2579,13 @@
           "state" : {
             "type" : "string",
             "enum" : [ "SCANNED", "NO_DESCRIPTION", "NO_RESUME", "NO_KNOWN_KEYWORDS", "NO_RESUME_TEXT" ]
+          },
+          "tailoring" : {
+            "$ref" : "#/components/schemas/Tailoring",
+            "description" : "Suggestions for tailoring the resume from the profile's facts: filled for SCANNED and NO_KNOWN_KEYWORDS (nothing to lead with there), all lists empty otherwise. They never change the score, pass, keywords, skillGaps or verdict"
           }
         },
-        "required" : [ "keywords", "pass", "passMark", "resumeHash", "score", "skillGaps", "state" ]
+        "required" : [ "keywords", "pass", "passMark", "resumeHash", "score", "skillGaps", "state", "tailoring" ]
       },
       "AtsScanRequest" : {
         "type" : "object",
@@ -3805,6 +3813,83 @@
           }
         },
         "required" : [ "status" ]
+      },
+      "Tailoring" : {
+        "type" : "object",
+        "description" : "Suggestions for tailoring the resume to this job; nothing is changed. Given for SCANNED and NO_KNOWN_KEYWORDS, all lists empty otherwise",
+        "properties" : {
+          "add" : {
+            "type" : "array",
+            "description" : "Missing keywords, then skill gaps, that a profile fact names: add them, citing the first such fact in profile order",
+            "items" : {
+              "$ref" : "#/components/schemas/TailoringAddition"
+            }
+          },
+          "gaps" : {
+            "type" : "array",
+            "description" : "Missing keywords, then skill gaps, that no profile fact names: learn them or leave them out",
+            "items" : {
+              "$ref" : "#/components/schemas/TailoringGap"
+            }
+          },
+          "leadWith" : {
+            "type" : "array",
+            "description" : "Keywords found in the resume to lead with in its summary: weight descending, then term, at most five; empty unless SCANNED",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "add", "gaps", "leadWith" ]
+      },
+      "TailoringAddition" : {
+        "type" : "object",
+        "description" : "A missing keyword or skill gap that a profile fact names, with that fact and where to put it in the resume",
+        "properties" : {
+          "factId" : {
+            "type" : "string",
+            "description" : "The id of the first profile fact, in profile order, that names it"
+          },
+          "factText" : {
+            "type" : "string",
+            "description" : "That fact's text"
+          },
+          "matched" : {
+            "type" : "string",
+            "description" : "The earliest name in that fact that backs it, as the fact spells it: the term, an alias (a profile alias such as caching for Redis) or the name with a version number"
+          },
+          "source" : {
+            "type" : "string",
+            "description" : "KEYWORD: a missing ATS keyword, so adding it raises the ATS score; SKILL: one of skillGaps, which does not affect the score",
+            "enum" : [ "KEYWORD", "SKILL" ]
+          },
+          "term" : {
+            "type" : "string",
+            "description" : "The missing skill: a keyword's term or a skill gap, as the scan names it"
+          },
+          "where" : {
+            "type" : "string",
+            "description" : "SKILLS: add it to the Skills section (the fact is a list of skills); SKILLS_AND_EXPERIENCE: add it to Skills and mention it in the experience the fact describes",
+            "enum" : [ "SKILLS", "SKILLS_AND_EXPERIENCE" ]
+          }
+        },
+        "required" : [ "factId", "factText", "matched", "source", "term", "where" ]
+      },
+      "TailoringGap" : {
+        "type" : "object",
+        "description" : "A missing keyword or skill gap that no profile fact names: a real gap, never suggested for the resume",
+        "properties" : {
+          "source" : {
+            "type" : "string",
+            "description" : "KEYWORD: a missing ATS keyword, which lowers the ATS score; SKILL: one of skillGaps, which does not affect it",
+            "enum" : [ "KEYWORD", "SKILL" ]
+          },
+          "term" : {
+            "type" : "string",
+            "description" : "The missing skill: a keyword's term or a skill gap, as the scan names it"
+          }
+        },
+        "required" : [ "source", "term" ]
       },
       "TrackerApplication" : {
         "type" : "object",

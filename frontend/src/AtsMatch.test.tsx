@@ -8,6 +8,7 @@ import { json, problem, stubBackend } from './test/fakeBackend'
 import { posting, postingDetail, uuid } from './test/fixtures'
 
 type Match = components['schemas']['AtsPostingMatch']
+type Tailoring = components['schemas']['Tailoring']
 type Version = components['schemas']['ResumeVersionView']
 
 const LATEST = 'b'.repeat(64)
@@ -18,8 +19,42 @@ const VERSIONS: Version[] = [
   { hash: OLDER, label: 'Backend v1', fileName: 'v1.pdf', sizeBytes: 1000, uploadedAt: '2026-11-10T10:00:00+05:30' },
 ]
 
-function unscored(state: Match['state'], resumeHash: string | null = LATEST, skillGaps: string[] = []): Match {
-  return { state, resumeHash, score: null, passMark: 80, pass: null, keywords: [], skillGaps }
+const NO_TAILORING: Tailoring = { add: [], gaps: [], leadWith: [] }
+
+/** Kafka backed by a list fact, Terraform by a work fact, Docker and Rust real gaps; Java and Redis to lead with. */
+const TAILORING: Tailoring = {
+  add: [
+    {
+      term: 'Apache Kafka',
+      source: 'KEYWORD',
+      factId: 'messaging',
+      factText: 'Apache Kafka and MQTT messaging.',
+      matched: 'Apache Kafka',
+      where: 'SKILLS',
+    },
+    {
+      term: 'Terraform',
+      source: 'SKILL',
+      factId: 'infra',
+      factText: 'Provisioned the staging cluster with Terraform.',
+      matched: 'Terraform',
+      where: 'SKILLS_AND_EXPERIENCE',
+    },
+  ],
+  gaps: [
+    { term: 'Docker', source: 'KEYWORD' },
+    { term: 'Rust', source: 'SKILL' },
+  ],
+  leadWith: ['Java', 'Redis'],
+}
+
+function unscored(
+  state: Match['state'],
+  resumeHash: string | null = LATEST,
+  skillGaps: string[] = [],
+  tailoring: Tailoring = NO_TAILORING,
+): Match {
+  return { state, resumeHash, score: null, passMark: 80, pass: null, keywords: [], skillGaps, tailoring }
 }
 
 /** Java 3, Kafka 2, Redis 2 mentioned; the latest version has Java and Redis, the older one all three. */
@@ -37,6 +72,7 @@ function scanned(resumeHash: string): Match {
       { term: 'Redis', weight: 2, found: true },
     ],
     skillGaps: [],
+    tailoring: NO_TAILORING,
   }
 }
 
@@ -146,6 +182,122 @@ describe('AtsMatch', () => {
     expect(within(gaps).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Golang', 'Rust'])
     expect(screen.getByTestId('ats-skill-gaps-note')).toHaveTextContent('do not affect the score')
     expect(screen.queryByTestId('ats-score')).not.toBeInTheDocument()
+  })
+
+  it('suggests how to tailor the resume after the other skills, leaving the score alone', async () => {
+    stubAts(() => ({ ...scanned(LATEST), skillGaps: ['Terraform', 'Rust'], tailoring: TAILORING }))
+    render(<AtsMatch postingId={uuid()} />)
+
+    expect(await screen.findByTestId('ats-score')).toHaveTextContent('71%')
+    expect(within(section()).getAllByRole('heading', { level: 4 }).map((h) => h.textContent)).toEqual([
+      'Missing',
+      'Found',
+      'Other skills this job names',
+      'Tailor this resume',
+    ])
+    expect(within(section()).getAllByRole('heading', { level: 5 }).map((h) => h.textContent)).toEqual([
+      'Add — your profile backs these',
+      'Real gaps — learn or leave out',
+      'Lead with these in your summary',
+    ])
+    const add = screen.getByRole('list', { name: 'Add — your profile backs these' })
+    expect(within(add).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Apache Kafka (raises the ATS score): add it to your Skills section. Your profile says ' +
+        '“Apache Kafka and MQTT messaging.”',
+      'Terraform: add it to Skills, and mention it in the experience this fact describes. Your profile says ' +
+        '“Provisioned the staging cluster with Terraform.”',
+    ])
+    const gaps = screen.getByRole('list', { name: 'Real gaps — learn or leave out' })
+    expect(within(gaps).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Docker (an ATS keyword: lowers the score)',
+      'Rust',
+    ])
+    const lead = screen.getByRole('list', { name: 'Lead with these in your summary' })
+    expect(within(lead).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Java', 'Redis'])
+    expect(screen.getByTestId('ats-tailoring-note')).toHaveTextContent(
+      'These are suggestions only: nothing in your resume or profile is changed.',
+    )
+    expect(
+      screen.getByRole('list', { name: 'Other skills this job names' }).compareDocumentPosition(add) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
+  it('names the word a fact was found by only when it is not the skill’s own term', async () => {
+    const tailoring: Tailoring = {
+      add: [
+        {
+          term: 'Redis',
+          source: 'KEYWORD',
+          factId: 'perf',
+          factText: 'Added caching to the search service.',
+          matched: 'caching',
+          where: 'SKILLS_AND_EXPERIENCE',
+        },
+        {
+          term: 'Kafka',
+          source: 'SKILL',
+          factId: 'events',
+          factText: 'Event pipelines on Apache Kafka',
+          matched: 'Apache Kafka',
+          where: 'SKILLS',
+        },
+        {
+          term: 'Python',
+          source: 'SKILL',
+          factId: 'scripts',
+          factText: 'Scripts in python3 and Bash.',
+          matched: 'python3',
+          where: 'SKILLS',
+        },
+      ],
+      gaps: [],
+      leadWith: [],
+    }
+    stubAts(() => ({ ...scanned(LATEST), tailoring }))
+    render(<AtsMatch postingId={uuid()} />)
+
+    const add = await screen.findByRole('list', { name: 'Add — your profile backs these' })
+    expect(within(add).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Redis (raises the ATS score): add it to Skills, and mention it in the experience this fact describes. ' +
+        'Your profile mentions “caching”, which your ATS keywords count as Redis: “Added caching to the search service.”',
+      'Kafka: add it to your Skills section. Your profile mentions “Apache Kafka”, another name for Kafka: ' +
+        '“Event pipelines on Apache Kafka.”',
+      'Python: add it to your Skills section. Your profile says “Scripts in python3 and Bash.”',
+    ])
+    expect(add).not.toHaveTextContent('perf')
+    expect(add).not.toHaveTextContent('events')
+  })
+
+  it('hides an empty tailoring list, and the whole section when every list is empty', async () => {
+    let tailoring: Tailoring = { ...TAILORING, add: [], leadWith: [] }
+    const user = userEvent.setup()
+    stubAts((resume) => ({ ...scanned(resume ?? LATEST), tailoring }))
+    render(<AtsMatch postingId={uuid()} />)
+
+    expect(await screen.findByRole('list', { name: 'Real gaps — learn or leave out' })).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Add — your profile backs these' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Lead with these in your summary' })).not.toBeInTheDocument()
+
+    tailoring = NO_TAILORING
+    await user.selectOptions(await screen.findByRole('combobox', { name: 'Resume version' }), OLDER)
+
+    await waitFor(() => expect(screen.getByTestId('ats-score')).toHaveTextContent('100%'))
+    expect(screen.queryByRole('heading', { name: 'Tailor this resume' })).not.toBeInTheDocument()
+    expect(screen.queryByTestId('ats-tailoring-note')).not.toBeInTheDocument()
+  })
+
+  it('suggests tailoring under the no-known-keywords message too', async () => {
+    const tailoring: Tailoring = { add: [TAILORING.add[1]], gaps: [{ term: 'Rust', source: 'SKILL' }], leadWith: [] }
+    stubAts(() => unscored('NO_KNOWN_KEYWORDS', LATEST, ['Terraform', 'Rust'], tailoring))
+    render(<AtsMatch postingId={uuid()} />)
+
+    expect(await screen.findByTestId('ats-no-keywords')).toBeInTheDocument()
+    const add = screen.getByRole('list', { name: 'Add — your profile backs these' })
+    expect(within(add).getByText('Terraform')).toBeInTheDocument()
+    expect(within(screen.getByRole('list', { name: 'Real gaps — learn or leave out' })).getByText('Rust'))
+      .toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Lead with these in your summary' })).not.toBeInTheDocument()
   })
 
   it('shows no known keywords, and no percentage, when the description names none', async () => {

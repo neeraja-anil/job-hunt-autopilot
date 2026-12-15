@@ -1,6 +1,7 @@
 package com.jobhunt.ats.scan;
 
 import java.util.List;
+import java.util.Objects;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -8,6 +9,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * A posting's ATS match against one resume version (CAP-18).
  * @param keywords empty unless {@link AtsMatchState#SCANNED}
  * @param skillGaps given for {@link AtsMatchState#SCANNED} and {@link AtsMatchState#NO_KNOWN_KEYWORDS} (CAP-20)
+ * @param tailoring filled for {@link AtsMatchState#SCANNED} and {@link AtsMatchState#NO_KNOWN_KEYWORDS}, else
+ * {@link Tailoring#NONE} (CAP-21)
  */
 record AtsPostingMatch(@Schema(requiredMode = Schema.RequiredMode.REQUIRED) AtsMatchState state,
 		@Schema(requiredMode = Schema.RequiredMode.REQUIRED, types = { "string", "null" }, pattern = "^[0-9a-f]{64}$",
@@ -21,19 +24,24 @@ record AtsPostingMatch(@Schema(requiredMode = Schema.RequiredMode.REQUIRED) AtsM
 		@Schema(requiredMode = Schema.RequiredMode.REQUIRED,
 				description = "The keywords the description mentions, by weight (highest first) then term; empty unless SCANNED") List<AtsKeywordView> keywords,
 		@Schema(requiredMode = Schema.RequiredMode.REQUIRED,
-				description = "Skills from the built-in skill dictionary that the description names and the resume lacks, leaving out skills the ATS vocabulary matched in the description; most mentions first, then term. They do not affect the score. Empty when there is no description, no resume or no readable resume text") List<String> skillGaps) {
+				description = "Skills from the built-in skill dictionary that the description names and the resume lacks, leaving out skills the ATS vocabulary matched in the description; most mentions first, then term. They do not affect the score. Empty when there is no description, no resume or no readable resume text") List<String> skillGaps,
+		@Schema(requiredMode = Schema.RequiredMode.REQUIRED,
+				description = Tailoring.FIELD_DESCRIPTION) Tailoring tailoring) {
 
 	AtsPostingMatch {
 		keywords = List.copyOf(keywords);
 		skillGaps = List.copyOf(skillGaps);
+		Objects.requireNonNull(tailoring, "tailoring");
 	}
 
 	static AtsPostingMatch unscored(AtsMatchState state, String resumeHash) {
-		return unscored(state, resumeHash, List.of());
+		return unscored(state, resumeHash, List.of(), Tailoring.NONE);
 	}
 
-	static AtsPostingMatch unscored(AtsMatchState state, String resumeHash, List<String> skillGaps) {
-		return new AtsPostingMatch(state, resumeHash, null, AtsVocabulary.PASS_MARK, null, List.of(), skillGaps);
+	static AtsPostingMatch unscored(AtsMatchState state, String resumeHash, List<String> skillGaps,
+			Tailoring tailoring) {
+		return new AtsPostingMatch(state, resumeHash, null, AtsVocabulary.PASS_MARK, null, List.of(), skillGaps,
+				tailoring);
 	}
 
 }

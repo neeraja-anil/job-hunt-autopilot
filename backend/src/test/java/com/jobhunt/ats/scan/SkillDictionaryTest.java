@@ -278,4 +278,10 @@ class SkillDictionaryTest {
 		assertThat(SkillDictionary.SKILLS).hasSizeBetween(100, 200);
 	}
 
+	@Test
+	void everySkillIsFoundByItsTerm() {
+		SkillDictionary.SKILLS.forEach(skill -> assertThat(SkillDictionary.byTerm(skill.term())).containsSame(skill));
+		assertThat(SkillDictionary.byTerm("Apache Kafka")).as("an alias is not a term").isEmpty();
+	}
+
 }

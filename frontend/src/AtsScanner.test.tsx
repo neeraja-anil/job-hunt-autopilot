@@ -7,6 +7,7 @@ import { json, problem, stubBackend } from './test/fakeBackend'
 
 type Scan = components['schemas']['AtsDescriptionScan']
 type Check = components['schemas']['AtsFormatCheckView']
+type Tailoring = components['schemas']['Tailoring']
 type Version = components['schemas']['ResumeVersionView']
 
 const LATEST = 'b'.repeat(64)
@@ -23,6 +24,32 @@ const LABELS: Record<Check['check'], string> = {
   EMAIL: 'Email present',
   PHONE: 'Phone present',
   CITY_IN_HEADER: 'A target city appears in the header',
+}
+
+const NO_TAILORING: Tailoring = { add: [], gaps: [], leadWith: [] }
+
+/** Kafka backed by a list fact, AWS through its alias Azure, Rust a real gap; Java and Redis to lead with. */
+const TAILORING: Tailoring = {
+  add: [
+    {
+      term: 'Apache Kafka',
+      source: 'KEYWORD',
+      factId: 'messaging',
+      factText: 'Apache Kafka and MQTT messaging.',
+      matched: 'Apache Kafka',
+      where: 'SKILLS',
+    },
+    {
+      term: 'AWS',
+      source: 'KEYWORD',
+      factId: 'cloud',
+      factText: 'Deployed on Azure.',
+      matched: 'Azure',
+      where: 'SKILLS',
+    },
+  ],
+  gaps: [{ term: 'Rust', source: 'SKILL' }],
+  leadWith: ['Java', 'Redis'],
 }
 
 /** The five checks, all passing except those named. */
@@ -50,6 +77,7 @@ function scanned(resumeHash: string, all: boolean, failing: Check['check'][] = [
       { term: 'Redis', weight: 2, found: true },
     ],
     skillGaps: [],
+    tailoring: NO_TAILORING,
     checks: checks(...failing),
     verdict: pass && failing.length === 0 ? 'PASS' : 'NEEDS_WORK',
   }
@@ -60,6 +88,7 @@ function unscored(
   withChecks: boolean,
   resumeHash: string | null = LATEST,
   skillGaps: string[] = [],
+  tailoring: Tailoring = NO_TAILORING,
 ): Scan {
   return {
     state,
@@ -69,6 +98,7 @@ function unscored(
     pass: null,
     keywords: [],
     skillGaps,
+    tailoring,
     checks: withChecks ? checks() : [],
     verdict: null,
   }
@@ -231,6 +261,68 @@ describe('AtsScanner', () => {
       (item) => item.textContent,
     )).toEqual(['Golang', 'Rust'])
     expect(checkRows()).toHaveLength(5)
+  })
+
+  it('suggests how to tailor the resume between the other skills and the format checks', async () => {
+    stubScanner(() => ({ ...scanned(LATEST, false), skillGaps: ['Rust'], tailoring: TAILORING }))
+    render(<AtsScanner />)
+
+    const user = await paste('Java, Kafka, Redis and Rust.')
+    await user.click(screen.getByRole('button', { name: 'Scan' }))
+
+    expect(await screen.findByTestId('ats-score')).toHaveTextContent('71%')
+    expect(within(results()).getAllByRole('heading', { level: 4 }).map((h) => h.textContent)).toEqual([
+      'Missing',
+      'Found',
+      'Other skills this job names',
+      'Tailor this resume',
+      'Format checks',
+    ])
+    const add = screen.getByRole('list', { name: 'Add — your profile backs these' })
+    expect(within(add).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Apache Kafka (raises the ATS score): add it to your Skills section. Your profile says ' +
+        '“Apache Kafka and MQTT messaging.”',
+      'AWS (raises the ATS score): add it to your Skills section. Your profile mentions “Azure”, which your ATS ' +
+        'keywords count as AWS: “Deployed on Azure.”',
+    ])
+    expect(within(screen.getByRole('list', { name: 'Real gaps — learn or leave out' })).getByText('Rust'))
+      .toBeInTheDocument()
+    expect(
+      within(screen.getByRole('list', { name: 'Lead with these in your summary' }))
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Java', 'Redis'])
+    expect(screen.getByTestId('ats-tailoring-note')).toHaveTextContent('nothing in your resume or profile is changed')
+    expect(add).not.toHaveTextContent('messaging)')
+    expect(add).not.toHaveTextContent('cloud')
+  })
+
+  it('suggests tailoring under the no-known-keywords message, with nothing to lead with', async () => {
+    const tailoring: Tailoring = { ...TAILORING, add: [], leadWith: [] }
+    stubScanner(() => unscored('NO_KNOWN_KEYWORDS', true, LATEST, ['Rust'], tailoring))
+    render(<AtsScanner />)
+
+    const user = await paste('Rust.')
+    await user.click(screen.getByRole('button', { name: 'Scan' }))
+
+    expect(await screen.findByTestId('ats-no-keywords')).toBeInTheDocument()
+    expect(within(screen.getByRole('list', { name: 'Real gaps — learn or leave out' })).getByText('Rust'))
+      .toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Add — your profile backs these' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Lead with these in your summary' })).not.toBeInTheDocument()
+    expect(checkRows()).toHaveLength(5)
+  })
+
+  it('hides the tailoring section when it has nothing to suggest', async () => {
+    stubScanner(() => scanned(LATEST, false))
+    render(<AtsScanner />)
+
+    const user = await paste('Java, Kafka and Redis.')
+    await user.click(screen.getByRole('button', { name: 'Scan' }))
+
+    expect(await screen.findByTestId('ats-score')).toHaveTextContent('71%')
+    expect(screen.queryByRole('heading', { name: 'Tailor this resume' })).not.toBeInTheDocument()
+    expect(screen.queryByTestId('ats-tailoring-note')).not.toBeInTheDocument()
   })
 
   it('shows the format checks but no score or verdict when the description names no known keyword', async () => {

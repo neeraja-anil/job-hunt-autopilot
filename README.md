@@ -818,6 +818,33 @@ spelling, add this spelling as an alias. Never add a skill you don't have. The d
   version right after it ("bash", "K8s", "C++17", "Python3", "Vue3"); Golang also counts when the resume says "Go",
   but not in "Go-live" or "Go/No-Go".
 
+**Tailor this resume** (CAP-21). After the other skills, both the ATS match and the scanner suggest what to do about
+the gaps, using the `facts` in your profile, `config/candidate-profile.yaml`. Suggestions only: no resume is generated
+or changed, nothing is stored, no API key is needed, and the same description, resume and profile always give the same
+suggestions. Each list is hidden when empty, and the whole section when all are; it shows for a scored match and for
+"No known keywords" (then with nothing to lead with), never for the other states. It does not change the score,
+keywords, other skills or verdict.
+
+- **Add — your profile backs these**: missing keywords, then other skills, that one of your facts names. A fact's
+  names are found as in a description: vocabulary names in any case, dictionary names in exact spelling for skills
+  that are also English words (a vocabulary name such as REST or Spring follows that spelling too, so "the rest of the
+  rota" backs nothing), any case otherwise, also with a version right after the name ("Python3"), and never the
+  resume-only "Go", so "Services in Go" or "Go-live" does not back Golang (write "Golang" in the fact). The longer name
+  wins where names overlap, so "REST Assured" does not back REST and "Spring Boot" does not back Spring. The first
+  such fact in the profile is quoted; when it names the skill only by another name, that name is shown ("your profile
+  mentions “Azure”, which your ATS keywords count as AWS"), so you can judge backing that came through one of your
+  aliases. Missing keywords are marked "raises the ATS score"; other skills do not affect it. Each says where to put
+  the skill: when the fact, once the names found in it and the words "and", "or", "with", "plus", "in" and "using"
+  (any case) are taken out, has at most two words left, it is a list of skills ("add it to your Skills section");
+  otherwise it describes work ("add it to Skills, and mention it in the experience this fact describes").
+- **Real gaps — learn or leave out**: missing keywords, then other skills, that no fact names. They are never
+  suggested for the resume. Missing keywords here are marked "an ATS keyword: lowers the score"; they repeat the
+  Missing keywords list above.
+- **Lead with these in your summary**: up to five keywords the resume already has, highest weight first, then by term.
+
+Both lists of missing skills put missing keywords first (highest weight first, then by term), then other skills in
+their own order.
+
 **Format checks** (scanner only), on the resume's extracted text, where the header is its first 6 lines:
 a heading for each of summary, skills, experience and education (see below); a `search_terms` title in the header;
 an email; a phone number; a `locations.onsite_hybrid` place in the header (an entry such as "Kochi / Ernakulam,

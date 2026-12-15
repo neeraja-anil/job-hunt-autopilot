@@ -6,6 +6,8 @@ import { type ResumeVersion, useResumeVersions } from './resumes'
 
 type Match = components['schemas']['AtsPostingMatch']
 type Keyword = components['schemas']['AtsKeywordView']
+type Tailoring = components['schemas']['Tailoring']
+type Addition = components['schemas']['TailoringAddition']
 /** Why a scan has no score, or SCANNED; shared by the posting match and the ATS scanner. */
 export type AtsState = Match['state']
 
@@ -63,8 +65,8 @@ export function Unscored({ state }: { state: AtsState }) {
 /**
  * The ATS match on a posting's detail page (CAP-18): how a resume version reads to an applicant tracking system for
  * this posting. The latest version is scanned first; picking another rescans against it. Missing keywords come first,
- * then the ones found, each with its weight, then other skills the job names beyond the vocabulary. Read-only: nothing
- * changes the resume.
+ * then the ones found, each with its weight, then other skills the job names beyond the vocabulary, then tailoring
+ * suggestions. Read-only: nothing changes the resume.
  */
 export function AtsMatch({ postingId }: { postingId: string }) {
   const { state: versions } = useResumeVersions()
@@ -111,7 +113,12 @@ export function AtsMatch({ postingId }: { postingId: string }) {
         ) : (
           <>
             <Unscored state={state.match.state} />
-            {state.match.state === 'NO_KNOWN_KEYWORDS' && <SkillGaps skills={state.match.skillGaps} />}
+            {state.match.state === 'NO_KNOWN_KEYWORDS' && (
+              <>
+                <SkillGaps skills={state.match.skillGaps} />
+                <TailoringSuggestions tailoring={state.match.tailoring} />
+              </>
+            )}
           </>
         ))}
     </section>
@@ -191,6 +198,94 @@ export function SkillGaps({ skills }: { skills: string[] }) {
   )
 }
 
+const WHERE_LABELS: Record<Addition['where'], string> = {
+  SKILLS: 'add it to your Skills section',
+  SKILLS_AND_EXPERIENCE: 'add it to Skills, and mention it in the experience this fact describes',
+}
+
+/** A version number at the end of a name: "C++17", "Python3". */
+const TRAILING_VERSION = /\d+(?:\.\d+)*$/
+
+/** Whether the fact names the skill only by another name: not its term, even ignoring case and a trailing version. */
+function namedOtherwise({ term, matched }: Addition): boolean {
+  const name = matched.toLowerCase()
+  return name !== term.toLowerCase() && name.replace(TRAILING_VERSION, '') !== term.toLowerCase()
+}
+
+/** {@code text} ending in a full stop, unless it already ends in one, a question mark or an exclamation mark. */
+function sentence(text: string): string {
+  const trimmed = text.trim()
+  return /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`
+}
+
+/** Where the backing comes from: the fact quoted, and the name in it when that is not the skill's own term. */
+function backing(addition: Addition): string {
+  const fact = `“${sentence(addition.factText)}”`
+  if (!namedOtherwise(addition)) return `Your profile says ${fact}`
+  const counts =
+    addition.source === 'KEYWORD'
+      ? `which your ATS keywords count as ${addition.term}`
+      : `another name for ${addition.term}`
+  return `Your profile mentions “${addition.matched}”, ${counts}: ${fact}`
+}
+
+/**
+ * How to tailor the resume to this job (CAP-21): the missing skills a profile fact backs, with where to put them and
+ * the fact quoted (naming the word it was found by when that is another name, such as a profile alias, so the backing
+ * can be judged), missing ATS keywords marked as raising the score; the real gaps no fact backs, missing ATS keywords
+ * marked as lowering it; and the keywords the resume already has to lead with in its summary. Each list is hidden when
+ * empty, and the whole section when all are. Suggestions only: nothing is changed.
+ */
+export function TailoringSuggestions({ tailoring }: { tailoring: Tailoring }) {
+  const { add, gaps, leadWith } = tailoring
+  if (add.length === 0 && gaps.length === 0 && leadWith.length === 0) return null
+  return (
+    <div className="ats-tailoring">
+      <h4>Tailor this resume</h4>
+      <p className="muted" data-testid="ats-tailoring-note">
+        These are suggestions only: nothing in your resume or profile is changed.
+      </p>
+      {add.length > 0 && (
+        <>
+          <h5>Add — your profile backs these</h5>
+          <ul className="ats-tailoring-add" aria-label="Add — your profile backs these">
+            {add.map((addition) => (
+              <li key={`${addition.source}:${addition.term}`}>
+                <strong>{addition.term}</strong>
+                {addition.source === 'KEYWORD' && <span className="ats-score-marker"> (raises the ATS score)</span>}:{' '}
+                {WHERE_LABELS[addition.where]}. <span className="muted">{backing(addition)}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {gaps.length > 0 && (
+        <>
+          <h5>Real gaps — learn or leave out</h5>
+          <ul className="ats-keywords" aria-label="Real gaps — learn or leave out">
+            {gaps.map((gap) => (
+              <li key={`${gap.source}:${gap.term}`}>
+                {gap.term}
+                {gap.source === 'KEYWORD' && <span className="ats-score-marker"> (an ATS keyword: lowers the score)</span>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {leadWith.length > 0 && (
+        <>
+          <h5>Lead with these in your summary</h5>
+          <ul className="ats-keywords" aria-label="Lead with these in your summary">
+            {leadWith.map((term) => (
+              <li key={term}>{term}</li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  )
+}
+
 function Scanned({ match }: { match: Match }) {
   return (
     <>
@@ -206,6 +301,7 @@ function Scanned({ match }: { match: Match }) {
       <KeywordBreakdown keywords={match.keywords} />
       <p className="muted">{KEYWORD_NOTE}</p>
       <SkillGaps skills={match.skillGaps} />
+      <TailoringSuggestions tailoring={match.tailoring} />
     </>
   )
 }

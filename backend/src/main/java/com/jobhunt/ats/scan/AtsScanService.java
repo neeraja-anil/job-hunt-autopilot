@@ -7,7 +7,9 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 
 import com.jobhunt.ats.scan.AtsVocabulary.Coverage;
+import com.jobhunt.profile.CandidateProfile;
 import com.jobhunt.profile.CandidateProfile.AtsKeyword;
+import com.jobhunt.profile.CandidateProfile.Fact;
 import com.jobhunt.resumes.ResumeTextUnavailableException;
 import com.jobhunt.resumes.ResumeTexts;
 import com.jobhunt.resumes.ResumeVersion;
@@ -18,13 +20,15 @@ import com.jobhunt.sourcing.PostingQueries;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
- * Scans a description, a posting's or one the user pasted, against one resume version's extracted text (CAP-18), and
+ * Scans a description, a posting's or one the user pasted, against one resume version's extracted text (CAP-18),
  * lists the dictionary skills it names that the resume lacks beyond the ATS vocabulary (CAP-20,
- * {@link SkillDictionary}). Read-only: nothing is stored, and the same description, resume and profile always give the
- * same result. A pasted description is never stored, logged or put in an exception message.
+ * {@link SkillDictionary}) and suggests how to tailor the resume from the profile's facts (CAP-21, {@link Tailoring}).
+ * Read-only: nothing is stored, and the same description, resume and profile always give the same result. A pasted
+ * description is never stored, logged or put in an exception message.
  */
 @Service
 class AtsScanService {
@@ -44,13 +48,23 @@ class AtsScanService {
 
 	private final AtsFormatChecks formatChecks;
 
+	private final List<Fact> facts;
+
+	@Autowired
 	AtsScanService(PostingQueries postings, ResumeVersions versions, ResumeTexts texts, AtsVocabulary vocabulary,
-			AtsFormatChecks formatChecks) {
+			AtsFormatChecks formatChecks, CandidateProfile profile) {
+		this(postings, versions, texts, vocabulary, formatChecks, profile.facts());
+	}
+
+	/** @param facts the profile's facts, in profile order, that back tailoring suggestions (CAP-21) */
+	AtsScanService(PostingQueries postings, ResumeVersions versions, ResumeTexts texts, AtsVocabulary vocabulary,
+			AtsFormatChecks formatChecks, List<Fact> facts) {
 		this.postings = postings;
 		this.versions = versions;
 		this.texts = texts;
 		this.vocabulary = vocabulary;
 		this.formatChecks = formatChecks;
+		this.facts = List.copyOf(facts);
 	}
 
 	/**
@@ -70,15 +84,17 @@ class AtsScanService {
 		}
 		List<AtsKeyword> mentioned = vocabulary.mentionedIn(description);
 		if (mentioned.isEmpty()) {
-			return AtsPostingMatch.unscored(AtsMatchState.NO_KNOWN_KEYWORDS, hash, gapsIfReadable(description, hash));
+			List<String> gaps = gapsIfReadable(description, hash);
+			return AtsPostingMatch.unscored(AtsMatchState.NO_KNOWN_KEYWORDS, hash, gaps, tailoring(null, gaps));
 		}
 		String text = text(hash);
 		if (!readable(text)) {
 			return AtsPostingMatch.unscored(AtsMatchState.NO_RESUME_TEXT, hash);
 		}
 		Coverage coverage = vocabulary.coverage(mentioned, text);
+		List<String> gaps = SkillDictionary.gaps(description, text, vocabulary);
 		return new AtsPostingMatch(AtsMatchState.SCANNED, hash, coverage.score(), AtsVocabulary.PASS_MARK,
-				coverage.pass(), views(coverage), SkillDictionary.gaps(description, text, vocabulary));
+				coverage.pass(), views(coverage), gaps, tailoring(coverage, gaps));
 	}
 
 	/**
@@ -113,13 +129,14 @@ class AtsScanService {
 		List<String> gaps = SkillDictionary.gaps(description, text, vocabulary);
 		List<AtsKeyword> mentioned = vocabulary.mentionedIn(description);
 		if (mentioned.isEmpty()) {
-			return AtsDescriptionScan.unscored(AtsMatchState.NO_KNOWN_KEYWORDS, hash, gaps, checks);
+			return AtsDescriptionScan.unscored(AtsMatchState.NO_KNOWN_KEYWORDS, hash, gaps, tailoring(null, gaps),
+					checks);
 		}
 		Coverage coverage = vocabulary.coverage(mentioned, text);
 		AtsVerdict verdict = coverage.pass() && checks.stream().allMatch(AtsFormatCheckView::pass) ? AtsVerdict.PASS
 				: AtsVerdict.NEEDS_WORK;
 		return new AtsDescriptionScan(AtsMatchState.SCANNED, hash, coverage.score(), AtsVocabulary.PASS_MARK,
-				coverage.pass(), views(coverage), gaps, checks, verdict);
+				coverage.pass(), views(coverage), gaps, tailoring(coverage, gaps), checks, verdict);
 	}
 
 	/** The version asked for, or the latest when none is; empty only when none is uploaded. */
@@ -144,6 +161,11 @@ class AtsScanService {
 			log.warn("Resume version {} has no readable stored file; skill gaps left out.", hash);
 			return List.of();
 		}
+	}
+
+	/** @param coverage {@code null} when the description mentions no known keyword */
+	private Tailoring tailoring(Coverage coverage, List<String> gaps) {
+		return Tailoring.of(coverage, gaps, facts, vocabulary);
 	}
 
 	private String text(String hash) {

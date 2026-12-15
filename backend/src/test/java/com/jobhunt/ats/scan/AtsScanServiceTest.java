@@ -15,6 +15,11 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
+import com.jobhunt.ats.scan.Tailoring.Addition;
+import com.jobhunt.ats.scan.Tailoring.Gap;
+import com.jobhunt.ats.scan.Tailoring.Placement;
+import com.jobhunt.ats.scan.Tailoring.Source;
+import com.jobhunt.profile.CandidateProfile.Fact;
 import com.jobhunt.resumes.ResumeTextUnavailableException;
 import com.jobhunt.resumes.ResumeTexts;
 import com.jobhunt.resumes.ResumeVersion;
@@ -40,8 +45,13 @@ class AtsScanServiceTest {
 
 	private final Resumes resumes = new Resumes();
 
+	/** Profile facts that back some skills: a list of stores, a piece of work, and a list of languages. */
+	static final List<Fact> FACTS = List.of(new Fact("databases", "PostgreSQL, MySQL and Redis."),
+			new Fact("events", "Built event pipelines with Apache Kafka for order tracking."),
+			new Fact("languages", "Services in Golang and Java."));
+
 	private final AtsScanService service = new AtsScanService(postings, resumes, resumes, VOCABULARY,
-			AtsFormatChecksTest.CHECKS);
+			AtsFormatChecksTest.CHECKS, FACTS);
 
 	@Test
 	void match() {
@@ -93,7 +103,8 @@ class AtsScanServiceTest {
 		String hash = resumes.add("Java");
 
 		assertThat(service.scan(posting, null))
-			.isEqualTo(new AtsPostingMatch(AtsMatchState.NO_KNOWN_KEYWORDS, hash, null, 80, null, List.of(), List.of()));
+			.isEqualTo(new AtsPostingMatch(AtsMatchState.NO_KNOWN_KEYWORDS, hash, null, 80, null, List.of(), List.of(),
+					Tailoring.NONE));
 	}
 
 	@Test
@@ -103,7 +114,8 @@ class AtsScanServiceTest {
 		String hash = resumes.add("Java");
 
 		assertThat(service.scan(posting, null))
-			.isEqualTo(new AtsPostingMatch(AtsMatchState.NO_DESCRIPTION, hash, null, 80, null, List.of(), List.of()));
+			.isEqualTo(new AtsPostingMatch(AtsMatchState.NO_DESCRIPTION, hash, null, 80, null, List.of(), List.of(),
+					Tailoring.NONE));
 		assertThat(service.scan(blank, null).state()).isEqualTo(AtsMatchState.NO_DESCRIPTION);
 	}
 
@@ -112,7 +124,8 @@ class AtsScanServiceTest {
 		UUID posting = postings.add("Java");
 
 		assertThat(service.scan(posting, null))
-			.isEqualTo(new AtsPostingMatch(AtsMatchState.NO_RESUME, null, null, 80, null, List.of(), List.of()));
+			.isEqualTo(new AtsPostingMatch(AtsMatchState.NO_RESUME, null, null, 80, null, List.of(), List.of(),
+					Tailoring.NONE));
 	}
 
 	@Test
@@ -121,7 +134,8 @@ class AtsScanServiceTest {
 		String hash = resumes.add(" \n\f 12 ");
 
 		assertThat(service.scan(posting, null))
-			.isEqualTo(new AtsPostingMatch(AtsMatchState.NO_RESUME_TEXT, hash, null, 80, null, List.of(), List.of()));
+			.isEqualTo(new AtsPostingMatch(AtsMatchState.NO_RESUME_TEXT, hash, null, 80, null, List.of(), List.of(),
+					Tailoring.NONE));
 	}
 
 	@Test
@@ -277,7 +291,7 @@ class AtsScanServiceTest {
 
 		assertThat(service.scanDescription("Java", null))
 			.isEqualTo(new AtsDescriptionScan(AtsMatchState.NO_RESUME_TEXT, hash, null, 80, null, List.of(), List.of(),
-					List.of(), null));
+					Tailoring.NONE, List.of(), null));
 		assertThat(service.scanDescription("a pastry chef", null).state()).as("before the keyword check")
 			.isEqualTo(AtsMatchState.NO_RESUME_TEXT);
 	}
@@ -285,8 +299,8 @@ class AtsScanServiceTest {
 	@Test
 	void scannerNoResume() {
 		assertThat(service.scanDescription("Java", null))
-			.isEqualTo(new AtsDescriptionScan(AtsMatchState.NO_RESUME, null, null, 80, null, List.of(), List.of(), List.of(),
-					null));
+			.isEqualTo(new AtsDescriptionScan(AtsMatchState.NO_RESUME, null, null, 80, null, List.of(), List.of(),
+					Tailoring.NONE, List.of(), null));
 	}
 
 	@Test
@@ -377,7 +391,10 @@ class AtsScanServiceTest {
 		String hash = resumes.add("Python");
 
 		assertThat(service.scan(posting, null)).isEqualTo(new AtsPostingMatch(AtsMatchState.NO_KNOWN_KEYWORDS, hash,
-				null, 80, null, List.of(), List.of("Golang", "Rust", "Terraform")));
+				null, 80, null, List.of(), List.of("Golang", "Rust", "Terraform"),
+				new Tailoring(List.of(new Addition("Golang", Source.SKILL, "languages", "Services in Golang and Java.",
+						"Golang", Placement.SKILLS)),
+						List.of(new Gap("Rust", Source.SKILL), new Gap("Terraform", Source.SKILL)), List.of())));
 	}
 
 	@Test
@@ -390,7 +407,7 @@ class AtsScanServiceTest {
 		resumes.add(" \n\f 12 ");
 		assertThat(service.scan(posting, null)).as("no readable text: state as before")
 			.isEqualTo(new AtsPostingMatch(AtsMatchState.NO_KNOWN_KEYWORDS, resumes.latestHash(), null, 80, null,
-					List.of(), List.of()));
+					List.of(), List.of(), Tailoring.NONE));
 		assertThat(service.scan(withKeywords, null).state()).isEqualTo(AtsMatchState.NO_RESUME_TEXT);
 		assertThat(service.scan(withKeywords, null).skillGaps()).isEmpty();
 		resumes.add("Java");
@@ -403,7 +420,7 @@ class AtsScanServiceTest {
 		String hash = resumes.addUnavailable();
 
 		assertThat(service.scan(posting, null)).isEqualTo(new AtsPostingMatch(AtsMatchState.NO_KNOWN_KEYWORDS, hash,
-				null, 80, null, List.of(), List.of()));
+				null, 80, null, List.of(), List.of(), Tailoring.NONE));
 	}
 
 	@Test
@@ -446,6 +463,69 @@ class AtsScanServiceTest {
 		resumes.add(" \n\f 12 ");
 
 		assertThat(service.scanDescription("A Golang role with Terraform.", null).skillGaps()).isEmpty();
+	}
+
+	// Story 25: tailoring suggestions.
+
+	@Test
+	void tailoringSitsBesideTheMatchWithoutChangingIt() {
+		UUID posting = postings.add("Java, Kafka, Redis and React; Terraform and Golang.");
+		resumes.add("Java 17, React");
+
+		AtsPostingMatch match = service.scan(posting, null);
+
+		assertThat(match.score()).as("Java 3 and React 1 of 8, as without tailoring").isEqualTo(50);
+		assertThat(match.keywords()).extracting(AtsKeywordView::term)
+			.containsExactly("Java", "Apache Kafka", "Redis", "React");
+		assertThat(match.skillGaps()).containsExactly("Golang", "Terraform");
+		assertThat(match.tailoring()).isEqualTo(new Tailoring(
+				List.of(new Addition("Apache Kafka", Source.KEYWORD, "events",
+						"Built event pipelines with Apache Kafka for order tracking.", "Apache Kafka",
+						Placement.SKILLS_AND_EXPERIENCE),
+						new Addition("Redis", Source.KEYWORD, "databases", "PostgreSQL, MySQL and Redis.", "Redis",
+								Placement.SKILLS),
+						new Addition("Golang", Source.SKILL, "languages", "Services in Golang and Java.", "Golang",
+								Placement.SKILLS)),
+				List.of(new Gap("Terraform", Source.SKILL)), List.of("Java", "React")));
+	}
+
+	@Test
+	void theScannerGivesTheSameTailoringAsThePostingScan() {
+		String description = "Java, Kafka, Redis and React; Terraform and Golang.";
+		UUID posting = postings.add(description);
+		resumes.add(resume("Java 17, React"));
+
+		AtsDescriptionScan scan = service.scanDescription(description, null);
+
+		assertThat(scan.tailoring()).isEqualTo(service.scan(posting, null).tailoring());
+		assertThat(scan.tailoring().add()).extracting(Addition::term).containsExactly("Apache Kafka", "Redis", "Golang");
+		assertThat(scan.tailoring().gaps()).containsExactly(new Gap("Terraform", Source.SKILL));
+	}
+
+	@Test
+	void theScannerGivesTailoringWithNoKnownKeywordsButNothingToLeadWith() {
+		resumes.add(resume("Python"));
+
+		AtsDescriptionScan scan = service.scanDescription("A Golang role with Terraform.", null);
+
+		assertThat(scan.state()).isEqualTo(AtsMatchState.NO_KNOWN_KEYWORDS);
+		assertThat(scan.tailoring().add()).extracting(Addition::term).containsExactly("Golang");
+		assertThat(scan.tailoring().gaps()).containsExactly(new Gap("Terraform", Source.SKILL));
+		assertThat(scan.tailoring().leadWith()).isEmpty();
+	}
+
+	@Test
+	void noTailoringWhenUnscored() {
+		UUID preliminary = postings.add(null);
+		UUID posting = postings.add("Java, Kafka and Golang.");
+
+		assertThat(service.scan(posting, null).tailoring()).as("no resume").isEqualTo(Tailoring.NONE);
+		assertThat(service.scanDescription("Java, Kafka and Golang.", null).tailoring()).isEqualTo(Tailoring.NONE);
+		resumes.add(" \n\f 12 ");
+		assertThat(service.scan(posting, null).tailoring()).as("no readable text").isEqualTo(Tailoring.NONE);
+		assertThat(service.scanDescription("Java, Kafka and Golang.", null).tailoring()).isEqualTo(Tailoring.NONE);
+		resumes.add("Java");
+		assertThat(service.scan(preliminary, null).tailoring()).as("no description").isEqualTo(Tailoring.NONE);
 	}
 
 	private static Map<AtsFormatCheck, Boolean> checks(AtsDescriptionScan scan) {
