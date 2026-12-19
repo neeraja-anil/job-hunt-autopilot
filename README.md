@@ -1022,3 +1022,7 @@ hook (`frontend/scripts/use-typescript-5.mjs`).
 | `Host` must be `localhost`/`127.0.0.1`; non-GET/HEAD requests with a foreign `Origin` get 403; no CORS | `LocalOnlyRequestFilter`, tested by `LocalOnlyRequestFilterTest` and `StatusIT` |
 | Frontend API types match the backend | `OpenApiSnapshotTest` + `gen:api` |
 | Stored resumes never change: nothing in `resumes` deletes or renames a file or uses `REPLACE_EXISTING`, maps PUT/PATCH/DELETE, has an update/delete method or updates/deletes `resumes_version`; the database refuses row changes too. Overwrite protection itself is the no-replace move plus the existence check in `ResumeFiles` | `ArchitectureRulesTest`, `ResumesImmutabilityTest`, the V11 trigger (`ResumesIT`) |
+
+## License
+
+MIT. See [LICENSE](LICENSE).
