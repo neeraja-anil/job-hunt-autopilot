@@ -1,6 +1,7 @@
 package com.jobhunt.drafting.template;
 
 import java.nio.file.Path;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -8,7 +9,8 @@ import java.util.Objects;
  * ({@code jobhunt.templates.dir}; the repository ships {@code config/templates/application-email.example.txt} to copy,
  * following message-templates.md §1): its first line is {@code Subject: <subject>}, then a blank line, then the body.
  * Only the placeholders in {@link Placeholders#ALL} are ever filled; no code and no Claude answer changes the rest. At
- * startup the body must say the profile's {@code availability} ({@link #load(Path, String)}); everything else is
+ * startup the body must say the profile's {@code availability}, literally or as {@code {availability}}
+ * ({@link #load(Path, String)}); everything else is
  * checked on the filled text of every draft ({@link DraftChecks}), so a wrong edit of the template fails each draft
  * instead of reaching Gmail.
  */
@@ -30,17 +32,19 @@ public record ApplicationEmailTemplate(String subject, String body) {
 	}
 
 	/**
-	 * The template in {@code dir}, whose body must {@linkplain DraftChecks#says say} {@code availability}; otherwise
-	 * every draft would fail its checks, so startup fails instead, naming both files.
+	 * The template in {@code dir}, whose body must {@linkplain DraftChecks#says say} {@code availability}, word for word
+	 * or through the {@code {availability}} placeholder (checked with it filled); otherwise every draft would fail its
+	 * checks, so startup fails instead, naming both files.
 	 */
 	public static ApplicationEmailTemplate load(Path dir, String availability) {
 		ApplicationEmailTemplate template = load(dir);
-		if (!DraftChecks.says(template.body(), availability)) {
+		String body = Placeholders.fill(template.body(), Map.of(Placeholders.AVAILABILITY, availability));
+		if (!DraftChecks.says(body, availability)) {
 			throw new IllegalStateException("The application-email template "
 					+ dir.resolve(FILE).toAbsolutePath().normalize() + " does not say the candidate profile's availability \""
 					+ availability + "\", which every application email must contain: make"
-					+ " config/templates/application-email.txt say it word for word, or change 'availability' in"
-					+ " config/candidate-profile.yaml");
+					+ " config/templates/application-email.txt say it word for word or use the {availability}"
+					+ " placeholder, or change 'availability' in config/candidate-profile.yaml");
 		}
 		return template;
 	}

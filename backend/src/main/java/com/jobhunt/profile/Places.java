@@ -1,15 +1,19 @@
 package com.jobhunt.profile;
 
 import java.text.Normalizer;
+import java.util.Arrays;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * How place names are read: which are not cities (countries, regions, states and "anywhere"-style phrases, which drafts
  * never name as a city: a state such as "Kerala" never becomes "open to relocating to Kerala"), the work-mode words a
- * location may carry and the separators between its parts. Shared by the profile's {@code locations.base_city} check
- * and {@code drafting}'s location lines, so the two cannot disagree.
+ * location may carry, the separators between its parts, and the place aliases ({@link #canonical}). Shared by the
+ * profile's {@code locations.base_city} check, {@code scoring}'s prefilter and {@code drafting}'s location lines, so
+ * they cannot disagree.
  */
 public final class Places {
 
@@ -29,7 +33,36 @@ public final class Places {
 	/** What separates a location's parts: commas, slashes, bars, semicolons, brackets, or a spaced dash. */
 	private static final Pattern PARTS = Pattern.compile("[,/|;()\\[\\]]|\\s+[-–—]+\\s*|\\s*[-–—]+\\s+|^[-–—]+|[-–—]+$");
 
+	/**
+	 * Place aliases, each one word after {@link #words(String)}, to the canonical name a profile may use: other
+	 * spellings (Bengaluru, Cochin, Trivandrum, Calicut, Alleppey, Trichur, Quilon, Bombay, Gurugram, Madras, Calcutta,
+	 * Poona, Mysore, Mangalore, Baroda, Vizag, Trichy, Pondicherry) and well-known office areas (Infopark, Kakkanad,
+	 * Ernakulam, Technopark, Whitefield, Hinjewadi, Gachibowli, Madhapur).
+	 */
+	private static final Map<String, String> ALIASES = Map.ofEntries(Map.entry("bengaluru", "bangalore"),
+			Map.entry("whitefield", "bangalore"), Map.entry("cochin", "kochi"), Map.entry("ernakulam", "kochi"),
+			Map.entry("infopark", "kochi"), Map.entry("kakkanad", "kochi"),
+			Map.entry("trivandrum", "thiruvananthapuram"), Map.entry("technopark", "thiruvananthapuram"),
+			Map.entry("calicut", "kozhikode"), Map.entry("alleppey", "alappuzha"), Map.entry("trichur", "thrissur"),
+			Map.entry("quilon", "kollam"), Map.entry("bombay", "mumbai"), Map.entry("gurugram", "gurgaon"),
+			Map.entry("madras", "chennai"), Map.entry("calcutta", "kolkata"), Map.entry("poona", "pune"),
+			Map.entry("hinjewadi", "pune"), Map.entry("hinjawadi", "pune"), Map.entry("mysore", "mysuru"),
+			Map.entry("mangalore", "mangaluru"), Map.entry("baroda", "vadodara"),
+			Map.entry("gachibowli", "hyderabad"), Map.entry("madhapur", "hyderabad"),
+			Map.entry("vizag", "visakhapatnam"), Map.entry("trichy", "tiruchirappalli"),
+			Map.entry("pondicherry", "puducherry"));
+
 	private Places() {
+	}
+
+	/**
+	 * {@link #words(String)} with each word that is an alias replaced by its canonical place name, so "Infopark,
+	 * Kakkanad" reads "kochi kochi" and "Bombay" reads "mumbai". Compare both sides this way, as whole words.
+	 */
+	public static String canonical(String value) {
+		return Arrays.stream(words(value).split(" "))
+			.map(word -> ALIASES.getOrDefault(word, word))
+			.collect(Collectors.joining(" "));
 	}
 
 	/**

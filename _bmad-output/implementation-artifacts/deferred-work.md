@@ -55,9 +55,15 @@
 - source_spec: `_bmad-output/specs/spec-job-hunt-autopilot/stories/21-posting-cards-score-badges-quick-actions.md`
   summary: Add a service-level test that score bands follow a non-default profile threshold (e.g. full 70 makes 85 borderline) through `InboxPostingsService`, not only `ScoreBand.of`.
   evidence: Story 21 review finding 11; `MorningViewIT` runs on the 60/40 test profile, so a hard-coded `Thresholds(40, 60)` in the service would pass every test.
+  status: resolved by `_bmad-output/implementation-artifacts/spec-followups-drafting-anywhere.md` (2026-12-19): `ElsewhereBandsIT` runs the morning view on a 50/70 profile and sees 85, 75 and 65 banded borderline, borderline and below.
 - source_spec: `_bmad-output/specs/spec-job-hunt-autopilot/stories/23-drafting-outside-kochi.md`
   summary: Keep Kerala-centred assumptions out of drafting for other users — one shared, wider place-alias table (now split between `LocationLines.ALIASES` and `Prefilter.PLACE_ALIASES`, which differ), and `{base_city}`/`{availability}` template placeholders so the example template need not say "Kochi" and "can join immediately".
   evidence: Story 23 review findings 2 and 6.
+  status: resolved by `_bmad-output/implementation-artifacts/spec-followups-drafting-anywhere.md` (2026-12-19): one wider alias table in `com.jobhunt.profile.Places` serves the prefilter and the location lines; the example template says `{base_city}` and `{availability}`, filled from the profile.
 - source_spec: `_bmad-output/specs/spec-job-hunt-autopilot/stories/23-drafting-outside-kochi.md`
   summary: Add a service-level test that drafting checks a non-default `availability` phrase (second Spring context with another test profile).
   evidence: Story 23 review finding 12; every drafting IT uses "can join immediately", which the test template already contains.
+  status: resolved by `_bmad-output/implementation-artifacts/spec-followups-drafting-anywhere.md` (2026-12-19): `ElsewhereDraftingIT` drafts on a Pune, "can join in 30 days" profile (`ElsewhereProfileConfig`).
+- source_spec: `_bmad-output/implementation-artifacts/spec-followups-drafting-anywhere.md`
+  summary: Office areas (Infopark, Kakkanad, Technopark, Whitefield, Hinjewadi, Gachibowli, Madhapur) should name their city in drafts: "Hinjewadi, Pune" for a Kochi candidate reads "open to relocating to Hinjewadi", and an area as `base_city` makes every posting in the parent city "happy to work from the <area> office".
+  evidence: Follow-ups review findings 3 and 4. `LocationLines.city` names the location's raw first part, and the alias table maps both sides, as it already did for Infopark and Kakkanad before this change. A display name per canonical city, plus refusing an area as `base_city` in the loader, would settle it.

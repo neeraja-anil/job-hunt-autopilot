@@ -11,6 +11,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /** The trusted template, its filling and the checks every draft passes (story 11, "Checks" row). */
 class DraftTemplateTest {
@@ -62,6 +63,50 @@ class DraftTemplateTest {
 			.contains("- You're looking for Kafka: Apache Kafka and MQTT messaging.\n")
 			.contains("I'm based in Kochi, open to remote work, and can join immediately.")
 			.endsWith("Thanks,\nAsha Menon");
+	}
+
+	/** The placeholder row: the template's city and availability are the profile's, so it suits a candidate anywhere. */
+	@Test
+	void theBaseCityAndAvailabilityPlaceholdersAreFilledFromTheProfile() {
+		ApplicationEmailTemplate template = ApplicationEmailTemplate.load(TEMPLATES, "can join in 30 days");
+		Map<String, String> values = values();
+		values.put("base_city", "Pune");
+		values.put("availability", "can join in 30 days");
+
+		String subject = Placeholders.fill(template.subject(), values);
+		String body = Placeholders.fill(template.body(), values).stripTrailing();
+
+		assertThat(DraftChecks.problems(subject, body, "can join in 30 days")).isEmpty();
+		assertThat(subject).isEqualTo("Java Developer at Acme: Java/Spring Boot engineer, 3+ yrs, can join in 30 days");
+		assertThat(body).contains("I'm based in Pune, open to remote work, and can join in 30 days.")
+			.doesNotContain("Kochi", "can join immediately");
+	}
+
+	/** The literal row: a template that spells the city and availability out still loads and drafts as before. */
+	@Test
+	void aLiteralTemplateStillWorks(@TempDir Path dir) throws IOException {
+		Files.writeString(dir.resolve(ApplicationEmailTemplate.FILE),
+				Files.readString(TEMPLATES.resolve(ApplicationEmailTemplate.FILE))
+					.replace("{base_city}", "Kochi")
+					.replace("{availability}", AVAILABILITY));
+		ApplicationEmailTemplate literal = ApplicationEmailTemplate.load(dir, AVAILABILITY);
+
+		assertThat(Placeholders.fill(literal.subject(), values()))
+			.isEqualTo(Placeholders.fill(ApplicationEmailTemplate.load(TEMPLATES).subject(), values()));
+		assertThat(Placeholders.fill(literal.body(), values()))
+			.isEqualTo(Placeholders.fill(ApplicationEmailTemplate.load(TEMPLATES).body(), values()));
+	}
+
+	/** The neither row: no phrase and no {@code {availability}} fails the draft's checks. */
+	@Test
+	void aTemplateWithNeitherThePhraseNorThePlaceholderFails() {
+		ApplicationEmailTemplate neither = ApplicationEmailTemplate
+			.parse("Subject: {role_title}, {availability}\n\nHi {first_name}, I'm based in {base_city}.");
+
+		assertThat(DraftChecks.problems(Placeholders.fill(neither.subject(), values()),
+				Placeholders.fill(neither.body(), values()), AVAILABILITY))
+			.as("the subject's placeholder does not count")
+			.containsExactly("the body does not say \"can join immediately\"");
 	}
 
 	@Test
@@ -130,6 +175,8 @@ class DraftTemplateTest {
 		values.put("match_point_2", "Relevant experience: Designs and builds REST APIs and microservices.");
 		values.put("location_line", "open to remote work");
 		values.put("signature", "");
+		values.put("base_city", "Kochi");
+		values.put("availability", AVAILABILITY);
 		return values;
 	}
 

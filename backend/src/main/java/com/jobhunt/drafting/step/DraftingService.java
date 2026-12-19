@@ -224,7 +224,7 @@ class DraftingService implements Drafts {
 				started, now()));
 	}
 
-	/** The placeholders' values; the signature comes from the profile here and nowhere else. */
+	/** The placeholders' values; the signature, base city and availability come from the profile, here only. */
 	private Map<String, String> values(PostingForDrafting posting, DraftChoice choice) {
 		Map<String, String> values = new HashMap<>();
 		values.put(Placeholders.ROLE_TITLE, posting.title().strip());
@@ -240,6 +240,8 @@ class DraftingService implements Drafts {
 		}
 		values.put(Placeholders.LOCATION_LINE, choice.locationLine());
 		values.put(Placeholders.SIGNATURE, String.join("\n", profile.signature()));
+		values.put(Placeholders.BASE_CITY, profile.locations().baseCity().strip());
+		values.put(Placeholders.AVAILABILITY, profile.availability());
 		return values;
 	}
 

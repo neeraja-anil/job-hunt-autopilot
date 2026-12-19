@@ -1,4 +1,4 @@
-Subject: {role_title} at {company}: Java/Spring Boot engineer, 3+ yrs, can join immediately
+Subject: {role_title} at {company}: Java/Spring Boot engineer, 3+ yrs, {availability}
 
 Hi {first_name},
 
@@ -8,7 +8,7 @@ Why I think I'm a fit:
 - {match_point_1}
 - {match_point_2}
 
-My resume is attached. I'm based in Kochi, {location_line}, and can join immediately. Would you be open to a short call this week?
+My resume is attached. I'm based in {base_city}, {location_line}, and {availability}. Would you be open to a short call this week?
 
 Thanks,
 Asha Menon

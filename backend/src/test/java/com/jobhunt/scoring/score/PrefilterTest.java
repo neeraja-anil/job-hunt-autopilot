@@ -179,6 +179,19 @@ class PrefilterTest {
 		assertThat(Prefilter.accepted("Thrissur", List.of("Kerala"))).as("any Kerala city matches Kerala").isTrue();
 		assertThat(Prefilter.accepted("Thrissur", List.of("Kochi"))).isFalse();
 		assertThat(Prefilter.accepted("Kerala", List.of("Bangalore"))).isFalse();
+		assertThat(Prefilter.accepted("Quilon", List.of("Kollam"))).isTrue();
+	}
+
+	/** Aliases drafting had and the prefilter did not, and the wider table's new ones ({@code Places}). */
+	@Test
+	void appliesTheSharedAliasTable() {
+		assertThat(Prefilter.accepted("Bombay", List.of("Mumbai"))).as("drafting's alias").isTrue();
+		assertThat(Prefilter.accepted("Gurugram, Haryana", List.of("Gurgaon"))).isTrue();
+		assertThat(Prefilter.accepted("Madras", List.of("Chennai"))).isTrue();
+		assertThat(Prefilter.accepted("Hinjewadi, Pune", List.of("Pune"))).isTrue();
+		assertThat(Prefilter.accepted("Hinjewadi", List.of("Pune"))).isTrue();
+		assertThat(Prefilter.accepted("Whitefield, Bengaluru", List.of("Bangalore"))).isTrue();
+		assertThat(Prefilter.accepted("Bombay", List.of("Chennai"))).isFalse();
 	}
 
 	@Test

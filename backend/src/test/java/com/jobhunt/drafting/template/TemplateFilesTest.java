@@ -71,7 +71,17 @@ class TemplateFilesTest {
 		ApplicationEmailTemplate example = ApplicationEmailTemplate
 			.parse(Files.readString(EXAMPLES.resolve(TemplateFiles.example("application-email.txt"))));
 
-		assertThat(DraftChecks.says(example.body(), TestProfiles.loadShipped().availability())).isTrue();
+		String availability = TestProfiles.loadShipped().availability();
+		assertThat(DraftChecks.says(
+				Placeholders.fill(example.body(), java.util.Map.of(Placeholders.AVAILABILITY, availability)),
+				availability))
+			.isTrue();
+		assertThat(example.subject() + example.body()).as("the city and availability come from the profile")
+			.contains("{base_city}", "{availability}")
+			.doesNotContain("Kochi", "can join immediately");
+		assertThat(Files.readString(DraftTemplateTest.TEMPLATES.resolve(ApplicationEmailTemplate.FILE)))
+			.as("the tests' template is the shipped example, placeholders and all")
+			.isEqualTo(Files.readString(EXAMPLES.resolve(TemplateFiles.example(ApplicationEmailTemplate.FILE))));
 		assertThat(ApplicationEmailTemplate.load(DraftTemplateTest.TEMPLATES, TestProfiles.load().availability()))
 			.as("the tests' profile and template").isNotNull();
 	}

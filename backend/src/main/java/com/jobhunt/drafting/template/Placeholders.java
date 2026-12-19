@@ -34,9 +34,15 @@ public final class Placeholders {
 	/** The source's id for the job in the referral message. */
 	public static final String JOB_ID = "job_id";
 
+	/** The profile's {@code locations.base_city}, as it spells it, in the application email. */
+	public static final String BASE_CITY = "base_city";
+
+	/** The profile's {@code availability} phrase, in the application email. */
+	public static final String AVAILABILITY = "availability";
+
 	/** The only placeholders ever filled. */
 	public static final List<String> ALL = List.of(ROLE_TITLE, COMPANY, FIRST_NAME, POSTED_ON_SOURCE, MATCH_POINT_1,
-			MATCH_POINT_2, LOCATION_LINE, SIGNATURE, JOB_URL, JOB_ID);
+			MATCH_POINT_2, LOCATION_LINE, SIGNATURE, JOB_URL, JOB_ID, BASE_CITY, AVAILABILITY);
 
 	private static final Pattern PLACEHOLDER = Pattern.compile("\\{([a-z0-9_]+)}");
 

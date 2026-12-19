@@ -30,10 +30,13 @@ Then edit these four files:
   `locations.onsite_hybrid` and `locations.linkedin_geo_ids` (the places you would work in), `availability` (when
   you can join, such as "can join in 30 days"), `search_terms`, `ats.keywords` and `pay_floor_lpa`.
 - `config/templates/application-email.txt` (see [Email drafts](#email-drafts-and-open-in-gmail)): your words and name.
-  It must keep its `{…}` placeholders, must contain your profile's `availability` phrase word for word (the example
-  says "can join immediately"; the app refuses to start when the body does not), and must not mention pay (salary,
-  CTC, LPA, ₹); a draft that breaks these rules fails its checks. The example's fixed text is Asha's: also change
-  "based in Kochi" to your city and the subject line's "can join immediately" to your `availability`.
+  It must keep its `{…}` placeholders, must say your profile's `availability` phrase (through the `{availability}`
+  placeholder, as the example does, or word for word; the app refuses to start when the body does neither), and must
+  not mention pay (salary, CTC, LPA, ₹); a draft that breaks these rules fails its checks. Your city and availability
+  come from the profile through `{base_city}` and `{availability}`, so only the rest of the example (Asha's
+  background and name) needs your words. A template copied from the old example, which spells out "Kochi" and
+  "can join immediately", keeps working; switch those to `{base_city}` and `{availability}` so it follows the
+  profile.
 - `config/templates/referral-note.txt` and `referral-message.txt` (see
   [Referrals](#referrals-linkedin-note-and-message)): keep their placeholders and no pay wording; the note must stay
   within 199 characters once filled.
@@ -134,8 +137,9 @@ Every Run's second step takes each `NEW` posting once, in its own transaction, a
    is in `exclude.company` (normalized: "Example Tech Pvt Ltd" matches), its title has an `exclude.title_terms`
    word ("SAP" drops "SAP Consultant", not "Sapient"), its stated maximum INR pay is below `pay_floor_lpa` (only
    "INR … per year" / "per month" text is read; anything else is kept), it is remote but restricted to regions that
-   exclude India, or it is on-site/hybrid outside `locations.onsite_hybrid` (with aliases such as Bengaluru = Bangalore,
-   Cochin/Ernakulam/Infopark = Kochi, Trivandrum/Technopark = Thiruvananthapuram).
+   exclude India, or it is on-site/hybrid outside `locations.onsite_hybrid` (with the same place aliases as the email
+   drafts, such as Bengaluru = Bangalore, Cochin/Ernakulam/Infopark = Kochi, Trivandrum/Technopark =
+   Thiruvananthapuram, Bombay = Mumbai, Madras = Chennai, Hinjewadi = Pune).
 2. **Score** the rest 0–100 with the engine in force (see [Scoring engines](#scoring-engines)): the free **keyword**
    engine, or **Claude**. With a description it is a full score; without one, a preliminary score from the title
    (keyword) or title, company and location (Claude).
@@ -623,6 +627,10 @@ nothing else in it is ever changed by code or by Claude. It is read once, at sta
   elsewhere), "open to remote, hybrid or on-site work" (work mode unknown).
 - `{signature}`: the profile's optional `signature` lines (see [Candidate profile](#candidate-profile)); without
   them the email ends at the name in your template. The signature is inserted by code only and never sent to Claude.
+- `{base_city}`: the profile's `locations.base_city`, as it spells it ("I'm based in Kochi").
+- `{availability}`: the profile's `availability` phrase ("can join immediately"), in the subject and body. A template
+  may spell the city and the phrase out instead; either way the body must say the phrase. Neither placeholder is
+  filled in the referral note or message.
 
 **Two engines.** With no API key (the default), the free engine ranks the profile's facts by how many of the posting's
 matched skills (`keyword_scoring.skills` found in the description, by the keyword scorer's rules) each mentions, ties
@@ -909,16 +917,17 @@ Two required keys shape the application email drafts (see [Email drafts](#email-
 
 - `locations.base_city`: the city you live in, such as `Kochi`. An on-site posting there gets "happy to work from
   the Kochi office", a hybrid one "happy to work hybrid from Kochi"; one elsewhere gets "open to relocating to
-  <city>". It is compared as whole words with the usual aliases (Kochi = Cochin, Ernakulam, Infopark, Kakkanad;
-  Bengaluru = Bangalore) and named as you spell it. It must be one city: a country, region or state ("Kerala",
-  "India"), several parts ("Kochi, Kerala", "India / Remote") or a work-mode word (remote, hybrid, on-site) fails
-  startup. Also list it (or a place that covers it) in `locations.onsite_hybrid`, or on-site and hybrid postings
-  there are dropped before drafting.
+  <city>", and the template's `{base_city}` names it. It is compared as whole words with the usual aliases (Kochi =
+  Cochin, Ernakulam, Infopark, Kakkanad; Bengaluru = Bangalore, Whitefield; Mumbai = Bombay; Chennai = Madras; Pune =
+  Poona, Hinjewadi; Hyderabad = Gachibowli, Madhapur; Visakhapatnam = Vizag…) and named as you spell it. It must be
+  one city: a country, region or state ("Kerala", "India"), several parts ("Kochi, Kerala", "India / Remote") or a
+  work-mode word (remote, hybrid, on-site) fails startup. Also list it (or a place that covers it) in
+  `locations.onsite_hybrid`, or on-site and hybrid postings there are dropped before drafting.
 - `availability`: when you can join, such as `can join immediately` or `can join in 30 days`. Every application
   email must contain it (ignoring case and how it is spaced or wrapped), so keep
-  `config/templates/application-email.txt` saying it word for word: the app refuses to start when the template's
-  body does not, naming both files. Non-blank, one line, at most 80 characters, with no pay wording (salary, CTC,
-  LPA, ₹) and no `{` or `}`.
+  `config/templates/application-email.txt` saying it, through the `{availability}` placeholder or word for word: the
+  app refuses to start when the template's body does neither, naming both files. Non-blank, one line, at most 80
+  characters, with no pay wording (salary, CTC, LPA, ₹) and no `{` or `}`.
 
 Both published ports (8080 app, 5432 Postgres) are bound to `127.0.0.1` only.
 

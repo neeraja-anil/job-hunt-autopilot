@@ -34,6 +34,11 @@ class LocationLinesTest {
 			.isEqualTo("happy to work from the Kochi office");
 		assertThat(LocationLines.line(WorkMode.ONSITE, "Bengaluru, India", BASE, CITIES))
 			.isEqualTo("open to relocating to Bangalore");
+		assertThat(LocationLines.line(WorkMode.ONSITE, "Bombay", "Mumbai", List.of()))
+			.isEqualTo("happy to work from the Mumbai office");
+		assertThat(LocationLines.line(WorkMode.ONSITE, "Quilon, Kerala", "Kollam", List.of()))
+			.as("an alias the prefilter had and drafting did not")
+			.isEqualTo("happy to work from the Kollam office");
 	}
 
 	@Test

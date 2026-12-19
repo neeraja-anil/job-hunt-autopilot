@@ -124,8 +124,9 @@ locations:
     Hyderabad: 105556991
 
 # Required. When you can join, as every application email says it: a draft whose body does not contain this phrase
-# (ignoring case) fails its checks, so keep config/templates/application-email.txt saying it word for word (the app
-# refuses to start when it does not). One line, at most 80 characters, no pay wording (salary, CTC, LPA, ₹), no { or }.
+# (ignoring case) fails its checks, so keep config/templates/application-email.txt saying it, through its
+# {availability} placeholder or word for word (the app refuses to start when it does neither). One line, at most 80
+# characters, no pay wording (salary, CTC, LPA, ₹), no { or }.
 availability: can join immediately
 
 # Scores run 0-100. prelim: title, company and location only. full: from a full description.

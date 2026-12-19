@@ -9,11 +9,11 @@ The texts below are the fictional examples shipped in `config/templates/*.exampl
 - Use only facts that appear in the resume or the candidate profile (`config/candidate-profile.example.yaml`; your copy at `config/candidate-profile.yaml`). Never invent skills, numbers or titles.
 - Each match point connects a requirement from the posting to one resume fact. Use two match points at most.
 - No buzzwords, no flattery, no "I'm passionate about". Keep it short enough to read on a phone.
-- Mention availability every time ("can join immediately"). Never mention salary in a first message.
+- Mention availability every time (the profile's `availability`, such as "can join immediately"). Never mention salary in a first message.
 
 ## 1. Application email (to hiring contact)
 
-**Subject:** `{role_title} at {company}: Java/Spring Boot engineer, 3+ yrs, can join immediately`
+**Subject:** `{role_title} at {company}: Java/Spring Boot engineer, 3+ yrs, {availability}`
 
 ```
 Hi {first_name},
@@ -24,7 +24,7 @@ Why I think I'm a fit:
 - {match_point_1}
 - {match_point_2}
 
-My resume is attached. I'm based in Kochi, {location_line}, and can join immediately. Would you be open to a short call this week?
+My resume is attached. I'm based in {base_city}, {location_line}, and {availability}. Would you be open to a short call this week?
 
 Thanks,
 Asha Menon
@@ -36,6 +36,8 @@ Example match points, taken only from the resume:
 - *"You mention integration-heavy work: I built a reusable integration layer that made onboarding a new partner a configuration change."*
 
 `{location_line}`: "open to remote work" / "happy to work hybrid from {city}" / "open to relocating to {city}".
+
+`{base_city}` and `{availability}`: the profile's `locations.base_city` (as it spells it) and `availability` phrase, filled by code, so the example suits a candidate in any city. A template may say both literally instead; either way the body must say the `availability` phrase. These two are for the application email only, not the referral note or message.
 
 ## 2. Referral connection note (LinkedIn, user sends)
 

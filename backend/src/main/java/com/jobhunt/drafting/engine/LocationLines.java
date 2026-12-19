@@ -3,10 +3,8 @@ package com.jobhunt.drafting.engine;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import com.jobhunt.profile.Places;
 import com.jobhunt.sourcing.WorkMode;
@@ -17,29 +15,23 @@ import com.jobhunt.sourcing.WorkMode;
  * <li>{@code REMOTE}: "open to remote work";</li>
  * <li>{@code HYBRID} in one of the profile's {@code locations.onsite_hybrid} cities, or in its
  * {@code locations.base_city}: "happy to work hybrid from &lt;city&gt;", the city as the profile spells it;</li>
- * <li>{@code ONSITE} in the profile's {@code locations.base_city}: "happy to work from the &lt;base city&gt; office", the
- * city as the profile spells it;</li>
+ * <li>{@code ONSITE} in the profile's {@code locations.base_city}: "happy to work from the &lt;base city&gt;
+ * office", the city as the profile spells it;</li>
  * <li>{@code ONSITE} elsewhere, or {@code HYBRID} outside the profile's cities and base city: "open to relocating to
  * &lt;city&gt;";</li>
  * <li>{@code UNKNOWN}, or no city to name: "open to remote, hybrid or on-site work".</li>
  * </ul>
- * Places are compared as whole words, ignoring case and accents, with the usual aliases (Bengaluru = Bangalore;
- * Cochin, Ernakulam, Infopark, Kakkanad = Kochi; Trivandrum, Technopark = Thiruvananthapuram). A country, region or
- * state ({@link Places#notACity}, such as "Kerala") is never named as the city. The city of "elsewhere" is the
- * location's first part (before a comma, slash, bracket or spaced dash) once work-mode words are removed, unless it is
- * a country, region or state.
+ * Places are compared as whole words, ignoring case and accents, with the place aliases of {@link Places#canonical}
+ * (Bengaluru = Bangalore; Cochin, Ernakulam, Infopark, Kakkanad = Kochi; Bombay = Mumbai; Quilon = Kollam…). A
+ * country, region or state ({@link Places#notACity}, such as "Kerala") is never named as the city. The city of
+ * "elsewhere" is the location's first part (before a comma, slash, bracket or spaced dash) once work-mode words are
+ * removed, unless it is a country, region or state.
  */
 public final class LocationLines {
 
 	public static final String REMOTE = "open to remote work";
 
 	public static final String ANY = "open to remote, hybrid or on-site work";
-
-	private static final Map<String, String> ALIASES = Map.ofEntries(Map.entry("bengaluru", "bangalore"),
-			Map.entry("cochin", "kochi"), Map.entry("ernakulam", "kochi"), Map.entry("infopark", "kochi"),
-			Map.entry("kakkanad", "kochi"), Map.entry("trivandrum", "thiruvananthapuram"),
-			Map.entry("technopark", "thiruvananthapuram"), Map.entry("calicut", "kozhikode"),
-			Map.entry("bombay", "mumbai"), Map.entry("gurugram", "gurgaon"));
 
 	private LocationLines() {
 	}
@@ -129,9 +121,7 @@ public final class LocationLines {
 	}
 
 	private static String canonical(String value) {
-		return Arrays.stream(Places.words(value).split(" "))
-			.map(word -> ALIASES.getOrDefault(word, word))
-			.collect(Collectors.joining(" "));
+		return Places.canonical(value);
 	}
 
 }

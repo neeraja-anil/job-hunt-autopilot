@@ -5,14 +5,13 @@ import java.text.Normalizer;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 import com.jobhunt.profile.CandidateProfile;
+import com.jobhunt.profile.Places;
 import com.jobhunt.sourcing.CompanyNames;
 import com.jobhunt.sourcing.PostingForScoring;
 import com.jobhunt.sourcing.WorkMode;
@@ -31,11 +30,11 @@ import com.jobhunt.sourcing.WorkMode;
  * <li>Remote: {@code REMOTE} with restrictions, none of which includes India (India, Indian subcontinent, Asia,
  * APAC / Asia Pacific, South Asia, Worldwide, Anywhere, Global, as whole words, or exactly "IN").</li>
  * <li>On-site or hybrid: {@code ONSITE} or {@code HYBRID} whose location names none of
- * {@code locations.onsite_hybrid}, case-insensitive, with aliases (Bengaluru = Bangalore; Cochin, Ernakulam,
- * Infopark, Kakkanad = Kochi; Trivandrum, Technopark = Thiruvananthapuram; Calicut = Kozhikode; Alleppey = Alappuzha;
- * Trichur = Thrissur; Quilon = Kollam). Kerala in the list accepts any Kerala city, and a location naming only Kerala
- * (optionally with India) is accepted when the list has a Kerala city. A blank or vague location ("India", "Pan
- * India", "Multiple locations"…) is kept for Claude. {@code UNKNOWN} is never dropped on location.</li>
+ * {@code locations.onsite_hybrid}, case-insensitive, with the place aliases of {@link Places#canonical} (Bengaluru =
+ * Bangalore; Cochin, Ernakulam, Infopark, Kakkanad = Kochi; Bombay = Mumbai; Madras = Chennai…). Kerala in the list
+ * accepts any Kerala city, and a location naming only Kerala (optionally with India) is accepted when the list has a
+ * Kerala city. A blank or vague location ("India", "Pan India", "Multiple locations"…) is kept for Claude.
+ * {@code UNKNOWN} is never dropped on location.</li>
  * </ol>
  */
 public final class Prefilter {
@@ -59,16 +58,9 @@ public final class Prefilter {
 	static final Set<String> VAGUE_LOCATIONS = Set.of("", "india", "pan india", "multiple locations", "multiple cities",
 			"various", "various locations", "anywhere in india", "across india", "all india", "any location");
 
-	/** Place aliases, normalized, to the canonical name the profile may use. */
-	static final Map<String, String> PLACE_ALIASES = Map.ofEntries(Map.entry("bengaluru", "bangalore"),
-			Map.entry("cochin", "kochi"), Map.entry("ernakulam", "kochi"), Map.entry("infopark", "kochi"),
-			Map.entry("kakkanad", "kochi"), Map.entry("trivandrum", "thiruvananthapuram"),
-			Map.entry("technopark", "thiruvananthapuram"), Map.entry("calicut", "kozhikode"),
-			Map.entry("alleppey", "alappuzha"), Map.entry("trichur", "thrissur"), Map.entry("quilon", "kollam"));
-
 	static final String KERALA = "kerala";
 
-	/** Kerala's cities and districts, canonical names (after {@link #PLACE_ALIASES}). */
+	/** Kerala's cities and districts, canonical names (after {@link Places#canonical}). */
 	static final Set<String> KERALA_CITIES = Set.of("kochi", "thiruvananthapuram", "kozhikode", "thrissur", "kollam",
 			"kannur", "alappuzha", "kottayam", "palakkad", "malappuram", "kasaragod", "pathanamthitta", "idukki",
 			"wayanad");
@@ -195,11 +187,9 @@ public final class Prefilter {
 		return (" " + text + " ").contains(" " + phrase + " ");
 	}
 
-	/** {@link #words} with each alias replaced by its canonical place name. */
+	/** {@link Places#canonical}: {@link Places#words} with each alias replaced by its canonical place name. */
 	static String canonical(String value) {
-		return Arrays.stream(words(value).split(" "))
-			.map(word -> PLACE_ALIASES.getOrDefault(word, word))
-			.collect(Collectors.joining(" "));
+		return Places.canonical(value);
 	}
 
 	/** Lower case, accents dropped, every run of non-letters and non-digits one space. */
